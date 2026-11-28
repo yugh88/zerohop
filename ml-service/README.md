@@ -19,13 +19,17 @@ Results on synthetic history (5,400 held-out tickets; see `zerohop_ml/ml/artifac
 
 | metric | value |
 |---|---|
-| intent accuracy / Bayes ceiling of this data | 95.5% / 96.7% |
-| team-routing accuracy | 96.1% |
-| calibration error (ECE) before -> after temperature scaling | 7.8% -> 0.9% |
+| intent accuracy / Bayes ceiling of this data | 94.6% / 96.6% |
+| team-routing accuracy | 95.5% |
+| calibration error (ECE) before -> after temperature scaling | 6.7% -> 1.4% |
 | auto-routed share / team precision of auto-routed | 86.6% / 99.2% |
 | pilot scope: legacy misroute -> wrong-team rate of auto-routed (coverage) | 32.3% -> 1.6% (84.3% auto-routed) |
 | pilot tickets hidden in "Other / unclear" caught automatically | 87.3% |
 | inference latency | ~1-3 ms CPU |
+
+Benchmark (`artifacts/benchmark.json`): all 9 linear candidates land within ~2 points of each other and of the
+96.6% Bayes ceiling (9% of tickets are genuinely ambiguous). The remaining errors are irreducible from text alone,
+which is why the system asks the employee instead of guessing. The model choice is re-run on real data in pilot week 2.
 
 The data is synthetic (calibrated to the case table). Real numbers come from retraining on historical
 ticket text + final resolving team in pilot weeks 1-2.

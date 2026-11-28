@@ -55,7 +55,7 @@ public class DriftService {
         return compute(ml.model());
     }
 
-    Drift compute(Optional<ModelInfo> model) {
+    public Drift compute(Optional<ModelInfo> model) {
         List<String> keys = taxonomy.intents().stream().filter(Intent::pilot).map(Intent::key).toList();
         Instant now = clock.instant();
         List<String> recent = predicted(now.minus(WINDOW), now, keys);

@@ -1,0 +1,50 @@
+# ZeroHop: route employee requests right the first time
+
+A 3-month pilot design and build for a central employee support desk (case study, Ericsson). Today, requests are routed by a category the employee picks, which causes hand-offs, slow resolution and repeat contacts. ZeroHop reads what the request is *about*, asks one plain question when it isn't sure, attaches diagnostics, offers the fix when one exists, and automates everything around privileged approvals while keeping the approval itself human.
+
+## The answer in one screen
+| Case question | Answer | Where |
+|---|---|---|
+| 1. Which two categories? | **VPN access + Laptop performance.** 25% of volume but **31% of ticket-hours, 29% of misroutes, 31% of repeat contacts**. Rank #1 in **92%** of 20,000 random weightings of the criteria. One privileged and one non-privileged pattern, both owned by IT | `docs/01` |
+| 2. How to find the causes? | 10-day discovery: process mining of assignment history, breakdown of resolution time, category-vs-resolving-team matrix, 400-ticket root-cause labelling with agreement check, shadowing and interviews, then a go/no-go | `docs/02` |
+| 3. End-to-end approach | Free-text intake → calibrated classifier with abstention (auto / ask one question / human triage) → dynamic fields → guided fixes → diagnostics that can correct routing → pre-checked one-click approvals → automated provisioning → confirm-to-close; feedback loop from reason-coded re-routes | `docs/03` |
+| 4. Automate vs human | Matrix of 17 decisions. Test: reversible + measurable + not privileged → automate. **Granting access stays human**; separation of duties enforced in code | `docs/04` |
+| 5. Success measures | M1 resolution time · M2 misrouting · M3 repeat contacts · M4 unresolved guardrail · M5 zero-hand-off rate · M6 CSAT. Randomised A/B by employee; ~393 tickets/arm detects a 20% change | `docs/05` |
+| 6. Risks and plan B | 12 risks with early signals; week-by-week diagnosis table; one-switch rollback | `docs/06` |
+
+**Projected impact** (Monte Carlo, every assumption named and given a range): VPN **20 h → 10.1 h**, Laptop **22 h → 12.4 h**. Company-wide mean **17.05 h → 14.2 h** after the pilot, **10.7 h** after wave 2, **8.3 h** after wave 3 (P(< 10 h) > 99%). A two-category pilot can't reach the company-wide < 10 h target alone (41% of all ticket-hours must go). It proves the mechanism that gets there.
+
+**Model** (synthetic history calibrated to the case table): in the pilot categories, **84%** of tickets are auto-routed with a **1.6%** wrong-team rate, against **32%** misrouting today. 87% of pilot-type tickets hidden in "Other / unclear" are caught. Accuracy is 94.6% against a 96.6% ceiling, because the remaining tickets are genuinely ambiguous, and for those the system asks instead of guessing.
+
+## Architecture
+```
+web (React/TS) ──► triage-service (Java 21 · Spring Boot 3) ──► ml-service (Python · FastAPI · scikit-learn)
+                         │  PostgreSQL (tickets, append-only events, approvals, outbox)
+                         └► Kafka (ticket events → ITSM mirror, notifications, analytics)
+```
+Ericsson-aligned: Java/Spring Boot core, Python for ML, Kubernetes/Helm, Kafka, PostgreSQL, Prometheus/Grafana, Jenkins. Details and design decisions: `docs/07-architecture.md`, `docs/adr/`.
+
+## Status
+| Part | Status |
+|---|---|
+| `analysis/`: selection, robustness, projection, A/B sizing | Done, reproducible |
+| `ml-service/`: classifier, calibration, abstention, KB search, similarity, demo seed | Done, 18 tests pass |
+| `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets) | Done |
+| `docs/`: case answers, architecture, specs, delivery plan, 6 ADRs | Done |
+| `triage-service/` (Java), `web/`, `deploy/` | Built by Claude Code from `BUILD_PROMPT.md` |
+
+## Run what exists today
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e "ml-service[dev]"
+python -m analysis.pilot_selection          # writes analysis/results/analysis.json
+cd ml-service && python -m zerohop_ml.ml.train && pytest -q
+python -m zerohop_ml.ml.benchmark           # 9-model comparison
+uvicorn zerohop_ml.api:app --port 8000      # http://localhost:8000/docs
+```
+
+## Docs
+`01` data & selection · `02` root-cause discovery · `03` solution design · `04` automation boundary · `05` success measures · `06` risks & fallbacks · `07` architecture · `08` triage-service spec · `09` web UI spec · `10` delivery & operating model · `adr/` decisions
+
+## Note on AI use
+Built with Claude (Anthropic). It was used for data analysis code, Monte Carlo modelling, the ML pipeline, design documents and the build specification. The author reviewed every assumption, number and recommendation and can defend them.

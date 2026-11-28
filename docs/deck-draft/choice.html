@@ -1,0 +1,27 @@
+<section id="choice">
+<p class="eyebrow">2 · Prioritisation</p>
+<h2>Pilot: VPN access + Laptop performance</h2>
+<div class="row" style="gap:48px">
+<div class="col" style="width:1080px; gap:16px">
+<table class="tbl">
+<tr><th>Request type</th><th class="r">Misroutes/wk</th><th class="r">Hours over 10 h</th><th class="r">Repeats/wk</th><th class="r">Feasible</th><th class="r">Score</th></tr>
+<tr class="hl"><td>Laptop performance</td><td class="r">336</td><td class="r">16,800</td><td class="r">294</td><td class="r">1.0</td><td class="r">0.53</td></tr>
+<tr class="hl"><td>VPN access</td><td class="r">512</td><td class="r">16,000</td><td class="r">288</td><td class="r">0.8</td><td class="r">0.47</td></tr>
+<tr><td>Software installation</td><td class="r">336</td><td class="r">9,600</td><td class="r">168</td><td class="r">0.8</td><td class="r">0.32</td></tr>
+<tr><td>Travel expense</td><td class="r">324</td><td class="r">10,800</td><td class="r">216</td><td class="r">0.7</td><td class="r">0.30</td></tr>
+<tr><td>Password reset</td><td class="r">176</td><td class="r">0</td><td class="r">132</td><td class="r">1.0</td><td class="r">0.22</td></tr>
+<tr><td>Email issue</td><td class="r">156</td><td class="r">0</td><td class="r">117</td><td class="r">1.0</td><td class="r">0.20</td></tr>
+<tr><td>Other / unclear</td><td class="r">874</td><td class="r">30,400</td><td class="r">532</td><td class="r">0.2</td><td class="r">0.20</td></tr>
+<tr><td>Finance system access</td><td class="r">210</td><td class="r">12,000</td><td class="r">120</td><td class="r">0.5</td><td class="r">0.17</td></tr>
+</table>
+<p class="cap">Score: impact (0.3 misroutes + 0.3 hours over target + 0.2 repeats, each normalised) × feasibility, plus 0.2 × feasibility</p>
+</div>
+<div class="col grow" style="gap:16px">
+<div class="card blue tight"><p class="kpi kpi-blue" style="font-size:72px">92%</p><p class="cap">rank #1 in 20,000 random weightings (top 3 in 97%)</p></div>
+<div class="card tight"><h3>25% of volume, 31% of hours</h3><p class="body">29% of misroutes and 31% of repeats. One privileged and one non-privileged pattern, both owned by IT.</p></div>
+<div class="card tight"><h3>Why not “Other”?</h3><p class="body">It isn’t a category. We catch its VPN/laptop share (~30%) by reading intent instead.</p></div>
+</div>
+</div>
+<p class="foot">Projected: VPN 20 → 10.1 h, Laptop 22 → 12.4 h (P50); misrouting 32% / 24% → ≤ 12% / 9% (conservative)</p>
+<aside>Each category gets a score on the three objectives plus feasibility for 3 people in 3 months. Feasibility multiplies impact, so "Other" can't win on size alone. The pair wins 92% of random weightings, so the result isn't tuned. The real reason: both categories mix several intents owned by different teams, which is exactly the hypothesis. VPN also gives us the privileged-approval pattern that Software and Finance access reuse in wave 2.</aside>
+</section>

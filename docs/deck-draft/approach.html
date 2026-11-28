@@ -1,0 +1,15 @@
+<section id="approach">
+<p class="eyebrow">3 · Proposed approach</p>
+<h2>Read the request, ask when unsure, automate the rest</h2>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:24px">
+<div class="step"><p class="n">1 · DESCRIBE</p><h3>Free text, no category picker</h3><p class="body">Live analysis as they type. The category pick is what fails today.</p></div>
+<div class="step"><p class="n">2 · DECIDE</p><h3>Auto-route, ask, or triage</h3><p class="body">Routes only at ≥ 95% precision and ≥ 3 informative words; else one question or a person.</p></div>
+<div class="step"><p class="n">3 · FIX FIRST</p><h3>Guided fix, duplicate check</h3><p class="body">Safe self-service (disk clean-up, network reset); repeats link to the open ticket.</p></div>
+<div class="step"><p class="n">4 · ARRIVE COMPLETE</p><h3>Right fields and diagnostics</h3><p class="body">“VPN won’t connect” with no entitlement becomes an access request.</p></div>
+<div class="step"><p class="n">5 · APPROVE, THEN AUTOMATE</p><h3>One-click, pre-checked</h3><p class="body">Right manager, reminder at 8 h, escalation at 24 h; provisioning runs after approval.</p></div>
+<div class="step"><p class="n">6 · CLOSE AND LEARN</p><h3>Confirm or reopen</h3><p class="body">Re-routes need a reason code, which retrains the model weekly.</p></div>
+</div>
+<p class="cap">Model on history calibrated to the case: pilot misrouting 32% → 1.6% wrong team on the 84% auto-routed. Accuracy 94.6% vs a 96.6% ceiling; the rest is genuinely ambiguous, so we ask.</p>
+<p class="foot">Discovery first (weeks 1–2): process mining of hand-offs, time breakdown, 400-ticket root-cause labels, then go/no-go</p>
+<aside>Every step fixes a measured problem. The core is step 2: a calibrated linear model, not an LLM, because texts are short, labels are few, and it's explainable and runs in a millisecond on-prem. It only auto-routes when it's provably precise; otherwise it asks one question, which costs 5 seconds compared with a ~10-hour misroute. To find out why tickets are misrouted, the first two weeks are discovery: rebuild each ticket's journey from assignment history, split resolution time into queue, hand-off, waiting-for-employee and approval, and label 400 misroutes by root cause.</aside>
+</section>

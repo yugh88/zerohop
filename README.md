@@ -24,24 +24,28 @@ web (React/TS) ──► triage-service (Java 21 · Spring Boot 3) ──► ml-
 ```
 Ericsson-aligned: Java/Spring Boot core, Python for ML, Kubernetes/Helm, Kafka, PostgreSQL, Prometheus/Grafana, Jenkins. Details and design decisions: `docs/07-architecture.md`, `docs/adr/`.
 
-## Status
+## Status (v1.0.0)
 | Part | Status |
 |---|---|
 | `analysis/`: selection, robustness, projection, A/B sizing | Done, reproducible |
-| `ml-service/`: classifier, calibration, abstention, KB search, similarity, demo seed | Done, 18 tests pass |
+| `ml-service/`: classifier, calibration, abstention, KB search, similarity, demo seed | Done · 18 tests · ruff clean |
+| `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 211 unit + 26 integration tests · line coverage routing 97.7%, workflow 92.2%, approvals 94.3% (gate 80%) |
+| `web/`: React + TypeScript UI (intake, queue, approvals, pilot dashboard, ops) | Done · 20 tests · 86 kB gzip |
+| `deploy/`: Dockerfiles, docker-compose, Helm chart, Prometheus/Grafana, Jenkinsfile, GitHub Actions | Done · compose stack healthy (7 services) · `helm lint` clean |
 | `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets) | Done |
-| `docs/`: case answers, architecture, specs, delivery plan, 6 ADRs | Done |
-| `triage-service/` (Java), `web/`, `deploy/` | Built by Claude Code from `BUILD_PROMPT.md` |
+| `docs/`: case answers, architecture, specs, delivery plan, ADRs, decisions log | Done |
 
-## Run what exists today
+Choices the specs left open are recorded in `docs/DECISIONS-LOG.md`.
+
+## Run it
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install -e "ml-service[dev]"
-python -m analysis.pilot_selection          # writes analysis/results/analysis.json
-cd ml-service && python -m zerohop_ml.ml.train && pytest -q
-python -m zerohop_ml.ml.benchmark           # 9-model comparison
-uvicorn zerohop_ml.api:app --port 8000      # http://localhost:8000/docs
+make test                      # ml-service pytest + triage-service ./mvnw verify + web test/build
+make demo                      # ml-service :8000, triage-service (demo profile) :8080, web :5173
+docker compose -f deploy/docker-compose.yml up --build   # full stack: PostgreSQL, Kafka, Prometheus, Grafana
+make analysis                  # writes analysis/results/analysis.json
+make seed                      # regenerates contracts/demo-seed.json
 ```
+Requirements: JDK 21, Node 20+, Python 3.11+; Docker for the compose stack; Helm for `make helm-lint`.
 
 ## Demo walk-through (verified end to end, simulated data)
 `make demo` (or `make demo ML_PORT=8010 WEB_PORT=5180` if the default ports are busy), then switch personas at the top right.

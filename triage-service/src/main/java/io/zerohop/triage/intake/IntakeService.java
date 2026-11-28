@@ -5,6 +5,7 @@ import io.zerohop.triage.diagnostics.DiagnosticsResult;
 import io.zerohop.triage.diagnostics.DiagnosticsService;
 import io.zerohop.triage.diagnostics.Finding;
 import io.zerohop.triage.ml.MlClient;
+import io.zerohop.triage.ml.dto.AnalyzeResult;
 import io.zerohop.triage.ml.dto.Classification;
 import io.zerohop.triage.ml.dto.KbArticle;
 import io.zerohop.triage.ml.dto.ScoredIntent;
@@ -16,6 +17,7 @@ import io.zerohop.triage.routing.DecisionType;
 import io.zerohop.triage.taxonomy.FieldDef;
 import io.zerohop.triage.taxonomy.Intent;
 import io.zerohop.triage.taxonomy.Taxonomy;
+import io.zerohop.triage.workflow.Ticket;
 import io.zerohop.triage.workflow.TicketService;
 import io.zerohop.triage.workflow.TicketView;
 import java.util.EnumSet;
@@ -57,7 +59,10 @@ public class IntakeService {
 
     public AnalyzeResponse analyze(Person requester, AnalyzeRequest req) {
         String selected = blankToNull(req.selectedCategory());
-        Optional<Classification> c = ml.classify(req.text());
+        // One ML round trip: duplicate candidates are looked up first and sent with the text (POST /v1/analyze).
+        List<Ticket> recent = duplicates.candidates(requester.getId());
+        Optional<AnalyzeResult> ml1 = ml.analyze(req.text(), DuplicateDetector.toCandidates(recent), KB_CANDIDATES);
+        Optional<Classification> c = ml1.map(AnalyzeResult::classification);
         Evaluation e = evaluator.decideFresh(requester, req.text(), selected, c);
         Decision d = e.decision();
         if (e.arm() == Arm.CONTROL) {
@@ -71,8 +76,8 @@ public class IntakeService {
         Intent decided = d.type() == DecisionType.AUTO ? taxonomy.intent(d.intent()) : null;
         Intent routed = diag.flatMap(DiagnosticsResult::correction).map(x -> taxonomy.intent(x.toIntent())).orElse(decided);
         Set<String> considered = routed != null && routed != decided ? Set.of(routed.key()) : considered(d);
-        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(req.text(), c.get(), considered) : List.of();
-        List<DuplicateDetector.Match> dupes = c.isPresent() ? duplicates.find(requester.getId(), req.text(), c.get()) : List.of();
+        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(ml1.get().guidedFixes(), considered) : List.of();
+        List<DuplicateDetector.Match> dupes = ml1.map(r -> duplicates.match(recent, r.classification(), r.similar())).orElse(List.of());
         Map<String, Object> extra = new LinkedHashMap<>();
         extra.put("guidedFixes", fixes.stream().map(f -> Map.of("id", f.id(), "intent", f.intent())).toList());
         e = evaluator.store(requester, req.text(), selected, e, extra);
@@ -124,10 +129,8 @@ public class IntakeService {
         return s;
     }
 
-    private List<KbArticle> guidedFixes(String text, Classification c, Set<String> considered) {
-        Map<String, Double> probs = new LinkedHashMap<>();
-        c.top().forEach(s -> probs.put(s.intent(), s.p()));
-        return ml.searchKb(text, probs, KB_CANDIDATES).stream()
+    private List<KbArticle> guidedFixes(List<KbArticle> candidates, Set<String> considered) {
+        return candidates.stream()
                 .filter(a -> a.score() >= MIN_FIX_SCORE && considered.contains(a.intent()))
                 .filter(a -> taxonomy.findIntent(a.intent()).map(i -> !i.privileged()).orElse(false))
                 .limit(MAX_FIXES).toList();

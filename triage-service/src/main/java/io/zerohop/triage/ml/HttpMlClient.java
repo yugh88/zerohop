@@ -3,6 +3,7 @@ package io.zerohop.triage.ml;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.retry.Retry;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.zerohop.triage.ml.dto.AnalyzeResult;
 import io.zerohop.triage.ml.dto.Candidate;
 import io.zerohop.triage.ml.dto.Classification;
 import io.zerohop.triage.ml.dto.KbArticle;
@@ -22,7 +23,7 @@ import org.springframework.web.client.RestClient;
 
 /**
  * RestClient to ml-service: connect timeout 300 ms, read timeout 800 ms, circuit breaker "ml" on every call
- * (50% failures over 20 calls opens it for 30 s) and one retry for /v1/classify only. Fallback = empty.
+ * (50% failures over 20 calls opens it for 30 s) and one retry for /v1/classify and /v1/analyze. Fallback = empty.
  */
 public class HttpMlClient implements MlClient {
     private static final Logger log = LoggerFactory.getLogger(HttpMlClient.class);
@@ -56,12 +57,23 @@ public class HttpMlClient implements MlClient {
     record KbBody(String text, Map<String, Double> intentProbs, int k) {
     }
 
+    record AnalyzeBody(String text, List<Candidate> candidates, int k) {
+    }
+
     @Override
     public Optional<Classification> classify(String text) {
         Supplier<Classification> call = () -> http.post().uri("/v1/classify").contentType(MediaType.APPLICATION_JSON)
                 .body(new ClassifyBody(text)).retrieve().body(Classification.class);
         Supplier<Classification> guarded = Retry.decorateSupplier(retry, CircuitBreaker.decorateSupplier(breaker, call));
         return run("classify", guarded).map(Optional::ofNullable).orElse(Optional.empty());
+    }
+
+    @Override
+    public Optional<AnalyzeResult> analyze(String text, List<Candidate> candidates, int k) {
+        Supplier<AnalyzeResult> call = () -> http.post().uri("/v1/analyze").contentType(MediaType.APPLICATION_JSON)
+                .body(new AnalyzeBody(text, candidates, k)).retrieve().body(AnalyzeResult.class);
+        Supplier<AnalyzeResult> guarded = Retry.decorateSupplier(retry, CircuitBreaker.decorateSupplier(breaker, call));
+        return run("analyze", guarded).filter(r -> r.classification() != null);
     }
 
     @Override

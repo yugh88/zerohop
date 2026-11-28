@@ -100,6 +100,28 @@ class HttpMlClientTest {
     }
 
     @Test
+    void analyzeReturnsClassificationFixesAndSimilarityInOneRequest() {
+        server.expect(once(), requestTo("http://ml/v1/analyze")).andExpect(method(HttpMethod.POST))
+                .andExpect(content().json("{\"text\":\"vpn drops\",\"candidates\":[{\"id\":\"12\",\"text\":\"vpn keeps dropping\"}],\"k\":3}"))
+                .andRespond(withSuccess("{\"classification\":" + CLASSIFY + ",\"guidedFixes\":[{\"id\":\"KB-102\",\"intent\":\"vpn_connectivity\","
+                        + "\"title\":\"VPN keeps dropping\",\"steps\":[\"Reconnect\"],\"score\":0.6}],\"similar\":[{\"id\":\"12\",\"score\":0.71}]}",
+                        MediaType.APPLICATION_JSON));
+        var r = client.analyze("vpn drops", List.of(new Candidate("12", "vpn keeps dropping")), 3).orElseThrow();
+        assertThat(r.classification().intent()).isEqualTo("vpn_connectivity");
+        assertThat(r.guidedFixes()).singleElement().satisfies(f -> assertThat(f.id()).isEqualTo("KB-102"));
+        assertThat(r.similar()).singleElement().satisfies(x -> assertThat(x.score()).isEqualTo(0.71));
+        server.verify();
+    }
+
+    @Test
+    void analyzeFallsBackToEmptyAfterOneRetry() {
+        server.expect(times(2), requestTo("http://ml/v1/analyze")).andRespond(withServerError());
+        assertThat(client.analyze("vpn", List.of(), 3)).isEmpty();
+        assertThat(meters.counter("zerohop.ml.fallback", "endpoint", "analyze").count()).isEqualTo(1.0);
+        server.verify();
+    }
+
+    @Test
     void kbSearchAndSimilarParseArrays() {
         server.expect(once(), requestTo("http://ml/v1/kb/search")).andRespond(withSuccess("""
                 [{"id":"KB-201","intent":"laptop_slow","title":"Laptop slow","steps":["Restart"],

@@ -56,7 +56,9 @@ def people(rng: random.Random) -> list[dict]:
     out = []
     # named demo personas first (stable ids used by the UI persona switcher)
     out += [
-        {"id": "u-emp-1", "name": "Ananya Iyer", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Gurgaon", "title": "RAN Software Engineer"},
+        # persona ids chosen so the A/B hash puts Ananya in treatment and Lars in control (both arms demoable)
+        {"id": "u-emp-6", "name": "Ananya Iyer", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Gurgaon", "title": "RAN Software Engineer"},
+        {"id": "u-emp-1", "name": "Lars Johansson", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Kista", "title": "Cloud RAN Engineer"},
         {"id": "u-mgr-1", "name": "Erik Lindqvist", "roles": ["employee", "approver"], "team": None, "managerId": "u-dir-1", "site": "Kista", "title": "Engineering Manager"},
         {"id": "u-dir-1", "name": "Karin Berg", "roles": ["employee", "approver"], "team": None, "managerId": None, "site": "Kista", "title": "Director"},
         {"id": "u-agent-net", "name": "Rahul Nair", "roles": ["agent"], "team": "network_ops", "managerId": None, "site": "Bangalore", "title": "Network Engineer"},
@@ -76,7 +78,7 @@ def people(rng: random.Random) -> list[dict]:
                     "managerId": "u-dir-1", "site": rng.choice(SITES), "title": "Manager"})
     for k in range(240):
         out.append({"id": f"u-e-{k}", "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["employee"], "team": None,
-                    "managerId": rng.choice(managers), "site": rng.choice(SITES), "title": "Engineer"})
+                    "managerId": "u-mgr-1" if k < 12 else rng.choice(managers), "site": rng.choice(SITES), "title": "Engineer"})
     for p in out:
         p["email"] = p["name"].lower().replace(" ", ".") + "@example.com"
     return out
@@ -136,6 +138,7 @@ def main(seed: int = 2026) -> None:
                     continue
                 tid += 1
                 tickets.append(simulate(rng, model, tid, emp, by_id, agents_by_team, cat, intent, arm, created, week >= 0))
+    tickets += open_queue(rng, model, tid, employees, agents_by_team)
     OUT.write_text(json.dumps({"generatedAt": NOW.isoformat(), "pilotStart": PILOT_START.isoformat(), "simulated": True,
                                "note": "Simulated demo data - see ml-service/zerohop_ml/seed_export.py", "people": ppl, "tickets": tickets}, separators=(",", ":")))
     summarise(tickets)
@@ -233,6 +236,51 @@ def simulate(rng, model, tid, emp, by_id, agents_by_team, cat, intent, arm, crea
         "approval": {k: (iso(v) if isinstance(v, datetime) else v) for k, v in approval.items()} if approval else None,
         "events": [{**e, "at": iso(e["at"])} for e in sorted(events, key=lambda e: e["at"])],
     }
+
+
+def open_queue(rng, model, start_id, employees, agents_by_team, n=60) -> list[dict]:
+    """Currently-open treatment tickets so agent queues, triage and the approver inbox have live work."""
+    out = []
+    pool = [e for e in employees if arm_for(e["id"]) == "treatment"]
+    mine = [e for e in pool if e["managerId"] == "u-mgr-1"]
+    for k in range(n):
+        cat = rng.choices(["vpn_access", "laptop_performance", "other_unclear"], [0.45, 0.40, 0.15])[0]
+        mix = CATEGORY_INTENT_MIX[cat]
+        intent = rng.choices(list(mix), list(mix.values()))[0]
+        if not INTENTS[intent].pilot:
+            continue
+        emp = rng.choice(mine) if (INTENTS[intent].privileged and rng.random() < 0.6) else rng.choice(pool)
+        text = make_text(intent, rng)
+        created = NOW - timedelta(hours=rng.uniform(0.2, 40))
+        d, p_int, conf, top = decide(model, text)
+        if k % 7 == 0:  # some genuinely unclear contacts for the Service Desk triage queue
+            text = rng.choice(["need help asap", "it's not working again, please call me", "problem since this morning", "help pls, can't work"])
+            p = model.predict(text, explain=False)
+            d, p_int, conf, top = "triage", p.intent, p.confidence, p.top
+        routed = p_int if d == "auto" else intent
+        team = "service_desk" if d == "triage" else INTENTS[routed].team
+        if d == "triage":
+            status = "triage"
+        elif INTENTS[routed].privileged:
+            status = "awaiting_approval"
+        else:
+            status = rng.choice(["queued", "queued", "in_progress", "awaiting_employee"])
+        decision = {"auto": "auto", "ask": "disambiguated", "triage": "triage"}[d]
+        events = [{"at": created.isoformat(), "actor": emp["id"], "type": "created", "data": {"selectedCategory": cat}},
+                  {"at": created.isoformat(), "actor": "system", "type": "routed", "data": {"team": team, "intent": routed, "decision": decision}}]
+        approval = None
+        if status == "awaiting_approval":
+            approval = {"approverId": emp["managerId"], "requestedAt": created.isoformat(), "decidedAt": None, "status": "pending"}
+            events.append({"at": created.isoformat(), "actor": "system", "type": "approval_requested", "data": {"approverId": emp["managerId"]}})
+        out.append({
+            "id": start_id + k + 1, "requesterId": emp["id"], "text": text, "selectedCategory": cat, "intent": routed if d != "triage" else None,
+            "category": INTENTS[intent].category, "team": team, "status": status, "arm": "treatment", "pilot": True,
+            "privileged": INTENTS[routed].privileged, "routingDecision": decision,
+            "prediction": {"intent": p_int, "confidence": round(conf, 4), "top": [[i, round(v, 4)] for i, v in top]},
+            "createdAt": created.isoformat(), "resolvedAt": None, "closedAt": None, "rerouteCount": 0, "reopenCount": 0, "csat": None,
+            "outcome": None, "approval": approval, "events": events,
+        })
+    return out
 
 
 def summarise(tickets: list[dict]) -> None:

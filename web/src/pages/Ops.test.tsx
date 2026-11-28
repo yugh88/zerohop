@@ -5,6 +5,8 @@ import { mockApi, renderInSession, yugh } from '../test/utils';
 
 const settings = {
   modes: { vpn_access: 'AUTO', laptop_performance: 'SHADOW' },
+  queuePolicy: 'size-aware',
+  expectedWork: {},
   killSwitch: false,
   thresholdOverrides: {},
   treatmentShare: 0.5,
@@ -37,6 +39,7 @@ describe('Ops', () => {
     expect(screen.getByRole('switch', { name: 'Kill switch' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByRole('group', { name: 'Mode for Laptop performance' })).toHaveTextContent('Shadow');
     expect(screen.getByText(/Accuracy 94.6%/)).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Queue order for the treatment arm' })).toHaveTextContent('Size-aware');
   });
 
   it('rejects an override below the fitted threshold before saving', async () => {

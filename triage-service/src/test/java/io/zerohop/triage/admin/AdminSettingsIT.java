@@ -73,6 +73,13 @@ class AdminSettingsIT extends ApiTestBase {
     }
 
     @Test
+    void queuePolicyIsValidatedAndAudited() throws Exception {
+        putAs(YUGH, Map.of("queuePolicy", "random")).andExpect(status().isBadRequest());
+        putAs(YUGH, Map.of("queuePolicy", "fifo")).andExpect(status().isOk()).andExpect(jsonPath("$.queuePolicy").value("fifo"))
+                .andExpect(jsonPath("$.audit[0].key").value("queuePolicy"));
+    }
+
+    @Test
     void onlyAdminsMaySeeOrChangeSettings() throws Exception {
         getAs(ANANYA, "/api/admin/settings").andExpect(status().isForbidden());
         putAs(ANANYA, Map.of("killSwitch", true)).andExpect(status().isForbidden());

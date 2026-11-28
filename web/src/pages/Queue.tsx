@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ApiError } from '../api/client';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { ApiError, api } from '../api/client';
 import { useTicket, useTickets } from '../api/hooks';
 import { useTicketAction } from '../api/useTicketAction';
 import type { Ticket } from '../api/types';
@@ -18,6 +19,7 @@ import {
   Timeline,
   cx,
   timelineItems,
+  useToast,
 } from '../components/ui';
 import { decisionWords, eventSentence } from '../lib/copy';
 import { humanize, relativeTime } from '../lib/format';
@@ -49,9 +51,22 @@ export function Queue() {
   );
   const [selected, setSelected] = useState<number | null>(null);
   useEffect(() => {
+    if (list.isFetching) return; // don't override a selection (e.g. from Take next) before the list has refreshed
     if (items.length > 0 && (selected === null || !items.some((t) => t.id === selected))) setSelected(items[0]!.id);
     if (items.length === 0 && selected !== null && !list.isFetching) setSelected(null);
   }, [items, selected, list.isFetching]);
+  const qc = useQueryClient();
+  const toast = useToast();
+  const next = useMutation({
+    mutationFn: () => api<Ticket>('/tickets/next', { method: 'POST' }),
+    onSuccess: (t) => {
+      qc.setQueryData(['ticket', t.id], t);
+      void qc.invalidateQueries({ queryKey: ['tickets'] });
+      setTab('mine');
+      setSelected(t.id);
+    },
+    onError: (e) => toast(e instanceof ApiError ? e.message : 'Could not take the next ticket'),
+  });
   const tabs: { key: Tab; label: string }[] = [
     { key: 'team', label: 'Team queue' },
     { key: 'mine', label: 'Mine' },
@@ -60,6 +75,14 @@ export function Queue() {
   return (
     <div className={s.layout}>
       <section className={s.left} aria-label="Tickets">
+        {tab !== 'triage' && (
+          <div className={s.takeNext}>
+            <Button variant="primary" disabled={next.isPending} onClick={() => next.mutate()}>
+              Take next
+            </Button>
+            <span className={s.hint}>Smallest job first; anything waiting over 8 h goes first</span>
+          </div>
+        )}
         <div className={s.tabs} role="tablist">
           {tabs.map((t) => (
             <button
@@ -94,6 +117,11 @@ export function Queue() {
                       <span className={s.age}>{relativeTime(t.createdAt)}</span>
                     </span>
                     <span className={s.rowTitle}>{t.text}</span>
+                    {t.expectedWorkH != null && t.status === 'queued' && (
+                      <span className={s.hint}>
+                        ~{t.expectedWorkH < 1 ? `${Math.round(t.expectedWorkH * 60)} min` : `${t.expectedWorkH} h`} work
+                      </span>
+                    )}
                   </button>
                 </li>
               );

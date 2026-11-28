@@ -25,6 +25,9 @@ public class AuditedSettingsService {
     public static final String THRESHOLD_OVERRIDES = "thresholdOverrides";
     public static final String TREATMENT_SHARE = "treatmentShare";
     public static final String PILOT_START = "pilotStart";
+    public static final String QUEUE_POLICY = "queuePolicy";
+    public static final String EXPECTED_WORK = "expectedWork";
+    public static final List<String> QUEUE_POLICIES = List.of("size-aware", "fifo");
     static final double MAX_THRESHOLD = 0.99;
 
     private final SettingRepository settings;
@@ -70,6 +73,9 @@ public class AuditedSettingsService {
                 }
             });
         }
+        if (u.queuePolicy() != null && !QUEUE_POLICIES.contains(u.queuePolicy())) {
+            errors.put("queuePolicy", "must be one of " + QUEUE_POLICIES);
+        }
         if (u.treatmentShare() != null && (u.treatmentShare() < 0 || u.treatmentShare() > 1)) {
             errors.put("treatmentShare", "must be between 0 and 1");
         }
@@ -104,6 +110,9 @@ public class AuditedSettingsService {
         if (u.treatmentShare() != null) {
             put(TREATMENT_SHARE, u.treatmentShare(), actorId);
         }
+        if (u.queuePolicy() != null) {
+            put(QUEUE_POLICY, u.queuePolicy(), actorId);
+        }
         return current();
     }
 
@@ -119,6 +128,18 @@ public class AuditedSettingsService {
         }
         existing.ifPresentOrElse(s -> s.update(json, now, actorId), () -> settings.save(new Setting(key, json, now, actorId)));
         audit.save(new SettingsAudit(now, actorId, key, old, json));
+    }
+
+    /** Queue order for the treatment arm ("size-aware" by default); the control arm is always FIFO. */
+    @Transactional(readOnly = true)
+    public String queuePolicy() {
+        return read(QUEUE_POLICY, new TypeReference<String>() { }).orElse("size-aware");
+    }
+
+    /** Expected hands-on hours per intent learned from resolved tickets (overrides the taxonomy's starting values). */
+    @Transactional(readOnly = true)
+    public Map<String, Double> expectedWork() {
+        return read(EXPECTED_WORK, new TypeReference<Map<String, Double>>() { }).orElse(Map.of());
     }
 
     @Transactional(readOnly = true)

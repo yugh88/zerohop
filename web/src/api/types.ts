@@ -165,6 +165,7 @@ export interface Ticket {
   version: number;
   allowedActions: string[];
   timeline: TimelineEntry[];
+  expectedWorkH?: number | null;
   approval?: {
     id: number;
     status: string;
@@ -281,6 +282,8 @@ export interface RoutingMatrices {
 
 export interface AdminSettings {
   modes: Record<string, Mode>;
+  queuePolicy: 'size-aware' | 'fifo';
+  expectedWork: Record<string, number>;
   killSwitch: boolean;
   thresholdOverrides: Record<string, number>;
   treatmentShare: number;

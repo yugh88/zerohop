@@ -21,6 +21,15 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
             + "and t.status in :statuses group by t.assigneeId")
     List<Object[]> loadByAssignee(@Param("team") String team, @Param("statuses") Collection<TicketStatus> statuses);
 
+    List<Ticket> findByTeamAndStatusIn(String team, Collection<TicketStatus> statuses);
+
+    /** Atomic claim: succeeds for exactly one caller (status and version must still match). */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Ticket t set t.status = :inProgress, t.assigneeId = :agent, t.version = t.version + 1, t.updatedAt = :now, "
+            + "t.firstAssignedAt = coalesce(t.firstAssignedAt, :now) where t.id = :id and t.version = :version and t.status = :queued")
+    int claimIfUnchanged(@Param("id") long id, @Param("version") int version, @Param("agent") String agent, @Param("now") Instant now,
+                         @Param("queued") TicketStatus queued, @Param("inProgress") TicketStatus inProgress);
+
     @Query("select t from Ticket t where t.category in :categories or t.selectedCategory in :categories")
     List<Ticket> findPilotPopulation(@Param("categories") Collection<String> categories);
 }

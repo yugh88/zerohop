@@ -128,6 +128,29 @@ export function Ops() {
         {savedNote('modes')}
       </Card>
 
+      <Card title="Queue order">
+        <div className={s.modeRow}>
+          <div>
+            <strong>Treatment arm</strong>
+            <p className={s.desc}>
+              {d.queuePolicy === 'fifo'
+                ? 'Oldest first.'
+                : 'Smallest expected job first; anything waiting over 8 h goes first. The control arm always stays first-in, first-out.'}
+            </p>
+          </div>
+          <Segmented
+            label="Queue order for the treatment arm"
+            options={[
+              { value: 'size-aware', label: 'Size-aware' },
+              { value: 'fifo', label: 'FIFO' },
+            ]}
+            value={d.queuePolicy}
+            onChange={(v) => save.mutate({ queuePolicy: v })}
+          />
+        </div>
+        {savedNote('queuePolicy')}
+      </Card>
+
       <Card title="Thresholds">
         <p className={s.desc} style={{ marginBottom: 12 }}>
           An override can only raise the fitted threshold. Higher means fewer automatic routes and more questions.

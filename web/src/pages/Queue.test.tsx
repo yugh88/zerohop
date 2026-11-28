@@ -37,6 +37,37 @@ describe('Re-route', () => {
   });
 });
 
+describe('Take next', () => {
+  it('claims the next ticket from the server and opens it', async () => {
+    const claimed = ticket({
+      id: 77,
+      ref: 'ZH-10077',
+      status: 'in_progress',
+      assignee: { id: rahul.id, name: rahul.name },
+      allowedActions: ['comment', 'resolve', 'reroute'],
+    });
+    mockApi([
+      {
+        method: 'GET',
+        path: '/tickets',
+        reply: (c) => ({
+          json: c.url.includes('scope=mine')
+            ? { items: [claimed], page: 0, size: 50, total: 1 }
+            : { items: [ticket({ expectedWorkH: 0.5 })], page: 0, size: 50, total: 1 },
+        }),
+      },
+      { method: 'POST', path: '/tickets/next', reply: () => ({ json: claimed }) },
+      { method: 'GET', path: /\/tickets\/\d+/, reply: () => ({ json: claimed }) },
+    ]);
+    const { Queue } = await import('./Queue');
+    renderInSession(<Queue />, rahul, '/queue');
+    expect(await screen.findByText('~30 min work')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Take next' }));
+    expect(calls.some((c) => c.method === 'POST' && c.url === '/api/tickets/next')).toBe(true);
+    expect(await screen.findByRole('heading', { name: /ZH-10077/ })).toBeInTheDocument();
+  });
+});
+
 describe('SLA chip', () => {
   it('is green above half the time left, amber below, red when breached', () => {
     const now = Date.parse('2026-11-28T12:00:00Z');

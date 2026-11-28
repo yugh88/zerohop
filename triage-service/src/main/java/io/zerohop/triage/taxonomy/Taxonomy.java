@@ -40,6 +40,7 @@ public final class Taxonomy {
         for (Intent i : intents) {
             require(teamsByKey.containsKey(i.team()), "intent " + i.key() + " -> unknown team " + i.team());
             require(categoriesByKey.containsKey(i.category()), "intent " + i.key() + " -> unknown category " + i.category());
+            require(i.expectedWorkH() != null && i.expectedWorkH() > 0, "intent " + i.key() + " needs a positive expectedWorkH");
             for (DiagnosticRule r : i.diagnosticRules()) {
                 require(r.correctTo() == null || intentsByKey.containsKey(r.correctTo()),
                         "intent " + i.key() + " diagnostic rule -> unknown intent " + r.correctTo());

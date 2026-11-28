@@ -21,14 +21,16 @@ public class TicketViews {
     private final Directory directory;
     private final Taxonomy taxonomy;
     private final TicketPermissions permissions;
+    private final QueueService queue;
 
     public TicketViews(TicketEventRepository events, ApprovalRepository approvals, Directory directory, Taxonomy taxonomy,
-                       TicketPermissions permissions) {
+                       TicketPermissions permissions, QueueService queue) {
         this.events = events;
         this.approvals = approvals;
         this.directory = directory;
         this.taxonomy = taxonomy;
         this.permissions = permissions;
+        this.queue = queue;
     }
 
     /** Full view with timeline (detail screens). */
@@ -60,7 +62,8 @@ public class TicketViews {
                 person(t.getRequesterId()), t.getAssigneeId() == null ? null : person(t.getAssigneeId()),
                 t.getPriority(), t.getRerouteCount(), t.getReopenCount(), t.getDuplicateCount(), t.getOutcome(), t.getCsat(),
                 t.getCreatedAt(), t.getUpdatedAt(), t.getFirstAssignedAt(), t.getResolvedAt(), t.getClosedAt(), t.getSlaDueAt(),
-                t.getVersion(), permissions.allowedActions(t, viewer), timeline, approval);
+                t.getVersion(), permissions.allowedActions(t, viewer), timeline, approval,
+                t.getIntent() == null ? null : queue.expectedWorkH(t.getIntent()));
     }
 
     private TicketView.ApprovalSummary approval(Approval a) {

@@ -28,11 +28,13 @@ public class TicketQueryService {
     private final TicketRepository tickets;
     private final TicketViews views;
     private final Taxonomy taxonomy;
+    private final QueueService queue;
 
-    public TicketQueryService(TicketRepository tickets, TicketViews views, Taxonomy taxonomy) {
+    public TicketQueryService(TicketRepository tickets, TicketViews views, Taxonomy taxonomy, QueueService queue) {
         this.tickets = tickets;
         this.views = views;
         this.taxonomy = taxonomy;
+        this.queue = queue;
     }
 
     @Transactional(readOnly = true)
@@ -95,6 +97,14 @@ public class TicketQueryService {
         Specification<Ticket> spec = (root, query, cb) -> cb.and(specs.stream()
                 .map(x -> x.toPredicate(root, query, cb)).toArray(Predicate[]::new));
         int pageSize = Math.max(1, Math.min(size, MAX_SIZE));
+        if ("team".equals(s)) {
+            // Team queues (open tickets of one team, hundreds at most) are ordered by the dispatch policy in memory.
+            List<Ticket> ordered = queue.order(tickets.findAll(spec));
+            int from = Math.min(Math.max(page, 0) * pageSize, ordered.size());
+            List<TicketView> items = ordered.subList(from, Math.min(from + pageSize, ordered.size())).stream()
+                    .map(t -> views.row(t, viewer)).toList();
+            return new PageView<>(items, Math.max(page, 0), pageSize, ordered.size());
+        }
         Page<Ticket> result = tickets.findAll(spec, PageRequest.of(Math.max(page, 0), pageSize, sort.and(Sort.by("id"))));
         return new PageView<>(result.getContent().stream().map(t -> views.row(t, viewer)).toList(), result.getNumber(), pageSize,
                 result.getTotalElements());

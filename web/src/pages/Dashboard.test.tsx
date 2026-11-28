@@ -96,7 +96,7 @@ describe('Pilot dashboard', () => {
             triageRate: 0.02,
             precisionProxy: 0.98,
             precisionProxyN: 80,
-            drift: { psi: 0.08, flagged: false, alertLevel: 0.2, n: 50 },
+            drift: { psi: 0.04, psiReference: 0.1, flagged: false, alertLevel: 0.2, n: 50 },
             mlAvailable: true,
             modelVersion: 'tfidf-lr+svm-test',
             evaluation: {},
@@ -140,6 +140,7 @@ describe('Pilot dashboard', () => {
     expect(await screen.findByRole('table', { name: 'Routing decisions in the treatment arm' })).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Control' })).toHaveTextContent('40');
     expect(screen.getByText('OK < 0.2')).toBeInTheDocument();
+    expect(screen.getByText(/vs training/)).toHaveTextContent('vs training 0.04 · vs weeks 1–2 0.10');
     expect(screen.getByText(/Simulated data/)).toBeInTheDocument();
   });
 });

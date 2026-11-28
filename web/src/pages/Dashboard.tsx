@@ -76,6 +76,8 @@ function toSeries(ts: Timeseries | undefined): LineSeries[] {
   }));
 }
 
+const fmtPsi = (v: number | null) => (v === null ? '–' : v.toFixed(2));
+
 const weekLabel = (w: number) => (w < 0 ? `W${w}` : `W${w}`);
 
 export function Dashboard() {
@@ -175,10 +177,13 @@ export function Dashboard() {
                 <span className={s.target}>auto-routed, not re-routed</span>
               </div>
               <div className={s.tile}>
-                <span className={s.tileLabel}>Drift (PSI, 7 days)</span>
-                <span className={s.big}>{model.data.drift.psi === null ? '–' : model.data.drift.psi.toFixed(2)}</span>
+                <span className={s.tileLabel}>Drift (PSI, last 7 days)</span>
+                <span className={s.small}>
+                  vs training <strong>{fmtPsi(model.data.drift.psi)}</strong> · vs weeks 1–2{' '}
+                  <strong>{fmtPsi(model.data.drift.psiReference)}</strong>
+                </span>
                 <span className={cx(s.status, model.data.drift.flagged ? s.notYet : s.onTarget)}>
-                  {model.data.drift.psi === null
+                  {model.data.drift.psi === null && model.data.drift.psiReference === null
                     ? 'No data'
                     : model.data.drift.flagged
                       ? `Above ${model.data.drift.alertLevel}: review`

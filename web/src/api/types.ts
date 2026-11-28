@@ -260,7 +260,7 @@ export interface ModelHealth {
   triageRate: number | null;
   precisionProxy: number | null;
   precisionProxyN: number;
-  drift: { psi: number | null; flagged: boolean; alertLevel: number; n: number };
+  drift: { psi: number | null; psiReference: number | null; flagged: boolean; alertLevel: number; n: number };
   mlAvailable: boolean;
   modelVersion: string | null;
   evaluation: Record<string, unknown>;

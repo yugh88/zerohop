@@ -23,7 +23,7 @@ class AdminSettingsIT extends ApiTestBase {
     @BeforeEach
     void model() {
         when(ml.model()).thenReturn(Optional.of(new ModelInfo("m-1", List.of("vpn_connectivity"), Map.of("vpn_connectivity", 0.85), 0.5,
-                0.05, 0.95, Map.of("vpn_connectivity", 0.05), Map.of("accuracy", 0.946))));
+                0.05, 0.95, Map.of("vpn_connectivity", 0.05), Map.of("vpn_connectivity", 1.0), Map.of("accuracy", 0.946))));
     }
 
     ResultActions putAs(String who, Object body) throws Exception {

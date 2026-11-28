@@ -263,8 +263,12 @@ public class KpiService {
         for (String k : List.of("baseline", "control", "treatment")) {
             byKeyWeek.put(k, new TreeMap<>());
         }
+        Instant now = clock.instant();
         for (Row r : rows) {
             int week = (int) Math.floorDiv(Duration.between(pilotStart, r.createdAt()).toHours(), 24 * 7);
+            if (week >= 0 && pilotStart.plus(Duration.ofDays(7L * (week + 1))).isAfter(now)) {
+                continue; // only complete weeks: a partial week is a misleading point at the end of the line
+            }
             String key = r.createdAt().isBefore(pilotStart) ? "baseline" : r.arm();
             int label = week < 0 ? week : week + 1; // baseline weeks -6..-1, pilot weeks 1..6
             byKeyWeek.get(key).computeIfAbsent(label, w -> new ArrayList<>()).add(r);

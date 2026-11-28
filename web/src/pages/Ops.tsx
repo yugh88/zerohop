@@ -44,7 +44,7 @@ export function Ops() {
     const v = Number(raw);
     if (Number.isNaN(v)) return 'Enter a number';
     if (v > 0.99) return 'At most 0.99';
-    if (fitted !== null && v < fitted) return `At least the fitted ${fitted.toFixed(2)}`;
+    if (fitted != null && v < fitted) return `At least the fitted ${fitted.toFixed(2)}`;
     return errors[`thresholdOverrides.${intent}`] ?? null;
   };
   const rows = [...d.thresholds].sort((a, b) => Number(b.pilot) - Number(a.pilot));
@@ -143,7 +143,7 @@ export function Ops() {
           </thead>
           <tbody>
             {rows.map((r) => {
-              const raw = drafts[r.intent] ?? (r.override !== null ? String(r.override) : '');
+              const raw = drafts[r.intent] ?? (r.override == null ? '' : String(r.override));
               const err = overrideError(r.intent, r.fitted, raw);
               return (
                 <tr key={r.intent}>

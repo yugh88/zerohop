@@ -73,6 +73,22 @@ class IntakeServiceTest extends ServiceTestBase {
     }
 
     @Test
+    void guidedFixesAreOnlyForIntentsTheDecisionConsidered() {
+        // Found in the live demo: "vpn issue" surfaced a laptop-hardware article because KB lexical scores are relative.
+        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnAmbiguous()));
+        io.zerohop.triage.ml.dto.KbArticle hardware = new io.zerohop.triage.ml.dto.KbArticle("KB-203", "laptop_hardware",
+                "Battery, screen or keyboard problems", List.of("Battery"), null, 0.5);
+        io.zerohop.triage.ml.dto.KbArticle vpn = new io.zerohop.triage.ml.dto.KbArticle("KB-101", "vpn_connectivity",
+                "VPN won't connect", List.of("Reconnect"), null, 0.45);
+        when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(hardware, vpn));
+        AnalyzeResponse ask = analyze(ANANYA, "vpn issue");
+        assertThat(ask.guidedFixes()).extracting("id").containsExactly("KB-101");
+
+        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.laptopSlow()));
+        assertThat(analyze(ANANYA, "laptop slow").guidedFixes()).isEmpty(); // neither article is about laptop_slow
+    }
+
+    @Test
     void controlArmGetsLegacyWithNothingExposed() {
         when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(Fixtures.laptopFix()));

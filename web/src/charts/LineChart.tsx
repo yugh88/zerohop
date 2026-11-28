@@ -21,12 +21,16 @@ interface Props {
 const W = 640;
 const PAD = { left: 44, right: 92, top: 14, bottom: 28 };
 
-function niceMax(v: number): number {
-  if (v <= 0) return 1;
-  const exp = Math.pow(10, Math.floor(Math.log10(v)));
-  const f = v / exp;
-  const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
-  return nice * exp;
+/** Round tick step (1, 2 or 5 x 10^k) so axis labels are whole numbers or round percentages. */
+export function niceTicks(max: number, count = 4): number[] {
+  const raw = max > 0 ? max / count : 1;
+  const exp = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / exp;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * exp;
+  const top = Math.max(step, Math.ceil(max / step) * step);
+  const ticks: number[] = [];
+  for (let t = 0; t <= top + step / 2; t += step) ticks.push(Number(t.toPrecision(12)));
+  return ticks;
 }
 
 /** Hand-written SVG line chart: direct labels at line ends, muted grid, dashed target, hover tooltip, hidden data table. */
@@ -36,12 +40,12 @@ export function LineChart({ title, desc, series, format, xLabel, target, height 
   const [hover, setHover] = useState<number | null>(null);
   const xs = [...new Set(series.flatMap((se) => se.points.map((p) => p.x)))].sort((a, b) => a - b);
   const ys = series.flatMap((se) => se.points.map((p) => p.y).filter((y): y is number => y !== null));
-  const yMax = niceMax(Math.max(...ys, target ?? 0, 0) * 1.08);
+  const ticks = niceTicks(Math.max(...ys, target ?? 0, 0) * 1.05);
+  const yMax = ticks[ticks.length - 1]!;
   const innerW = W - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
   const xPos = (x: number) => PAD.left + (xs.length <= 1 ? innerW / 2 : (xs.indexOf(x) / (xs.length - 1)) * innerW);
   const yPos = (y: number) => PAD.top + innerH - (y / yMax) * innerH;
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * yMax);
   const step = xs.length > 1 ? innerW / (xs.length - 1) : innerW;
 
   return (
@@ -80,13 +84,21 @@ export function LineChart({ title, desc, series, format, xLabel, target, height 
             .map((p, i) => `${i === 0 ? 'M' : 'L'}${xPos(p.x).toFixed(1)},${yPos(p.y).toFixed(1)}`)
             .join(' ');
           const last = pts[pts.length - 1]!;
+          // A series that stops before the right edge (baseline) is labelled above its last point, not over the next series.
+          const atEnd = last.x === xs[xs.length - 1];
           return (
             <g key={se.key}>
               <path d={d} fill="none" stroke={se.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               {pts.map((p) => (
                 <circle key={p.x} cx={xPos(p.x)} cy={yPos(p.y)} r={hover === p.x ? 4 : 2.5} fill={se.color} />
               ))}
-              <text className={s.endLabel} x={xPos(last.x) + 8} y={yPos(last.y) + 4} fill={se.color}>
+              <text
+                className={s.endLabel}
+                x={atEnd ? xPos(last.x) + 8 : xPos(last.x)}
+                y={atEnd ? yPos(last.y) + 4 : yPos(last.y) - 10}
+                textAnchor={atEnd ? 'start' : 'middle'}
+                fill={se.color}
+              >
                 {se.label}
               </text>
             </g>

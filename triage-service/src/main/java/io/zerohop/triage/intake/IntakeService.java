@@ -61,7 +61,7 @@ public class IntakeService {
             return new AnalyzeResponse(stored.analysisId(), d.type(), d.reason(), e.arm(), false, e.mlAvailable(), null, null, null,
                     List.of(), false, null, List.of(), List.of());
         }
-        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(req.text(), c.get()) : List.of();
+        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(req.text(), c.get(), considered(d)) : List.of();
         List<DuplicateDetector.Match> dupes = c.isPresent() ? duplicates.find(requester.getId(), req.text()) : List.of();
         Map<String, Object> extra = new LinkedHashMap<>();
         extra.put("guidedFixes", fixes.stream().map(f -> Map.of("id", f.id(), "intent", f.intent())).toList());
@@ -96,11 +96,21 @@ public class IntakeService {
                 RoutingEvaluator.storedClassification(analysis), intent, req.articleId(), analysis.getId());
     }
 
-    private List<KbArticle> guidedFixes(String text, Classification c) {
+    /** Intents the decision is about: the routed intent (AUTO), the question's options (ASK) or the suggestions (TRIAGE). */
+    private static Set<String> considered(Decision d) {
+        Set<String> s = new java.util.HashSet<>(d.options());
+        if (d.intent() != null) {
+            s.add(d.intent());
+        }
+        return s;
+    }
+
+    private List<KbArticle> guidedFixes(String text, Classification c, Set<String> considered) {
         Map<String, Double> probs = new LinkedHashMap<>();
         c.top().forEach(s -> probs.put(s.intent(), s.p()));
         return ml.searchKb(text, probs, KB_CANDIDATES).stream()
-                .filter(a -> a.score() >= MIN_FIX_SCORE && taxonomy.findIntent(a.intent()).map(i -> !i.privileged()).orElse(false))
+                .filter(a -> a.score() >= MIN_FIX_SCORE && considered.contains(a.intent()))
+                .filter(a -> taxonomy.findIntent(a.intent()).map(i -> !i.privileged()).orElse(false))
                 .limit(MAX_FIXES).toList();
     }
 

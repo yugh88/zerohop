@@ -137,6 +137,18 @@ class KpiServiceTest extends ServiceTestBase {
     }
 
     @Test
+    void timeseriesLeavesOutThePilotWeekThatIsStillInProgress() {
+        // Found in the live demo: today's tickets formed a partial "W7" that dropped the treatment line to 0 h.
+        pilotStart = clock.instant().minus(Duration.ofDays(10));
+        settings.put(AuditedSettingsService.PILOT_START, pilotStart, "test");
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_mfa", 2, 6.0, 0, 0, null, "closed");  // week 1, complete
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_mfa", 8, 0.1, 0, 0, null, "closed");  // week 2, in progress
+        KpiService.Timeseries ts = kpis.timeseries("resolution_hours", "vpn_access");
+        KpiService.Series treatment = ts.series().stream().filter(s -> s.key().equals("treatment")).findFirst().orElseThrow();
+        assertThat(treatment.points()).extracting(KpiService.Point::week).containsExactly(1);
+    }
+
+    @Test
     void unknownCategoryIsRejected() {
         assertThatThrownBy(() -> kpis.summary("email_issue", null, null)).isInstanceOf(ApiException.class);
     }

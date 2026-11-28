@@ -21,8 +21,8 @@ export function Confirmation({ ticket, onAnother }: { ticket: Ticket; onAnother:
       <div className={s.done} role="status">
         <div>
           <h1>{headline}</h1>
-          <p className={s.ref}>
-            {ticket.ref} · <StatusPill status={ticket.status} />
+          <p>
+            <span className={s.ref}>{ticket.ref}</span> · <StatusPill status={ticket.status} />
           </p>
         </div>
         <Timeline items={items} />

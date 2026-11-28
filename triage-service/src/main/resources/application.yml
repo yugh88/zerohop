@@ -76,6 +76,7 @@ zerohop:
     repeat-target: 0.10
     unresolved-margin: 0.02
     zero-handoff-target: 0.75
+    self-resolved-target: 0.20
     csat-delta-target: 0.5
     open-age-hours: 48
     bootstrap-resamples: 1000

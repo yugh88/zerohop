@@ -18,7 +18,7 @@ You are building **ZeroHop**, a pilot employee-support routing system, in this r
 ## Phase 0 · Repo and toolchain
 1. Check `java -version` (21), `mvn -v` or plan the wrapper, `node -v` (≥ 20), `python3 --version` (≥ 3.11), `docker version` (optional), `gh auth status`.
 2. `git config user.name "Yugh Juneja"` and `git config user.email "yugjuneja2003@gmail.com"` in this repo.
-3. If the repo has no remote: `gh repo create zerohop --private --source . --remote origin --push`. If `gh` isn't logged in, run `gh auth login` and wait for me.
+3. If the repo has no remote: `gh repo create zerohop --private --source . --remote origin --push`. If GitHub says `zerohop` already exists (I may have created it empty), check it's private (`gh repo view yugh88/zerohop --json visibility`), then `git remote add origin https://github.com/yugh88/zerohop.git && git push -u origin main`. If `gh` isn't logged in, run `gh auth login` and wait for me.
 **Accept:** `git remote -v` shows the private repo; existing history is pushed.
 
 ## Phase 1 · Verify ml-service (already built)

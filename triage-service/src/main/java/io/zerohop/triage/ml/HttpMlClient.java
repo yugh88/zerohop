@@ -40,7 +40,8 @@ public class HttpMlClient implements MlClient {
     }
 
     public static RestClient restClient(RestClient.Builder builder, MlProperties props) {
-        HttpClient jdk = HttpClient.newBuilder().connectTimeout(props.connectTimeout()).build();
+        // HTTP/1.1: the default h2c upgrade is rejected by uvicorn ("Invalid HTTP request"), which silently forced LEGACY.
+        HttpClient jdk = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(props.connectTimeout()).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
         factory.setReadTimeout(props.readTimeout());
         return builder.baseUrl(props.baseUrl()).requestFactory(factory).build();

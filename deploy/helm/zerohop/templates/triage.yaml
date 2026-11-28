@@ -1,0 +1,85 @@
+{{- $name := "triage-service" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "zerohop.name" . }}-triage
+  labels:
+    {{- include "zerohop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  replicas: {{ .Values.triage.replicas }}
+  selector:
+    matchLabels:
+      {{- include "zerohop.selector" (dict "root" . "name" $name) | nindent 6 }}
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata:
+      labels:
+        {{- include "zerohop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ $name }}
+      annotations:
+        checksum/taxonomy: {{ .Files.Get "files/taxonomy.json" | sha256sum }}
+    spec:
+      {{- include "zerohop.podSecurity" . | nindent 6 }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "zerohop.selector" (dict "root" . "name" $name) | nindent 14 }}
+      containers:
+        - name: triage
+          image: {{ include "zerohop.image" (dict "root" . "name" $name) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: {{ .Values.triage.profiles | quote }} }
+            - { name: SPRING_DATASOURCE_URL, value: {{ .Values.triage.database.url | quote }} }
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ .Values.triage.database.existingSecret }}, key: username } }
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.triage.database.existingSecret }}, key: password } }
+            - { name: ML_BASE_URL, value: "http://{{ include "zerohop.name" . }}-ml:8000" }
+            - { name: ZEROHOP_TAXONOMY_PATH, value: /config/taxonomy.json }
+            {{- range $k, $v := .Values.triage.env }}
+            - { name: {{ $k }}, value: {{ $v | quote }} }
+            {{- end }}
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: http }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          startupProbe:
+            httpGet: { path: /actuator/health/liveness, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          resources:
+            {{- toYaml .Values.triage.resources | nindent 12 }}
+          {{- include "zerohop.containerSecurity" . | nindent 10 }}
+          volumeMounts:
+            - { name: taxonomy, mountPath: /config, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: taxonomy
+          configMap: { name: {{ include "zerohop.name" . }}-taxonomy }
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "zerohop.name" . }}-triage
+  labels:
+    {{- include "zerohop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  selector:
+    {{- include "zerohop.selector" (dict "root" . "name" $name) | nindent 4 }}
+  ports:
+    - { name: http, port: 8080, targetPort: http }

@@ -1,0 +1,15 @@
+{{- range $key, $name := dict "triage" "triage-service" "ml" "ml-service" "web" "web" }}
+{{- $c := index $.Values $key }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "zerohop.name" $ }}-{{ $key }}
+  labels:
+    {{- include "zerohop.labels" $ | nindent 4 }}
+spec:
+  minAvailable: {{ $c.pdb.minAvailable }}
+  selector:
+    matchLabels:
+      {{- include "zerohop.selector" (dict "root" $ "name" $name) | nindent 6 }}
+{{- end }}

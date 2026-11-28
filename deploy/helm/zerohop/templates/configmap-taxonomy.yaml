@@ -1,0 +1,11 @@
+# The single taxonomy, mounted into triage-service (zerohop.taxonomy-path) and ml-service (ZEROHOP_TAXONOMY).
+# `make helm-sync` copies contracts/taxonomy.json into files/ before lint/package.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "zerohop.name" . }}-taxonomy
+  labels:
+    {{- include "zerohop.labels" . | nindent 4 }}
+data:
+  taxonomy.json: |-
+{{ required "files/taxonomy.json is missing: run `make helm-sync`" (.Files.Get "files/taxonomy.json") | indent 4 }}

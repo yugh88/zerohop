@@ -17,3 +17,5 @@ triage-service/target/
 triage-service/data/
 web/coverage/
 *.egg-info/
+deploy/helm/zerohop/files/
+.demo/

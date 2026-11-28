@@ -1,0 +1,54 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ml-service:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: ml-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: ml-service/pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: python -m zerohop_ml.ml.train
+      - run: pytest -q
+
+  triage-service:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: triage-service } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21", cache: maven }
+      - run: ./mvnw -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: jacoco, path: triage-service/target/site/jacoco }
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run size
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+        with: { version: v3.16.2 }
+      - run: make helm-sync && helm lint deploy/helm/zerohop && helm template zerohop deploy/helm/zerohop > /dev/null

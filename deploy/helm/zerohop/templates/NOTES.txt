@@ -1,0 +1,4 @@
+ZeroHop {{ .Chart.AppVersion }} installed as {{ .Release.Name }}.
+UI:  https://{{ .Values.ingress.host }}/
+API: https://{{ .Values.ingress.host }}/api  (OIDC bearer tokens; the demo header is disabled outside the demo profile)
+Kill switch and modes: Ops page (admin role).

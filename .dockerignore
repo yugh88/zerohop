@@ -1,0 +1,11 @@
+**/.venv
+**/node_modules
+**/dist
+**/target
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/*.egg-info
+triage-service/data
+docs/screenshots
+.git

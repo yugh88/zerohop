@@ -18,7 +18,7 @@ import hashlib
 import json
 import math
 import random
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from zerohop_ml.ml.synth import CATEGORY_INTENT_MIX, WEEKLY_VOLUME, make_text
@@ -26,7 +26,7 @@ from zerohop_ml.ml.train import load_or_train
 from zerohop_ml.taxonomy import INTENTS, LEGACY_ROUTING, PILOT_CATEGORIES
 
 OUT = Path(__file__).resolve().parents[2] / "contracts" / "demo-seed.json"
-NOW = datetime(2026, 11, 28, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 28, 9, 0, tzinfo=UTC)
 PILOT_START = NOW - timedelta(weeks=6)
 SAMPLE = {"pilot": 0.06, "other": 0.012}  # sampling of the weekly volume to keep the seed small
 
@@ -127,7 +127,7 @@ def main(seed: int = 2026) -> None:
     for week in range(-6, 6):
         week_start = PILOT_START + timedelta(weeks=week)
         for cat, vol in WEEKLY_VOLUME.items():
-            n = int(round(vol * (SAMPLE["pilot"] if cat in PILOT_CATEGORIES else SAMPLE["other"])))
+            n = round(vol * (SAMPLE["pilot"] if cat in PILOT_CATEGORIES else SAMPLE["other"]))
             for _ in range(n):
                 mix = CATEGORY_INTENT_MIX[cat]
                 intent = rng.choices(list(mix), list(mix.values()))[0]
@@ -226,7 +226,7 @@ def simulate(rng, model, tid, emp, by_id, agents_by_team, cat, intent, arm, crea
                        "type": "self_resolved" if self_resolved else "resolved", "data": {}})
     if reopen and resolved:
         events.append({"at": resolved + timedelta(hours=2), "actor": emp["id"], "type": "reopened", "data": {}})
-    iso = lambda d: d.isoformat() if d else None  # noqa: E731
+    iso = lambda d: d.isoformat() if d else None
     return {
         "id": tid, "requesterId": emp["id"], "text": text, "selectedCategory": cat, "intent": intent, "category": INTENTS[intent].category,
         "team": true_team, "status": status, "arm": arm, "pilot": INTENTS[intent].category in PILOT_CATEGORIES or pilot_scope,

@@ -39,7 +39,7 @@ from sklearn.svm import LinearSVC
 _PII = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), " <email> "),
     (re.compile(r"\+?\d[\d\s-]{7,}\d"), " <phone> "),
-    (re.compile(r"\b[a-z]{1,3}\d{5,}\b", re.I), " <id> "),
+    (re.compile(r"\b[a-z]{1,3}\d{5,}\b", re.IGNORECASE), " <id> "),
 ]
 
 
@@ -51,11 +51,13 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
-_GENERIC = set(
-    "a an the to of and or is it my i me in on for with at be can't cant cannot not no do does this that from was are have has "
-    "please pls help issue issues problem problems not working work doesn't dont won't wont broken need needs needed asap urgent "
-    "hi hello hey thanks thx regards team support again still also sometimes".split()
-)
+_GENERIC = {
+    "a", "an", "the", "to", "of", "and", "or", "is", "it", "my", "i", "me", "in", "on", "for", "with", "at", "be",
+    "can't", "cant", "cannot", "not", "no", "do", "does", "this", "that", "from", "was", "are", "have", "has", "please",
+    "pls", "help", "issue", "issues", "problem", "problems", "working", "work", "doesn't", "dont", "won't", "wont",
+    "broken", "need", "needs", "needed", "asap", "urgent", "hi", "hello", "hey", "thanks", "thx", "regards", "team",
+    "support", "again", "still", "also", "sometimes"
+}
 MIN_EVIDENCE = 3
 
 

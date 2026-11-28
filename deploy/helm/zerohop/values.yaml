@@ -1,0 +1,50 @@
+# Image tags are pinned per release (rollback = helm rollback to the previous revision).
+image:
+  registry: registry.example.com/zerohop
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+triage:
+  replicas: 3            # availability, not throughput (doc 07 section 5)
+  profiles: pg,kafka,prod
+  resources:
+    requests: { cpu: 500m, memory: 768Mi }
+    limits: { cpu: "2", memory: 1536Mi }
+  hpa: { enabled: true, minReplicas: 3, maxReplicas: 6, targetCPU: 70 }
+  pdb: { minAvailable: 2 }
+  env:
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    OIDC_ISSUER_URI: https://login.example.com/realms/corp
+    OIDC_JWKS_URI: https://login.example.com/realms/corp/protocol/openid-connect/certs
+  # Existing Secrets (created by the platform / Vault): never put credentials in values.
+  database:
+    url: jdbc:postgresql://postgres:5432/zerohop?stringtype=unspecified
+    existingSecret: zerohop-db       # keys: username, password
+
+ml:
+  replicas: 2
+  workers: 2
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { cpu: "1", memory: 1Gi }
+  hpa: { enabled: true, minReplicas: 2, maxReplicas: 4, targetCPU: 70 }
+  pdb: { minAvailable: 1 }
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+    limits: { cpu: 250m, memory: 128Mi }
+  pdb: { minAvailable: 1 }
+  dnsResolver: kube-dns.kube-system.svc.cluster.local
+
+ingress:
+  enabled: true
+  className: nginx
+  host: zerohop.example.com
+  tlsSecret: zerohop-tls
+  annotations: {}
+
+serviceMonitor:
+  enabled: true
+  interval: 15s

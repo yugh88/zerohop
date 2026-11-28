@@ -8,6 +8,7 @@ allowed to route anything automatically (see docs/04-automation-boundary.md).
 
 from __future__ import annotations
 
+import itertools
 import json
 import random
 import time
@@ -30,7 +31,7 @@ def _ece(probs: np.ndarray, y: np.ndarray, bins: int = 15) -> float:
     conf, pred = probs.max(1), probs.argmax(1)
     edges = np.linspace(0, 1, bins + 1)
     e = 0.0
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in itertools.pairwise(edges):
         m = (conf > lo) & (conf <= hi)
         if m.any():
             e += m.mean() * abs((pred[m] == y[m]).mean() - conf[m].mean())

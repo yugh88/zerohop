@@ -54,6 +54,17 @@ class TaxonomyLoaderTest {
     }
 
     @Test
+    void loadsFromAMountedFileTheSameAsFromTheClasspath(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path file = dir.resolve("taxonomy.json");
+        try (var in = TaxonomyLoader.class.getResourceAsStream("/taxonomy.json")) {
+            java.nio.file.Files.copy(in, file);
+        }
+        Taxonomy fromFile = new TaxonomyLoader().taxonomy(file.toString());
+        assertThat(fromFile.intents()).hasSize(taxonomy.intents().size());
+        assertThat(new TaxonomyLoader().taxonomy("").pilotCategories()).isEqualTo(taxonomy.pilotCategories());
+    }
+
+    @Test
     void rejectsIntentWithUnknownTeam() {
         String bad = """
                 {"version":1,"pilotCategories":[],"routing":{"triageTeam":"t","securityTeam":"t","fallbackCategory":"c","provisioningFallbackTeam":"t"},

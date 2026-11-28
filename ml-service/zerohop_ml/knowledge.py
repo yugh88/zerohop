@@ -20,7 +20,10 @@ from sklearn.metrics.pairwise import cosine_similarity
 from zerohop_ml.ml.model import IntentClassifier, normalise
 
 _TOKEN = re.compile(r"[a-z0-9]+")
-_STOP = set("a an the to of and or is it my i me in on for with at be can't cannot not no do does this that from was are have has".split())
+_STOP = {
+    "a", "an", "the", "to", "of", "and", "or", "is", "it", "my", "i", "me", "in", "on", "for", "with", "at", "be",
+    "can't", "cannot", "not", "no", "do", "does", "this", "that", "from", "was", "are", "have", "has"
+}
 
 
 def tokens(text: str) -> list[str]:

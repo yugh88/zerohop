@@ -5,11 +5,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Reads classpath:taxonomy.json (copied from ../contracts by the build). */
+/**
+ * Reads classpath:taxonomy.json (copied from ../contracts by the build), or the file named by
+ * {@code zerohop.taxonomy-path} (Kubernetes mounts the shared ConfigMap there, the same file ml-service reads).
+ */
 @Configuration
 public class TaxonomyLoader {
 
@@ -20,8 +26,16 @@ public class TaxonomyLoader {
     }
 
     @Bean
-    public Taxonomy taxonomy() {
-        return fromClasspath();
+    public Taxonomy taxonomy(@Value("${zerohop.taxonomy-path:}") String path) {
+        return path == null || path.isBlank() ? fromClasspath() : fromFile(Path.of(path));
+    }
+
+    public static Taxonomy fromFile(Path path) {
+        try (InputStream in = Files.newInputStream(path)) {
+            return read(in);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read taxonomy from " + path, e);
+        }
     }
 
     public static Taxonomy fromClasspath() {

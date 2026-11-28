@@ -1,0 +1,60 @@
+{{- $name := "ml-service" -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "zerohop.name" . }}-ml
+  labels:
+    {{- include "zerohop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  replicas: {{ .Values.ml.replicas }}
+  selector:
+    matchLabels:
+      {{- include "zerohop.selector" (dict "root" . "name" $name) | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "zerohop.labels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ $name }}
+    spec:
+      {{- include "zerohop.podSecurity" . | nindent 6 }}
+      containers:
+        - name: ml
+          image: {{ include "zerohop.image" (dict "root" . "name" $name) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["uvicorn", "zerohop_ml.api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", {{ .Values.ml.workers | quote }}]
+          ports:
+            - { name: http, containerPort: 8000 }
+          env:
+            - { name: ZEROHOP_TAXONOMY, value: /config/taxonomy.json }
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            {{- toYaml .Values.ml.resources | nindent 12 }}
+          {{- include "zerohop.containerSecurity" . | nindent 10 }}
+          volumeMounts:
+            - { name: taxonomy, mountPath: /config, readOnly: true }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: taxonomy
+          configMap: { name: {{ include "zerohop.name" . }}-taxonomy }
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "zerohop.name" . }}-ml
+  labels:
+    {{- include "zerohop.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  selector:
+    {{- include "zerohop.selector" (dict "root" . "name" $name) | nindent 4 }}
+  ports:
+    - { name: http, port: 8000, targetPort: http }

@@ -17,7 +17,9 @@ Confidence handling:
    reported 0.95 means "right ~95% of the time".
 2. Per-intent auto-route thresholds chosen on validation data to meet a target
    precision (default 95%) while maximising coverage.
-3. Split-conformal prediction sets at level 1-alpha: if the set holds 2-3 intents
+3. Minimum-evidence rule: fewer than 3 informative words never auto-routes,
+   however confident the model looks ("vpn issue" says nothing about which VPN problem).
+4. Split-conformal prediction sets at level 1-alpha: if the set holds 2-3 intents
    that map to different teams we ask the employee ONE disambiguation question
    instead of guessing; if it is larger we send the ticket to human triage.
 """
@@ -49,6 +51,19 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+_GENERIC = set(
+    "a an the to of and or is it my i me in on for with at be can't cant cannot not no do does this that from was are have has "
+    "please pls help issue issues problem problems not working work doesn't dont won't wont broken need needs needed asap urgent "
+    "hi hello hey thanks thx regards team support again still also sometimes".split()
+)
+MIN_EVIDENCE = 3
+
+
+def evidence_tokens(text: str) -> int:
+    """Count informative tokens. Fewer than MIN_EVIDENCE => never auto-route ('vpn issue', 'laptop problem')."""
+    return sum(1 for t in re.findall(r"[a-z0-9']+", normalise(text)) if t not in _GENERIC and len(t) > 1)
+
+
 def _wilson_lower(successes: np.ndarray, n: np.ndarray, z: float = 1.96) -> np.ndarray:
     p = successes / n
     denom = 1 + z**2 / n
@@ -70,11 +85,12 @@ class Prediction:
     top: list[tuple[str, float]]
     conformal_set: list[str]
     auto_threshold: float
+    evidence: int = MIN_EVIDENCE
     explanation: list[tuple[str, float]] = field(default_factory=list)
 
     @property
     def above_threshold(self) -> bool:
-        return self.confidence >= self.auto_threshold
+        return self.confidence >= self.auto_threshold and self.evidence >= MIN_EVIDENCE
 
 
 class IntentClassifier:
@@ -170,7 +186,7 @@ class IntentClassifier:
         cset = [self.classes_[i] for i in order if p[i] >= 1 - self.conformal_q][:5]
         if not cset:
             cset = [intent]
-        pred = Prediction(intent, conf, top, cset, self.thresholds.get(intent, 0.99))
+        pred = Prediction(intent, conf, top, cset, self.thresholds.get(intent, 0.99), evidence_tokens(text))
         if explain:
             pred.explanation = self.explain(text, intent)
         return pred

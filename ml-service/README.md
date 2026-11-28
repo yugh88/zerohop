@@ -13,7 +13,7 @@ pytest -q
 
 Model: word(1-2) + char(3-5) TF-IDF -> logistic regression + linear SVM, each temperature-scaled, probabilities
 averaged. Per-intent auto-route thresholds meet 95% precision at the Wilson lower bound; split-conformal sets
-(alpha = 0.05) drive "ask the employee" vs "human triage". See `docs/03-solution-design.md` section 4.
+(alpha = 0.05) and a minimum-evidence rule (< 3 informative words never auto-routes) drive "ask the employee" vs "human triage". See `docs/03-solution-design.md` section 4.
 
 Results on synthetic history (5,400 held-out tickets; see `zerohop_ml/ml/artifacts/report.json`):
 
@@ -22,9 +22,9 @@ Results on synthetic history (5,400 held-out tickets; see `zerohop_ml/ml/artifac
 | intent accuracy / Bayes ceiling of this data | 95.5% / 96.7% |
 | team-routing accuracy | 96.1% |
 | calibration error (ECE) before -> after temperature scaling | 7.8% -> 0.9% |
-| auto-routed share / team precision of auto-routed | 94.8% / 98.0% |
-| pilot scope: legacy misroute -> auto-route precision (coverage) | 31.9% -> 95.8% (90.0%) |
-| pilot tickets hidden in "Other / unclear" caught automatically | 89.6% |
+| auto-routed share / team precision of auto-routed | 86.6% / 99.2% |
+| pilot scope: legacy misroute -> wrong-team rate of auto-routed (coverage) | 32.3% -> 1.6% (84.3% auto-routed) |
+| pilot tickets hidden in "Other / unclear" caught automatically | 87.3% |
 | inference latency | ~1-3 ms CPU |
 
 The data is synthetic (calibrated to the case table). Real numbers come from retraining on historical

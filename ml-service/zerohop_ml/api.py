@@ -61,6 +61,7 @@ class ClassifyOut(BaseModel):
     aboveThreshold: bool
     top: list[Scored]
     conformalSet: list[str]
+    evidenceTokens: int
     explanation: list[Term]
     modelVersion: str
     latencyMs: float
@@ -109,6 +110,7 @@ def classify(body: ClassifyIn) -> ClassifyOut:
         aboveThreshold=p.above_threshold,
         top=[Scored(intent=i, p=round(v, 4)) for i, v in p.top],
         conformalSet=p.conformal_set,
+        evidenceTokens=p.evidence,
         explanation=[Term(term=t, weight=round(w, 4)) for t, w in p.explanation],
         modelVersion=m.version,
         latencyMs=round((time.perf_counter() - t0) * 1000, 2),

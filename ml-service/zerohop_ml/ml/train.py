@@ -61,7 +61,8 @@ def train(n: int = 36000, seed: int = 7, label_noise: float = 0.03) -> tuple[Int
     conf = probs.max(1)
     names = model.classes_
     thr = np.array([model.thresholds[names[k]] for k in pred])
-    auto = conf >= thr
+    from zerohop_ml.ml.model import MIN_EVIDENCE, evidence_tokens
+    auto = (conf >= thr) & (np.array([evidence_tokens(t) for t in texts]) >= MIN_EVIDENCE)
 
     true_team = np.array([INTENTS[t.intent].team for t in te])
     pred_team = np.array([INTENTS[names[k]].team for k in pred])

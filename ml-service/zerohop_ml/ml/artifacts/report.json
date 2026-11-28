@@ -4,119 +4,119 @@
   "calibration_size": 5400,
   "test_size": 5400,
   "label_noise_in_training": 0.03,
-  "train_seconds": 16.04,
-  "temperature": 0.5202418515320139,
-  "accuracy": 0.9546296296296296,
-  "macro_f1": 0.9197019861883686,
-  "team_routing_accuracy_all": 0.960925925925926,
-  "ece_before_calibration": 0.0777436974484765,
-  "ece_after_calibration": 0.008937923008893598,
-  "auto_route_coverage": 0.947962962962963,
-  "auto_route_team_precision": 0.980269583903106,
-  "auto_route_intent_precision": 0.9798788825942567,
+  "train_seconds": 21.24,
+  "temperature": 0.5369294467857378,
+  "accuracy": 0.9462962962962963,
+  "macro_f1": 0.9122011599487643,
+  "team_routing_accuracy_all": 0.9546296296296296,
+  "ece_before_calibration": 0.06740091055326493,
+  "ece_after_calibration": 0.014346102386812705,
+  "auto_route_coverage": 0.8657407407407407,
+  "auto_route_team_precision": 0.9916577540106952,
+  "auto_route_intent_precision": 0.9908021390374332,
   "conformal_alpha": 0.05,
-  "conformal_empirical_coverage": 0.957037037037037,
-  "conformal_mean_set_size": 1.0044444444444445,
-  "share_singleton_sets": 0.9955555555555555,
-  "legacy_misroute_rate_test_excl_other": 0.18973115910092553,
+  "conformal_empirical_coverage": 0.9466666666666667,
+  "conformal_mean_set_size": 1.001111111111111,
+  "share_singleton_sets": 0.9988888888888889,
+  "legacy_misroute_rate_test_excl_other": 0.1996917657419639,
   "pilot_scope": {
-    "tickets": 1694,
-    "legacy_misroute_rate": 0.3185595567867036,
-    "auto_coverage": 0.9002361275088547,
-    "auto_team_precision": 0.9580327868852458,
-    "other_unclear_capture_rate": 0.896
+    "tickets": 1717,
+    "legacy_misroute_rate": 0.3233695652173913,
+    "auto_coverage": 0.842748980780431,
+    "auto_team_precision": 0.9841050449205252,
+    "other_unclear_capture_rate": 0.8734693877551021
   },
   "thresholds": {
-    "email_issue": 0.6261813683310035,
-    "finance_access": 0.7382022758854652,
+    "email_issue": 0.5652043256673449,
+    "finance_access": 0.8203585020394337,
     "laptop_disk": 0.99,
-    "laptop_hardware": 0.9455961253372049,
+    "laptop_hardware": 0.9820232953128871,
     "laptop_slow": 0.5,
     "password_reset": 0.5,
-    "software_install": 0.7520114659604665,
-    "travel_expense": 0.5327328829722601,
-    "vpn_connectivity": 0.6820547917188742,
+    "software_install": 0.8559427969793745,
+    "travel_expense": 0.5,
+    "vpn_connectivity": 0.8548854176918308,
     "vpn_mfa": 0.99,
-    "vpn_new_access": 0.6531983836890521
+    "vpn_new_access": 0.6783124890426531
   },
   "per_intent": {
     "email_issue": {
-      "precision": 0.9643799472295514,
-      "recall": 0.9905149051490515,
-      "f1-score": 0.9772727272727273,
-      "support": 738.0
+      "precision": 0.9506953223767383,
+      "recall": 0.9947089947089947,
+      "f1-score": 0.9722042663219134,
+      "support": 756.0
     },
     "finance_access": {
-      "precision": 0.9134078212290503,
-      "recall": 0.9108635097493036,
-      "f1-score": 0.9121338912133892,
-      "support": 359.0
+      "precision": 0.8502415458937198,
+      "recall": 0.9336870026525199,
+      "f1-score": 0.8900126422250316,
+      "support": 377.0
     },
     "laptop_disk": {
-      "precision": 0.7375,
-      "recall": 0.9833333333333333,
-      "f1-score": 0.8428571428571429,
-      "support": 60.0
+      "precision": 0.7019230769230769,
+      "recall": 0.9733333333333334,
+      "f1-score": 0.8156424581005587,
+      "support": 75.0
     },
     "laptop_hardware": {
-      "precision": 0.8082191780821918,
-      "recall": 0.9291338582677166,
-      "f1-score": 0.8644688644688645,
-      "support": 127.0
+      "precision": 0.8512396694214877,
+      "recall": 0.8728813559322034,
+      "f1-score": 0.8619246861924686,
+      "support": 118.0
     },
     "laptop_slow": {
-      "precision": 0.9618055555555556,
-      "recall": 0.8821656050955414,
-      "f1-score": 0.920265780730897,
-      "support": 628.0
+      "precision": 0.9813242784380306,
+      "recall": 0.8652694610778443,
+      "f1-score": 0.9196499602227526,
+      "support": 668.0
     },
     "password_reset": {
-      "precision": 0.9810469314079422,
-      "recall": 0.9714030384271671,
-      "f1-score": 0.9762011674898967,
-      "support": 1119.0
+      "precision": 0.9893899204244032,
+      "recall": 0.9379715004191115,
+      "f1-score": 0.9629948364888123,
+      "support": 1193.0
     },
     "software_install": {
-      "precision": 0.9489795918367347,
-      "recall": 0.9964285714285714,
-      "f1-score": 0.9721254355400697,
-      "support": 560.0
+      "precision": 0.9386281588447654,
+      "recall": 1.0,
+      "f1-score": 0.9683426443202979,
+      "support": 520.0
     },
     "travel_expense": {
-      "precision": 0.9872340425531915,
-      "recall": 0.9978494623655914,
-      "f1-score": 0.9925133689839573,
-      "support": 930.0
+      "precision": 0.981198589894242,
+      "recall": 0.997610513739546,
+      "f1-score": 0.9893364928909952,
+      "support": 837.0
     },
     "vpn_connectivity": {
-      "precision": 0.9439655172413793,
-      "recall": 0.8622047244094488,
-      "f1-score": 0.9012345679012346,
-      "support": 254.0
+      "precision": 0.9090909090909091,
+      "recall": 0.8835341365461847,
+      "f1-score": 0.8961303462321792,
+      "support": 249.0
     },
     "vpn_mfa": {
-      "precision": 0.7532467532467533,
-      "recall": 0.8923076923076924,
-      "f1-score": 0.8169014084507042,
-      "support": 65.0
+      "precision": 0.8,
+      "recall": 0.8395061728395061,
+      "f1-score": 0.8192771084337349,
+      "support": 81.0
     },
     "vpn_new_access": {
-      "precision": 0.9608938547486033,
-      "recall": 0.9214285714285714,
-      "f1-score": 0.9407474931631723,
-      "support": 560.0
+      "precision": 0.9459459459459459,
+      "recall": 0.9315589353612167,
+      "f1-score": 0.9386973180076629,
+      "support": 526.0
     },
-    "accuracy": 0.9546296296296296,
+    "accuracy": 0.9462962962962963,
     "macro avg": {
-      "precision": 0.905516290284632,
-      "recall": 0.9397848429056354,
-      "f1-score": 0.9197019861883686,
+      "precision": 0.8999706742957563,
+      "recall": 0.9300055824191328,
+      "f1-score": 0.9122011599487643,
       "support": 5400.0
     },
     "weighted avg": {
-      "precision": 0.9564277999314926,
-      "recall": 0.9546296296296296,
-      "f1-score": 0.9547401436624363,
+      "precision": 0.9493157588175173,
+      "recall": 0.9462962962962963,
+      "f1-score": 0.9465640764832782,
       "support": 5400.0
     }
   },
@@ -136,12 +136,12 @@
     ],
     "matrix": [
       [
-        731,
-        0,
+        752,
         0,
         1,
         0,
-        3,
+        0,
+        0,
         0,
         0,
         0,
@@ -150,26 +150,26 @@
       ],
       [
         0,
-        327,
+        352,
         0,
         0,
         0,
-        14,
-        1,
-        11,
+        3,
+        4,
+        13,
         0,
         0,
-        6
+        5
       ],
       [
         0,
         0,
-        59,
+        73,
         1,
         0,
         0,
         0,
-        0,
+        1,
         0,
         0,
         0
@@ -177,9 +177,9 @@
       [
         0,
         0,
+        8,
+        103,
         3,
-        118,
-        2,
         0,
         4,
         0,
@@ -188,213 +188,213 @@
         0
       ],
       [
-        6,
+        8,
         0,
+        21,
         17,
-        25,
-        554,
+        578,
         0,
-        24,
+        26,
         0,
-        2,
+        18,
         0,
         0
       ],
       [
-        19,
+        29,
+        38,
+        0,
+        0,
+        0,
+        1119,
+        0,
+        0,
+        0,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        520,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        835,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
         8,
         0,
         0,
         0,
-        1087,
+        220,
+        1,
+        20
+      ],
+      [
+        2,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
         1,
         0,
+        68,
+        2
+      ],
+      [
         0,
+        24,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
         4,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        1,
-        1,
-        0,
-        558,
-        0,
-        0,
-        0,
-        0
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        928,
-        0,
-        0,
-        2
-      ],
-      [
-        0,
-        0,
-        0,
-        0,
-        19,
-        0,
-        0,
-        0,
-        219,
-        5,
-        11
-      ],
-      [
-        2,
-        0,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        2,
-        58,
-        2
-      ],
-      [
-        0,
-        23,
-        1,
-        0,
-        0,
-        3,
-        0,
-        1,
-        9,
-        7,
-        516
+        6,
+        490
       ]
     ]
   },
   "legacy_misroute_by_category": {
+    "password_reset": 0.07925636007827788,
+    "travel_expense": 0.20275344180225283,
+    "laptop_performance": 0.21331316187594554,
     "other_unclear": 1.0,
-    "vpn_access": 0.28879310344827586,
-    "software_installation": 0.25508317929759705,
-    "password_reset": 0.0787321063394683,
-    "laptop_performance": 0.22362204724409449,
-    "email_issue": 0.11475409836065574,
-    "travel_expense": 0.14797136038186157,
-    "finance_system_access": 0.3853820598006645
+    "software_installation": 0.2803738317757009,
+    "vpn_access": 0.2915451895043732,
+    "email_issue": 0.14554794520547945,
+    "finance_system_access": 0.34509803921568627
   },
   "risk_coverage_curve": [
     {
       "coverage": 0.5,
       "accuracy": 1.0,
-      "threshold": 0.998073043310856
+      "threshold": 0.9977197947709502
     },
     {
       "coverage": 0.525,
       "accuracy": 1.0,
-      "threshold": 0.9978599102797239
+      "threshold": 0.9974260764673579
     },
     {
       "coverage": 0.55,
       "accuracy": 1.0,
-      "threshold": 0.9975489986617941
+      "threshold": 0.9970639325008479
     },
     {
       "coverage": 0.575,
       "accuracy": 1.0,
-      "threshold": 0.9971932814478748
+      "threshold": 0.9966478698357449
     },
     {
       "coverage": 0.6,
       "accuracy": 1.0,
-      "threshold": 0.996755923032423
+      "threshold": 0.996160354466862
     },
     {
       "coverage": 0.625,
       "accuracy": 1.0,
-      "threshold": 0.996303467230069
+      "threshold": 0.995677526205911
     },
     {
       "coverage": 0.65,
       "accuracy": 1.0,
-      "threshold": 0.9955965883674716
+      "threshold": 0.9949003280279454
     },
     {
       "coverage": 0.675,
-      "accuracy": 1.0,
-      "threshold": 0.9946954304404948
+      "accuracy": 0.9994513031550069,
+      "threshold": 0.9938617706112969
     },
     {
       "coverage": 0.7,
-      "accuracy": 1.0,
-      "threshold": 0.9936203137341076
+      "accuracy": 0.9994707594601746,
+      "threshold": 0.9926663791466744
     },
     {
       "coverage": 0.725,
-      "accuracy": 1.0,
-      "threshold": 0.9920249255353215
+      "accuracy": 0.9994891443167305,
+      "threshold": 0.991005575316289
     },
     {
       "coverage": 0.75,
-      "accuracy": 1.0,
-      "threshold": 0.9897443386045894
+      "accuracy": 0.9995061728395062,
+      "threshold": 0.9887673976115288
     },
     {
       "coverage": 0.775,
-      "accuracy": 1.0,
-      "threshold": 0.9859699616578053
+      "accuracy": 0.9992831541218637,
+      "threshold": 0.9847569484603902
     },
     {
       "coverage": 0.8,
-      "accuracy": 0.9997685185185186,
-      "threshold": 0.9799169882693597
+      "accuracy": 0.9981481481481481,
+      "threshold": 0.980122651578154
     },
     {
       "coverage": 0.825,
-      "accuracy": 0.9988776655443322,
-      "threshold": 0.9693919433606606
+      "accuracy": 0.997979797979798,
+      "threshold": 0.9693735496113163
     },
     {
       "coverage": 0.8500000000000001,
-      "accuracy": 0.9969498910675382,
-      "threshold": 0.9539872974345589
+      "accuracy": 0.9962962962962963,
+      "threshold": 0.9554586679034551
     },
     {
       "coverage": 0.875,
-      "accuracy": 0.9949206349206349,
-      "threshold": 0.9263068057586719
+      "accuracy": 0.9942857142857143,
+      "threshold": 0.9202039438780646
     },
     {
       "coverage": 0.9,
-      "accuracy": 0.9895061728395061,
-      "threshold": 0.8657918809981184
+      "accuracy": 0.9882716049382716,
+      "threshold": 0.8703104065154499
     },
     {
       "coverage": 0.925,
-      "accuracy": 0.985985985985986,
-      "threshold": 0.7646016231651436
+      "accuracy": 0.9811811811811811,
+      "threshold": 0.7911995766243929
     },
     {
       "coverage": 0.95,
-      "accuracy": 0.9764132553606237,
-      "threshold": 0.6632369151494452
+      "accuracy": 0.9707602339181286,
+      "threshold": 0.6684962307287661
     },
     {
       "coverage": 0.9750000000000001,
-      "accuracy": 0.9673314339981006,
-      "threshold": 0.5416387935103439
+      "accuracy": 0.958974358974359,
+      "threshold": 0.5536315003336991
     },
     {
       "coverage": 1.0,
-      "accuracy": 0.9546296296296296,
-      "threshold": 0.2796249753927118
+      "accuracy": 0.9462962962962963,
+      "threshold": 0.22294616745088167
     }
   ]
 }

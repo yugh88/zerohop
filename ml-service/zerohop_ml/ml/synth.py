@@ -23,7 +23,7 @@ from zerohop_ml.taxonomy import INTENTS, LEGACY_ROUTING
 #   vpn 32, laptop 24, password 8, software 28, travel 18, finance access 35, email 12.
 CATEGORY_INTENT_MIX: dict[str, dict[str, float]] = {
     "password_reset": {"password_reset": 0.90, "vpn_mfa": 0.02, "email_issue": 0.05, "laptop_slow": 0.03},
-    "vpn_access": {"vpn_new_access": 0.62, "vpn_mfa": 0.06, "vpn_connectivity": 0.26, "password_reset": 0.03, "laptop_slow": 0.03},
+    "vpn_access": {"vpn_new_access": 0.59, "vpn_mfa": 0.06, "vpn_connectivity": 0.29, "password_reset": 0.03, "laptop_slow": 0.03},
     "laptop_performance": {"laptop_slow": 0.66, "laptop_disk": 0.10, "laptop_hardware": 0.17, "software_install": 0.04, "vpn_connectivity": 0.03},
     "software_installation": {"software_install": 0.72, "laptop_slow": 0.10, "finance_access": 0.08, "email_issue": 0.05, "vpn_new_access": 0.05},
     "travel_expense": {"travel_expense": 0.82, "finance_access": 0.12, "email_issue": 0.06},

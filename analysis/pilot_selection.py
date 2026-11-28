@@ -215,7 +215,7 @@ ASSUMPTIONS = {
     "z_email_issue": (0.20, 0.35),
     "z_other_unclear": (0.05, 0.15),
     # privileged share of each category's tickets
-    "p_vpn_access": (0.40, 0.60),
+    "p_vpn_access": (0.50, 0.70),  # new-access requests; consistent with the synthetic intent mix (62%)
     "p_software_installation": (0.60, 0.90),
     "p_finance_system_access": (1.0, 1.0),
     "p_other_unclear": (0.10, 0.30),

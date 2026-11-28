@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class TaxonomyController {
-    public record TaxonomyView(int version, List<String> pilotCategories, List<Team> teams, List<Category> categories, List<Intent> intents,
-                               List<RerouteReason> rerouteReasons) {
+    public record TaxonomyView(int version, List<String> pilotCategories, RoutingTeams routing, List<Team> teams, List<Category> categories,
+                               List<Intent> intents, List<RerouteReason> rerouteReasons) {
     }
 
     private final Taxonomy taxonomy;
@@ -18,7 +18,7 @@ public class TaxonomyController {
 
     @GetMapping("/api/taxonomy")
     public TaxonomyView taxonomy() {
-        return new TaxonomyView(taxonomy.version(), taxonomy.pilotCategories(), taxonomy.teams(), taxonomy.categories(), taxonomy.intents(),
+        return new TaxonomyView(taxonomy.version(), taxonomy.pilotCategories(), taxonomy.routing(), taxonomy.teams(), taxonomy.categories(), taxonomy.intents(),
                 taxonomy.rerouteReasons());
     }
 }

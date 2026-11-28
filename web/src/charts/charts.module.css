@@ -1,0 +1,92 @@
+.figure {
+  margin: 0;
+  position: relative;
+}
+.svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.axis {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+.endLabel {
+  font-size: 11px;
+  font-weight: 600;
+}
+.target {
+  stroke: var(--text-3);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+}
+.targetLabel {
+  fill: var(--text-3);
+  font-size: 11px;
+}
+.guide {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: var(--s2) var(--s3);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 6px;
+}
+.bar {
+  display: flex;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin-top: var(--s3);
+  list-style: none;
+  padding: 0;
+  font-size: 13px;
+}
+.matrix {
+  border-collapse: collapse;
+  font-size: 12px;
+  width: 100%;
+}
+.matrix th {
+  font-weight: 500;
+  color: var(--text-2);
+  text-align: left;
+  padding: var(--s1) var(--s2);
+}
+.matrix td {
+  text-align: center;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--surface);
+  min-width: 36px;
+}
+.matrix caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: var(--s2);
+}

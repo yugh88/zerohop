@@ -1,0 +1,127 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { GetHelp } from './GetHelp';
+import { askVpn, autoVpn, laptopWithFix, mlDown, ticket } from '../test/fixtures';
+import { ananya, calls, lars, mockApi, renderInSession } from '../test/utils';
+import type { AnalyzeResponse } from '../api/types';
+
+const wait = { timeout: 3000 };
+
+function analyzeReturns(r: AnalyzeResponse, extra: Parameters<typeof mockApi>[0] = []) {
+  return mockApi([{ method: 'POST', path: '/intake/analyze', reply: () => ({ json: r }) }, ...extra]);
+}
+
+describe('Get help (treatment)', () => {
+  it('a clear VPN text shows the routing line and the vpn_connectivity fields', async () => {
+    analyzeReturns(autoVpn);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'AnyConnect stuck on connecting');
+    expect(await screen.findByText(/Will go to/, {}, wait)).toBeInTheDocument();
+    expect(screen.getByText('Network Operations')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Where are you connecting from\?/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Error message, if any/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Why?' }));
+    expect(screen.getByText(/very sure/)).toBeInTheDocument();
+  });
+
+  it('an ambiguous text shows one question, and choosing an option reveals its fields', async () => {
+    analyzeReturns(askVpn);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'vpn issue today');
+    expect(await screen.findByText('Which is closest?', {}, wait)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    expect(screen.queryByLabelText(/Where are you connecting from\?/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send request' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("I have VPN but it won't connect or keeps dropping"));
+    expect(screen.getByLabelText(/Where are you connecting from\?/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled(); // required field still empty
+    await userEvent.selectOptions(screen.getByLabelText(/Where are you connecting from\?/), 'Home Wi-Fi');
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled();
+  });
+
+  it('choosing the access option shows the approval note with the manager', async () => {
+    analyzeReturns(askVpn);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'vpn issue today');
+    await userEvent.click(await screen.findByLabelText("I need VPN access I don't have yet", {}, wait));
+    expect(screen.getByText(/This needs approval from your manager/)).toBeInTheDocument();
+    expect(screen.getByText('Erik Lindqvist')).toBeInTheDocument();
+  });
+
+  it('"That fixed it" creates a self-resolved request and shows the done state', async () => {
+    analyzeReturns(laptopWithFix, [
+      {
+        method: 'POST',
+        path: '/intake/self-resolved',
+        reply: () => ({ status: 201, json: ticket({ status: 'self_resolved', ref: 'ZH-10099' }) }),
+      },
+    ]);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'my laptop is really slow and the fan is loud');
+    expect(await screen.findByText('Try this first: Laptop slow or freezing', {}, wait)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
+    await userEvent.click(screen.getByRole('button', { name: 'That fixed it' }));
+    expect(await screen.findByText("Great, glad that's sorted.")).toBeInTheDocument();
+    const call = calls.find((c) => c.url === '/api/intake/self-resolved');
+    expect(call?.body).toEqual({ analysisId: 'a-1', articleId: 'KB-201' });
+  });
+
+  it('when ML is unavailable the panel quietly shows the category select, with no error', async () => {
+    analyzeReturns(mlDown);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), "VPN won't connect from home");
+    expect(await screen.findByLabelText(/Category/, {}, wait)).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Will go to/)).not.toBeInTheDocument();
+  });
+
+  it('sends the analysis id, answer and fields, with an Idempotency-Key, and shows the confirmation', async () => {
+    analyzeReturns(autoVpn, [{ method: 'POST', path: '/tickets', reply: () => ({ status: 201, json: ticket() }) }]);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'AnyConnect stuck on connecting');
+    await userEvent.selectOptions(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait), 'Office');
+    await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    expect(await screen.findByText('Request sent to Network Operations')).toBeInTheDocument();
+    const call = calls.find((c) => c.url === '/api/tickets' && c.method === 'POST')!;
+    expect(call.body).toMatchObject({
+      text: 'AnyConnect stuck on connecting',
+      analysisId: 'a-1',
+      fields: { network: 'Office' },
+    });
+    expect(call.headers['Idempotency-Key']).toMatch(/.{8,}/);
+  });
+
+  it('keeps the text and offers a retry when sending fails', async () => {
+    analyzeReturns(autoVpn, [
+      {
+        method: 'POST',
+        path: '/tickets',
+        reply: () => ({ status: 503, json: { title: 'Unavailable', detail: 'Try later' } }),
+      },
+    ]);
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'AnyConnect stuck on connecting');
+    await userEvent.selectOptions(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait), 'Office');
+    await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try later');
+    expect(screen.getByLabelText('Describe the problem')).toHaveValue('AnyConnect stuck on connecting');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+});
+
+describe('Get help (control)', () => {
+  it('the control persona sees the category select and no live panel', async () => {
+    mockApi([]);
+    renderInSession(<GetHelp />, lars);
+    expect(screen.getByLabelText(/Category/)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/Description/), 'AnyConnect stuck on connecting');
+    await new Promise((r) => setTimeout(r, 800));
+    await waitFor(() => expect(calls.some((c) => c.url.includes('/intake/analyze'))).toBe(false));
+    expect(screen.queryByText(/Will go to/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Which is closest?')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled();
+    await userEvent.selectOptions(screen.getByLabelText(/Category/), 'vpn_access');
+    expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled();
+  });
+});

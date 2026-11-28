@@ -1,0 +1,91 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.big {
+  font-size: 15px;
+  min-height: 110px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.dupe {
+  background: var(--accent-weak);
+  border: 1px solid #d3defa;
+  border-radius: var(--radius);
+  padding: var(--s4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+.steps {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+.routing {
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+.why {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4);
+  color: var(--text-2);
+}
+.note {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4);
+}
+.actions {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.error {
+  color: var(--bad);
+  background: var(--bad-weak);
+  border-radius: var(--radius-sm);
+  padding: var(--s3) var(--s4);
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  justify-content: space-between;
+}
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.ref {
+  font-family: var(--mono);
+  color: var(--text-2);
+}
+.footnote {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}

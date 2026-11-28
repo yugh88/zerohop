@@ -82,7 +82,8 @@ class IntakeFlowIT extends ApiTestBase {
     @Test
     void taxonomyAndMeAreAvailable() throws Exception {
         getAs(TESSA, "/api/taxonomy").andExpect(status().isOk()).andExpect(jsonPath("$.intents.length()").value(11))
-                .andExpect(jsonPath("$.rerouteReasons[0].key").value("wrong_intent"));
+                .andExpect(jsonPath("$.rerouteReasons[0].key").value("wrong_intent"))
+                .andExpect(jsonPath("$.routing.triageTeam").value("service_desk"));
         getAs(TESSA, "/api/me").andExpect(status().isOk()).andExpect(jsonPath("$.arm").value("TREATMENT"))
                 .andExpect(jsonPath("$.manager.name").value("Erik Lindqvist"));
     }

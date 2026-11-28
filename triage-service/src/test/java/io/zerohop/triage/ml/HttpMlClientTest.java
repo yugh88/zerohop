@@ -119,6 +119,45 @@ class HttpMlClientTest {
         server.verify();
     }
 
+    /**
+     * Regression (found in the live demo): the JDK client's default HTTP/2 cleartext upgrade is rejected by uvicorn,
+     * which made every classification fail and routing fall back to LEGACY. The real client must speak plain HTTP/1.1.
+     */
+    @Test
+    void realClientSpeaksPlainHttp11WithoutAnH2cUpgrade() throws Exception {
+        try (java.net.ServerSocket socket = new java.net.ServerSocket(0)) {
+            java.util.concurrent.CompletableFuture<String> request = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                try (java.net.Socket s = socket.accept()) {
+                    java.io.BufferedReader in = new java.io.BufferedReader(new java.io.InputStreamReader(s.getInputStream()));
+                    StringBuilder head = new StringBuilder();
+                    int contentLength = 0;
+                    for (String line; (line = in.readLine()) != null && !line.isEmpty(); ) {
+                        head.append(line).append('\n');
+                        if (line.toLowerCase().startsWith("content-length:")) {
+                            contentLength = Integer.parseInt(line.substring(15).trim());
+                        }
+                    }
+                    in.skip(contentLength);
+                    byte[] body = CLASSIFY.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                    s.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + body.length
+                            + "\r\nConnection: close\r\n\r\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+                    s.getOutputStream().write(body);
+                    s.getOutputStream().flush();
+                    return head.toString();
+                } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
+            });
+            MlProperties props = new MlProperties("http://localhost:" + socket.getLocalPort(), Duration.ofMillis(500), Duration.ofSeconds(2));
+            HttpMlClient real = new HttpMlClient(HttpMlClient.restClient(RestClient.builder(), props), breaker,
+                    Retry.of("none", RetryConfig.custom().maxAttempts(1).build()), meters);
+            assertThat(real.classify("AnyConnect stuck")).isPresent();
+            String head = request.get(5, java.util.concurrent.TimeUnit.SECONDS);
+            assertThat(head).startsWith("POST /v1/classify HTTP/1.1");
+            assertThat(head.toLowerCase()).doesNotContain("upgrade:").doesNotContain("http2-settings");
+        }
+    }
+
     @Test
     void modelInfoParsesThresholdsAndPriors() {
         server.expect(once(), requestTo("http://ml/v1/model")).andRespond(withSuccess("""

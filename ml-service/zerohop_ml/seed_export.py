@@ -1,6 +1,7 @@
 """Generate contracts/demo-seed.json: a people directory + 12 weeks of ticket history for the demo.
 
     python -m zerohop_ml.seed_export
+    python -m zerohop_ml.seed_export --sample 1.0 --employees 20000 --out /tmp/seed-full.json   # full case volume (scale test)
 
 Weeks -6..-1: baseline (legacy routing on the employee-selected category).
 Weeks  1..6 : pilot A/B, randomised by employee: control = legacy, treatment = ZeroHop.
@@ -52,7 +53,7 @@ def _lognorm(rng: random.Random, mean: float, cv: float = 0.8) -> float:
     return max(0.15, rng.lognormvariate(math.log(mean) - s2 / 2, math.sqrt(s2)))
 
 
-def people(rng: random.Random) -> list[dict]:
+def people(rng: random.Random, n_employees: int = 2400) -> list[dict]:
     out = []
     # named demo personas first (stable ids used by the UI persona switcher)
     out += [
@@ -72,12 +73,12 @@ def people(rng: random.Random) -> list[dict]:
         for k in range(3):
             out.append({"id": f"u-ag-{team}-{k}", "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["agent"], "team": team,
                         "managerId": None, "site": rng.choice(SITES), "title": "Support Engineer"})
-    managers = [f"u-m-{k}" for k in range(12)]
+    managers = [f"u-m-{k}" for k in range(max(12, n_employees // 200))]
     for m in managers:
         out.append({"id": m, "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["employee", "approver"], "team": None,
                     "managerId": "u-dir-1", "site": rng.choice(SITES), "title": "Manager"})
-    # 2,400 sampled employees: with only 240 the seed produced ~17% chance "repeat" contacts
-    for k in range(2400):
+    # 2,400 sampled employees by default: with only 240 the seed produced ~17% chance "repeat" contacts
+    for k in range(n_employees):
         out.append({"id": f"u-e-{k}", "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["employee"], "team": None,
                     "managerId": "u-mgr-1" if k < 12 else rng.choice(managers), "site": rng.choice(SITES), "title": "Engineer"})
     for p in out:
@@ -113,10 +114,11 @@ def ask_options(p) -> list[str]:
     return "triage", p.intent, p.confidence, p.top
 
 
-def main(seed: int = 2026) -> None:
+def main(seed: int = 2026, sample: dict | None = None, n_employees: int = 2400, out: Path = OUT) -> None:
+    sample = sample or SAMPLE
     rng = random.Random(seed)
     model = load_or_train()
-    ppl = people(rng)
+    ppl = people(rng, n_employees)
     employees = [p for p in ppl if p["id"].startswith("u-e-")]
     by_id = {p["id"]: p for p in ppl}
     agents_by_team: dict[str, list[str]] = {}
@@ -128,7 +130,7 @@ def main(seed: int = 2026) -> None:
     for week in range(-6, 6):
         week_start = PILOT_START + timedelta(weeks=week)
         for cat, vol in WEEKLY_VOLUME.items():
-            n = round(vol * (SAMPLE["pilot"] if cat in PILOT_CATEGORIES else SAMPLE["other"]))
+            n = round(vol * (sample["pilot"] if cat in PILOT_CATEGORIES else sample["other"]))
             for _ in range(n):
                 mix = CATEGORY_INTENT_MIX[cat]
                 intent = rng.choices(list(mix), list(mix.values()))[0]
@@ -140,9 +142,9 @@ def main(seed: int = 2026) -> None:
                 tid += 1
                 tickets.append(simulate(rng, model, tid, emp, by_id, agents_by_team, cat, intent, arm, created, week >= 0))
     tickets += open_queue(rng, model, tid, employees, agents_by_team)
-    OUT.write_text(json.dumps({"generatedAt": NOW.isoformat(), "pilotStart": PILOT_START.isoformat(), "simulated": True,
+    out.write_text(json.dumps({"generatedAt": NOW.isoformat(), "pilotStart": PILOT_START.isoformat(), "simulated": True,
                                "note": "Simulated demo data - see ml-service/zerohop_ml/seed_export.py", "people": ppl, "tickets": tickets}, separators=(",", ":")))
-    summarise(tickets)
+    summarise(tickets, out)
 
 
 def simulate(rng, model, tid, emp, by_id, agents_by_team, cat, intent, arm, created, in_pilot_period) -> dict:
@@ -284,7 +286,7 @@ def open_queue(rng, model, start_id, employees, agents_by_team, n=60) -> list[di
     return out
 
 
-def summarise(tickets: list[dict]) -> None:
+def summarise(tickets: list[dict], out: Path = OUT) -> None:
     from collections import defaultdict
     agg = defaultdict(lambda: [0, 0.0, 0, 0])
     for t in tickets:
@@ -298,11 +300,18 @@ def summarise(tickets: list[dict]) -> None:
         a[1] += h
         a[2] += t["rerouteCount"] > 0
         a[3] += t["reopenCount"] > 0
-    print(f"{len(tickets)} tickets -> {OUT}")
+    print(f"{len(tickets)} tickets -> {out}")
     for k in sorted(agg):
         n, h, r, o = agg[k]
         print(f"{k[0]:20s} {k[1]:10s} n={n:4d} mean_h={h / n:5.1f} misroute={r / n:5.1%} repeat={o / n:5.1%}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--sample", type=float, default=None, help="fraction of the weekly volume for every category (1.0 = full case volume)")
+    ap.add_argument("--employees", type=int, default=2400)
+    ap.add_argument("--out", type=Path, default=OUT)
+    args = ap.parse_args()
+    main(sample={"pilot": args.sample, "other": args.sample} if args.sample else None, n_employees=args.employees, out=args.out)

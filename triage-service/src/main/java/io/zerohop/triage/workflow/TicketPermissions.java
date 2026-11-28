@@ -34,22 +34,39 @@ public class TicketPermissions {
     }
 
     public boolean allowed(TicketAction action, Ticket t, Person p) {
-        TicketStatus s = t.getStatus();
+        return hasRoleFor(action, t, p) && statusAllows(action, t);
+    }
+
+    /** Is this person the kind of actor the action is for (requester, team agent, assignee, triage agent)? */
+    public boolean hasRoleFor(TicketAction action, Ticket t, Person p) {
         boolean requester = isRequester(t, p);
         boolean teamAgent = p.isAgentOf(t.getTeam());
         boolean assignee = p.getId().equals(t.getAssigneeId());
         boolean triageAgent = p.isAgentOf(taxonomy.routing().triageTeam());
         return switch (action) {
-            case CLAIM -> teamAgent && s == TicketStatus.QUEUED;
-            case REQUEST_INFO -> teamAgent && assignee && s == TicketStatus.IN_PROGRESS;
-            case REPLY -> requester && s == TicketStatus.AWAITING_EMPLOYEE;
-            case COMMENT -> (requester || teamAgent) && !TERMINAL.contains(s);
-            case TRIAGE -> triageAgent && s == TicketStatus.TRIAGE;
-            case REROUTE -> teamAgent && REROUTABLE.contains(s);
-            case RESOLVE -> (teamAgent && assignee && REROUTABLE.contains(s)) || (triageAgent && s == TicketStatus.TRIAGE);
-            case CONFIRM -> requester && s == TicketStatus.RESOLVED;
-            case REOPEN -> requester && withinReopenWindow(t);
-            case CANCEL -> requester && CANCELLABLE.contains(s);
+            case CLAIM, REROUTE -> teamAgent;
+            case REQUEST_INFO -> teamAgent && assignee;
+            case REPLY, CONFIRM, REOPEN, CANCEL -> requester;
+            case COMMENT -> requester || teamAgent;
+            case TRIAGE -> triageAgent;
+            case RESOLVE -> (teamAgent && assignee) || (triageAgent && t.getStatus() == TicketStatus.TRIAGE);
+        };
+    }
+
+    /** Does the ticket's current status allow the action? */
+    public boolean statusAllows(TicketAction action, Ticket t) {
+        TicketStatus s = t.getStatus();
+        return switch (action) {
+            case CLAIM -> s == TicketStatus.QUEUED;
+            case REQUEST_INFO -> s == TicketStatus.IN_PROGRESS;
+            case REPLY -> s == TicketStatus.AWAITING_EMPLOYEE;
+            case COMMENT -> !TERMINAL.contains(s);
+            case TRIAGE -> s == TicketStatus.TRIAGE;
+            case REROUTE -> REROUTABLE.contains(s);
+            case RESOLVE -> REROUTABLE.contains(s) || s == TicketStatus.TRIAGE;
+            case CONFIRM -> s == TicketStatus.RESOLVED;
+            case REOPEN -> withinReopenWindow(t);
+            case CANCEL -> CANCELLABLE.contains(s);
         };
     }
 

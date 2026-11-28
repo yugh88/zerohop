@@ -16,6 +16,9 @@ public final class TestData {
     public static final String NEHA = "u-agent-sd";     // service desk triage agent
     public static final String YUGH = "u-admin-1";      // admin + analyst
     public static final String NO_MANAGER = "u-emp-nomgr";
+    public static final String TESSA = "u-test-3";      // treatment, unlocked, has VPN groups, healthy laptop
+    public static final String LOCKED = "u-test-6";     // treatment, account locked
+    public static final String WORN = "u-test-8";       // treatment, battery 48%, 3 thermal shutdowns
 
     private TestData() {
     }
@@ -30,6 +33,9 @@ public final class TestData {
         person(jdbc, ANANYA, "Ananya Iyer", "[\"employee\"]", null, ERIK, "RAN Software Engineer");
         person(jdbc, LARS, "Lars Johansson", "[\"employee\"]", null, ERIK, "Cloud RAN Engineer");
         person(jdbc, NO_MANAGER, "Nomgr Person", "[\"employee\"]", null, null, "Engineer");
+        person(jdbc, TESSA, "Tessa Test", "[\"employee\"]", null, ERIK, "Engineer");
+        person(jdbc, LOCKED, "Locked Test", "[\"employee\"]", null, ERIK, "Engineer");
+        person(jdbc, WORN, "Worn Test", "[\"employee\"]", null, ERIK, "Engineer");
         person(jdbc, RAHUL, "Rahul Nair", "[\"agent\"]", "network_ops", null, "Network Engineer");
         person(jdbc, RAHUL_PEER, "Peer Agent", "[\"agent\"]", "network_ops", null, "Support Engineer");
         person(jdbc, SOFIA, "Sofia Andersson", "[\"agent\"]", "iam_access", null, "IAM Analyst");

@@ -40,6 +40,11 @@ public final class Taxonomy {
         for (Intent i : intents) {
             require(teamsByKey.containsKey(i.team()), "intent " + i.key() + " -> unknown team " + i.team());
             require(categoriesByKey.containsKey(i.category()), "intent " + i.key() + " -> unknown category " + i.category());
+            for (DiagnosticRule r : i.diagnosticRules()) {
+                require(r.correctTo() == null || intentsByKey.containsKey(r.correctTo()),
+                        "intent " + i.key() + " diagnostic rule -> unknown intent " + r.correctTo());
+                require(i.diagnostics() != null, "intent " + i.key() + " has diagnostic rules but no diagnostics source");
+            }
         }
         for (Category c : categories) {
             require(teamsByKey.containsKey(c.legacyTeam()), "category " + c.key() + " -> unknown team " + c.legacyTeam());

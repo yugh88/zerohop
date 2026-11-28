@@ -3,48 +3,25 @@ package io.zerohop.triage.intake;
 import static io.zerohop.triage.support.TestData.ANANYA;
 import static io.zerohop.triage.support.TestData.LARS;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import io.zerohop.triage.ml.MlClient;
-import io.zerohop.triage.people.PersonRepository;
 import io.zerohop.triage.routing.Arm;
 import io.zerohop.triage.routing.DecisionType;
 import io.zerohop.triage.support.Fixtures;
-import io.zerohop.triage.support.TestData;
+import io.zerohop.triage.support.ServiceTestBase;
 import io.zerohop.triage.workflow.TicketStatus;
 import io.zerohop.triage.workflow.TicketView;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class IntakeServiceTest {
-    @MockBean
-    MlClient ml;
+class IntakeServiceTest extends ServiceTestBase {
     @Autowired
     IntakeService intake;
-    @Autowired
-    PersonRepository people;
-    @Autowired
-    JdbcTemplate jdbc;
-
-    @BeforeEach
-    void setUp() {
-        TestData.reset(jdbc);
-        when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of());
-        when(ml.similar(anyString(), any())).thenReturn(List.of());
-    }
 
     AnalyzeResponse analyze(String who, String text) {
         return intake.analyze(people.findById(who).orElseThrow(), new AnalyzeRequest(text, null));

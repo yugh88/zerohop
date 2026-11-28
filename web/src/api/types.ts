@@ -196,7 +196,7 @@ export interface Approval {
   neededUntil?: string | null;
   ticketText: string;
   checks: Record<string, boolean>;
-  approverRelation: 'manager' | 'escalation';
+  approverRelation: 'manager' | 'escalation' | 'delegate';
   status: string;
   requestedAt: string;
   remindedAt?: string | null;
@@ -302,4 +302,13 @@ export interface AdminSettings {
     oldValue: string | null;
     newValue: string;
   }[];
+}
+
+export interface ApprovalNotification {
+  approvalId: number;
+  ref: string;
+  message: string;
+  approveToken: string;
+  denyToken: string;
+  expiresAt: string;
 }

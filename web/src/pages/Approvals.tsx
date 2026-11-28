@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../api/client';
 import { keys, useApprovals } from '../api/hooks';
-import type { Approval } from '../api/types';
+import type { Approval, ApprovalNotification } from '../api/types';
+import { usePersona } from '../persona/PersonaContext';
 import { Button, Card, Empty, Field, TextArea } from '../components/ui';
 import { dayMonth, relativeTime } from '../lib/format';
 import s from './Approvals.module.css';
@@ -19,6 +20,7 @@ export function Approvals() {
           {text}
         </p>
       ))}
+      <NotificationsPanel onDecided={(id, text) => setReceipts((r) => ({ ...r, [id]: text }))} />
       {list.isLoading ? (
         <Empty>Loading…</Empty>
       ) : pending.length === 0 ? (
@@ -29,6 +31,86 @@ export function Approvals() {
         ))
       )}
     </div>
+  );
+}
+
+/** Demo: what the Teams/e-mail notification carries. Its buttons use the signed single-use action tokens. */
+function NotificationsPanel({ onDecided }: { onDecided: (approvalId: number, receipt: string) => void }) {
+  const { demo } = usePersona();
+  const qc = useQueryClient();
+  const notes = useQuery({
+    queryKey: ['approvals', 'notifications'],
+    queryFn: () => api<ApprovalNotification[]>('/approvals/notifications'),
+    enabled: demo,
+  });
+  const [denying, setDenying] = useState<number | null>(null);
+  const [reason, setReason] = useState('');
+  const act = useMutation({
+    mutationFn: (v: { token: string; reason?: string; note: ApprovalNotification }) =>
+      api<Approval>('/approvals/act', { body: { token: v.token, reason: v.reason } }),
+    onSuccess: (r, v) => {
+      void qc.invalidateQueries({ queryKey: keys.approvals });
+      void qc.invalidateQueries({ queryKey: ['approvals', 'notifications'] });
+      setDenying(null);
+      onDecided(
+        v.note.approvalId,
+        `${r.status === 'approved' ? 'Approved' : 'Denied'} from the notification: ${v.note.message} (${v.note.ref}).`,
+      );
+    },
+  });
+  if (!demo || !notes.data || notes.data.length === 0) return null;
+  return (
+    <Card title="Notifications (as sent to Teams / e-mail)">
+      <ul className={s.notes}>
+        {notes.data.slice(0, 3).map((n) => (
+          <li key={n.approvalId} className={s.note}>
+            <span>
+              {n.message} · {n.ref}
+            </span>
+            {denying === n.approvalId ? (
+              <Field label="Reason for denying" required>
+                {(id) => (
+                  <>
+                    <TextArea id={id} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+                    <div className={s.buttons}>
+                      <Button
+                        variant="primary"
+                        disabled={!reason.trim() || act.isPending}
+                        onClick={() => act.mutate({ token: n.denyToken, reason, note: n })}
+                      >
+                        Deny
+                      </Button>
+                      <Button variant="ghost" onClick={() => setDenying(null)}>
+                        Back
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </Field>
+            ) : (
+              <div className={s.buttons}>
+                <Button
+                  size="small"
+                  variant="primary"
+                  disabled={act.isPending}
+                  onClick={() => act.mutate({ token: n.approveToken, note: n })}
+                >
+                  Approve
+                </Button>
+                <Button size="small" onClick={() => (setReason(''), setDenying(n.approvalId))}>
+                  Deny…
+                </Button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {act.error && (
+        <p role="alert" style={{ color: 'var(--bad)' }}>
+          {(act.error as Error).message}
+        </p>
+      )}
+    </Card>
   );
 }
 

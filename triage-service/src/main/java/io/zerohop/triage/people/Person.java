@@ -30,6 +30,8 @@ public class Person {
     private String managerId;
     private String site;
     private String title;
+    @Column(name = "delegate_id")
+    private String delegateId;
 
     protected Person() {
     }
@@ -62,4 +64,6 @@ public class Person {
     public String getManagerId() { return managerId; }
     public String getSite() { return site; }
     public String getTitle() { return title; }
+    /** Backup approver who takes pending approvals after 12 h (null = none named). */
+    public String getDelegateId() { return delegateId; }
 }

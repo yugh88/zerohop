@@ -116,8 +116,8 @@ class DemoSeederIT {
         assertThat(jdbc.queryForObject("select max(id) from tickets", Long.class)).isEqualTo(maxSeeded + 1);
 
         // Re-seeding an empty database takes well under the 15 s budget
-        for (String table : new String[]{"outbox", "reroute_feedback", "approvals", "ticket_events", "analyses", "tickets", "settings_audit",
-                "settings"}) {
+        for (String table : new String[]{"outbox", "reroute_feedback", "approval_action_tokens", "approvals", "ticket_events", "analyses",
+                "tickets", "settings_audit", "settings"}) {
             jdbc.update("delete from " + table);
         }
         jdbc.update("update people set manager_id = null");

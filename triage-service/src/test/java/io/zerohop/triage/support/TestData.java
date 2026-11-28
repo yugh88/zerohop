@@ -24,8 +24,9 @@ public final class TestData {
     }
 
     public static void reset(JdbcTemplate jdbc) {
-        for (String table : new String[]{"outbox", "reroute_feedback", "approvals", "ticket_events", "analyses", "tickets", "settings_audit",
-                "settings", "people"}) {
+        jdbc.update("update people set delegate_id = null, manager_id = null");
+        for (String table : new String[]{"outbox", "reroute_feedback", "approval_action_tokens", "approvals", "ticket_events", "analyses",
+                "tickets", "settings_audit", "settings", "people"}) {
             jdbc.update("delete from " + table);
         }
         person(jdbc, KARIN, "Karin Berg", "[\"employee\",\"approver\"]", null, null, "Director");

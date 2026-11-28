@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class NotificationListener {
     private static final Logger log = LoggerFactory.getLogger(NotificationListener.class);
-    static final Set<String> NOTIFY = Set.of("approval_requested", "approval_reminded", "approval_escalated", "approval_decided",
+    static final Set<String> NOTIFY = Set.of("approval_requested", "approval_reminded", "approval_escalated", "approval_delegated",
+            "approval_decided",
             "info_requested", "resolved", "provisioned", "provisioning_failed");
 
     @EventListener

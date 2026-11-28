@@ -9,3 +9,5 @@ spring:
 zerohop:
   seed:
     enabled: false
+  approvals:
+    action-secret: ${APPROVAL_ACTION_SECRET}

@@ -30,6 +30,25 @@ class ApprovalFlowIT extends ApiTestBase {
     }
 
     @Test
+    void erikApprovesFromTheNotificationWithoutSigningIn() throws Exception {
+        classifyAs(Fixtures.vpnNewAccess());
+        postAs(ANANYA, "/api/tickets", Map.of("text", "I need VPN access", "fields",
+                Map.of("vpn_profile", "Corporate (standard)", "business_reason", "Remote work"))).andExpect(status().isCreated());
+        JsonNode note = body(getAs(ERIK, "/api/approvals/notifications").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].message").value("Ananya Iyer asks for Corporate (standard) VPN"))).get(0);
+        getAs(ANANYA, "/api/approvals/notifications").andExpect(status().isForbidden());
+        // No X-Demo-User header: the signed token is the credential
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("approved"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void vpnTicketBecomesAnApprovalThatErikApproves() throws Exception {
         classifyAs(Fixtures.vpnConnectivity());
         JsonNode analysis = body(postAs(ANANYA, "/api/intake/analyze", Map.of("text", "VPN won't connect from home since this morning"))

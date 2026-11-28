@@ -44,7 +44,8 @@ zerohop:
     salt: zerohop-pilot-1
     treatment-share: 0.5
   workflow:
-    approval-reminder: PT8H
+    approval-reminder: PT4H
+    approval-delegate: PT12H
     approval-escalate: PT24H
     auto-close: PT72H
     reopen-window: P7D
@@ -60,6 +61,9 @@ zerohop:
     enabled: false
   cors-origins: http://localhost:5173
   approvals:
+    # HMAC secret for approve/deny actions in notifications (Kubernetes Secret in production; the prod profile has no default).
+    action-secret: ${APPROVAL_ACTION_SECRET:dev-only-not-a-secret}
+    action-ttl: PT24H
     # Pre-check "profile allowed for role": these VPN profiles (option labels in taxonomy.json) need a matching job title.
     restricted-profiles:
       - profile: "Partner / contractor"

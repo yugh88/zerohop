@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:zerohop-${random.uuid};MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;NON_KEYWORDS=KEY,VALUE;DB_CLOSE_DELAY=-1
+zerohop:
+  scheduling:
+    enabled: false
+  seed:
+    enabled: false
+  ml:
+    base-url: http://localhost:1
+logging:
+  level:
+    root: WARN
+    io.zerohop: INFO

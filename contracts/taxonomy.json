@@ -2,6 +2,7 @@
   "version": 1,
   "description": "Single source of truth for categories, intents and resolver teams. Read by triage-service (Java) and ml-service (Python). Change it here only.",
   "pilotCategories": ["vpn_access", "laptop_performance"],
+  "routing": {"triageTeam": "service_desk", "securityTeam": "security_ops", "fallbackCategory": "other_unclear", "provisioningFallbackTeam": "iam_access"},
   "teams": [
     {"key": "service_desk", "label": "Service Desk triage"},
     {"key": "iam_access", "label": "Identity & Access"},

@@ -14,3 +14,6 @@ dist/
 ml-service/zerohop_ml/ml/artifacts/*.joblib
 triage-service/target/
 .DS_Store
+triage-service/data/
+web/coverage/
+*.egg-info/

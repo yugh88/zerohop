@@ -1,0 +1,115 @@
+spring:
+  application:
+    name: triage-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:zerohop;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;NON_KEYWORDS=KEY,VALUE;DB_CLOSE_DELAY=-1}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 500
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
+  flyway:
+    locations: classpath:db/migration
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Used only when the demo profile is off; prod sets the corporate IdP.
+          jwk-set-uri: ${OIDC_JWKS_URI:http://localhost:9999/.well-known/jwks.json}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+zerohop:
+  ml:
+    base-url: ${ML_BASE_URL:http://localhost:8000}
+    connect-timeout: 300ms
+    read-timeout: 800ms
+  experiment:
+    salt: zerohop-pilot-1
+    treatment-share: 0.5
+  workflow:
+    approval-reminder: PT8H
+    approval-escalate: PT24H
+    auto-close: PT72H
+    reopen-window: P7D
+    duplicate-window: P7D
+    duplicate-threshold: 0.55
+    analysis-ttl: PT24H
+  kafka:
+    enabled: false
+    topic: zerohop.ticket-events.v1
+  scheduling:
+    enabled: true
+  seed:
+    enabled: false
+  cors-origins: http://localhost:5173
+  roles-claim: roles
+  kpi:
+    # doc 05 targets (treatment arm, week 12). Keys are taxonomy category keys.
+    resolution-hours-target:
+      vpn_access: 11
+      laptop_performance: 13
+    resolution-reduction-target: 0.35
+    misroute-target: 0.10
+    repeat-target: 0.10
+    unresolved-margin: 0.02
+    zero-handoff-target: 0.75
+    csat-delta-target: 0.5
+    open-age-hours: 48
+    bootstrap-resamples: 1000
+    psi-alert: 0.2
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      ml:
+        sliding-window-size: 20
+        minimum-number-of-calls: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        record-exceptions:
+          - java.lang.Exception
+  retry:
+    instances:
+      ml:
+        max-attempts: 2
+        wait-duration: 100ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+    tags:
+      application: triage-service
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

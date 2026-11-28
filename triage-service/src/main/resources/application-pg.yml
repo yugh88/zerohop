@@ -1,0 +1,8 @@
+# PostgreSQL 16. stringtype=unspecified lets JSON text bind to jsonb columns (V2 migration).
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/zerohop?stringtype=unspecified}
+    username: ${SPRING_DATASOURCE_USERNAME:zerohop}
+    password: ${SPRING_DATASOURCE_PASSWORD:zerohop}
+  flyway:
+    locations: classpath:db/migration,classpath:db/migration-pg

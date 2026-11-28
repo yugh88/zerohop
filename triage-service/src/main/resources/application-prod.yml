@@ -1,0 +1,11 @@
+# Production: OIDC resource server only (corporate IdP). Must never be combined with demo.
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI}
+          jwk-set-uri: ${OIDC_JWKS_URI}
+zerohop:
+  seed:
+    enabled: false

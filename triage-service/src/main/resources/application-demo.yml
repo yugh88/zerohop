@@ -1,0 +1,9 @@
+# Quick-start demo: H2 file DB, X-Demo-User header auth, seeded 12 weeks of simulated tickets.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:file:./data/zerohop;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;NON_KEYWORDS=KEY,VALUE;AUTO_SERVER=TRUE}
+zerohop:
+  seed:
+    enabled: true
+  demo:
+    personas: [u-emp-6, u-emp-1, u-mgr-1, u-dir-1, u-agent-net, u-agent-iam, u-agent-euc, u-agent-hw, u-agent-sd, u-admin-1]

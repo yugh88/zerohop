@@ -180,6 +180,10 @@ class TicketServiceTest extends ServiceTestBase {
             assertThat(t.intent()).isEqualTo("vpn_new_access");
             assertThat(t.team().key()).isEqualTo("iam_access");
             assertThat(t.privileged()).isTrue();
+            assertThat(t.status()).isEqualTo(TicketStatus.AWAITING_APPROVAL);
+            assertThat(t.assignee()).isNull();
+            assertThat(t.approval().approver().name()).isEqualTo("Erik Lindqvist");
+            assertThat(t.approval().status()).isEqualTo("pending");
             assertThat(t.fields()).containsEntry("vpn_profile", "Corporate (standard)").containsKey("business_reason");
             assertThat(t.timeline()).extracting("type").contains("intent_corrected");
             assertThat(t.timeline()).filteredOn(e -> e.type().equals("intent_corrected")).singleElement()

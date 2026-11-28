@@ -60,6 +60,11 @@ zerohop:
   seed:
     enabled: false
   cors-origins: http://localhost:5173
+  approvals:
+    # Pre-check "profile allowed for role": these VPN profiles (option labels in taxonomy.json) need a matching job title.
+    restricted-profiles:
+      - profile: "Partner / contractor"
+        title-pattern: "(?i)contractor|partner"
   roles-claim: roles
   kpi:
     # doc 05 targets (treatment arm, week 12). Keys are taxonomy category keys.

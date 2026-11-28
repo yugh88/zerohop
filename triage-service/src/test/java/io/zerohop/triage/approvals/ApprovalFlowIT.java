@@ -1,0 +1,71 @@
+package io.zerohop.triage.approvals;
+
+import static io.zerohop.triage.support.TestData.ANANYA;
+import static io.zerohop.triage.support.TestData.ERIK;
+import static io.zerohop.triage.support.TestData.LARS;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import io.zerohop.triage.events.OutboxRelay;
+import io.zerohop.triage.support.ApiTestBase;
+import io.zerohop.triage.support.Fixtures;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+/** The demo story: "VPN won't connect" from u-emp-6 -> diagnostics: no entitlement -> Erik approves -> resolved. */
+class ApprovalFlowIT extends ApiTestBase {
+    @Autowired
+    SimulatedProvisioningAdapter provisioning;
+    @Autowired
+    OutboxRelay relay;
+
+    @BeforeEach
+    void cleanProvisioning() {
+        provisioning.reset();
+    }
+
+    @Test
+    void vpnTicketBecomesAnApprovalThatErikApproves() throws Exception {
+        classifyAs(Fixtures.vpnConnectivity());
+        JsonNode analysis = body(postAs(ANANYA, "/api/intake/analyze", Map.of("text", "VPN won't connect from home since this morning"))
+                .andExpect(jsonPath("$.routedTeam.label").value("Network Operations")));
+        JsonNode t = body(postAs(ANANYA, "/api/tickets", Map.of("text", "VPN won't connect from home since this morning",
+                "analysisId", analysis.get("analysisId").asText(), "fields", Map.of("network", "Home Wi-Fi")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.intent").value("vpn_new_access"))
+                .andExpect(jsonPath("$.status").value("awaiting_approval"))
+                .andExpect(jsonPath("$.approval.approver.name").value("Erik Lindqvist")));
+        long ticketId = t.get("id").asLong();
+
+        // Lars is not an approver
+        getAs(LARS, "/api/approvals").andExpect(status().isForbidden());
+        JsonNode inbox = body(getAs(ERIK, "/api/approvals?status=pending").andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].requester.name").value("Ananya Iyer"))
+                .andExpect(jsonPath("$[0].checks.alreadyMember").value(false))
+                .andExpect(jsonPath("$[0].checks.activeEmployee").value(true)));
+        getAs(ERIK, "/api/approvals/count").andExpect(jsonPath("$.pending").value(1));
+        long approvalId = inbox.get(0).get("id").asLong();
+
+        postAs(ERIK, "/api/approvals/" + approvalId + "/decision", Map.of("decision", "maybe")).andExpect(status().isBadRequest());
+        postAs(ERIK, "/api/approvals/" + approvalId + "/decision", Map.of("decision", "deny")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.reason").exists());
+        postAs(ERIK, "/api/approvals/" + approvalId + "/decision", Map.of("decision", "approve"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("approved"))
+                .andExpect(jsonPath("$.ticketStatus").value("resolved"));
+
+        getAs(ANANYA, "/api/tickets/" + ticketId).andExpect(jsonPath("$.status").value("resolved"))
+                .andExpect(jsonPath("$.outcome").value("access_granted"))
+                .andExpect(jsonPath("$.allowedActions").value(org.hamcrest.Matchers.hasItems("confirm", "reopen")));
+        assertThat(provisioning.executed()).hasSize(1);
+        List<String> outbox = jdbc.queryForList("select type from outbox where aggregate_id = ? order by id", String.class, ticketId);
+        assertThat(outbox).containsSubsequence("intent_corrected", "approval_requested", "approval_decided", "provisioned", "resolved");
+        assertThat(relay.relayOnce()).isEqualTo(outbox.size());
+        getAs(ERIK, "/api/approvals?status=pending").andExpect(jsonPath("$.length()").value(0));
+    }
+}

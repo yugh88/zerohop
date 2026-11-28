@@ -24,8 +24,8 @@
     <archunit.version>1.3.0</archunit.version>
     <jacoco.version>0.8.12</jacoco.version>
     <jacoco.minimum>0.80</jacoco.minimum>
-    <!-- Coverage gate switches on in build phase 8 (BUILD_PROMPT.md) once routing/workflow/approvals exist. -->
-    <jacoco.check.skip>true</jacoco.check.skip>
+    <!-- 80% line coverage gate on routing, workflow and approvals; -Djacoco.check.skip=true only for local experiments. -->
+    <jacoco.check.skip>false</jacoco.check.skip>
   </properties>
 
   <dependencies>

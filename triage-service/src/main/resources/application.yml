@@ -91,6 +91,8 @@ resilience4j:
       ml:
         max-attempts: 2
         wait-duration: 100ms
+        ignore-exceptions:
+          - io.github.resilience4j.circuitbreaker.CallNotPermittedException
 
 management:
   endpoints:

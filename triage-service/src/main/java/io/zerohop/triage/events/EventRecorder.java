@@ -1,6 +1,7 @@
 package io.zerohop.triage.events;
 
 import io.zerohop.triage.common.Json;
+import io.zerohop.triage.workflow.EtaService;
 import io.zerohop.triage.workflow.Ticket;
 import io.zerohop.triage.workflow.TicketEvent;
 import io.zerohop.triage.workflow.TicketEventRepository;
@@ -9,6 +10,7 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,18 +20,47 @@ import org.springframework.transaction.annotation.Transactional;
 public class EventRecorder {
     public static final String SYSTEM = "system";
 
+    public static final String STATUS_NOTIFIED = "ticket_status_notified";
+
     private final TicketEventRepository events;
     private final OutboxRepository outbox;
     private final Clock clock;
+    private final ObjectProvider<EtaService> eta;
 
-    public EventRecorder(TicketEventRepository events, OutboxRepository outbox, Clock clock) {
+    public EventRecorder(TicketEventRepository events, OutboxRepository outbox, Clock clock, ObjectProvider<EtaService> eta) {
         this.events = events;
         this.outbox = outbox;
         this.clock = clock;
+        this.eta = eta;
     }
 
+    /**
+     * Records the event; if the ticket's status changed since it was loaded, also records one
+     * {@value #STATUS_NOTIFIED} event (with the ETA) for the Teams/e-mail notification adapter and the in-app updates.
+     */
     @Transactional(propagation = Propagation.MANDATORY)
     public TicketEvent record(Ticket ticket, String actorId, String type, Map<String, Object> data) {
+        TicketEvent e = write(ticket, actorId, type, data);
+        if (ticket.takeStatusChange()) {
+            Map<String, Object> note = new LinkedHashMap<>();
+            note.put("status", ticket.getStatus().db());
+            EtaService service = eta.getIfAvailable();
+            if (service != null) {
+                service.eta(ticket).ifPresent(x -> {
+                    if (x.at() != null) {
+                        note.put("etaAt", x.at().toString());
+                    }
+                    if (x.text() != null) {
+                        note.put("etaText", x.text());
+                    }
+                });
+            }
+            write(ticket, SYSTEM, STATUS_NOTIFIED, note);
+        }
+        return e;
+    }
+
+    private TicketEvent write(Ticket ticket, String actorId, String type, Map<String, Object> data) {
         Instant at = clock.instant();
         TicketEvent event = events.save(new TicketEvent(ticket.getId(), at, actorId, type, data));
         String eventId = UUID.randomUUID().toString();

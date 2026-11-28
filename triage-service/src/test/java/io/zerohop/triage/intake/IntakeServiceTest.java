@@ -148,7 +148,7 @@ class IntakeServiceTest extends ServiceTestBase {
         assertThat(t.status()).isEqualTo(TicketStatus.SELF_RESOLVED);
         assertThat(t.intent()).isEqualTo("laptop_slow");
         assertThat(t.resolvedAt()).isNotNull();
-        assertThat(t.timeline()).extracting("type").containsExactly("created", "classified", "self_resolved");
+        assertThat(t.timeline()).extracting("type").containsExactly("created", "ticket_status_notified", "classified", "self_resolved");
         // Idempotent per analysis: a second click does not create a second ticket.
         TicketView again = intake.selfResolved(people.findById(ANANYA).orElseThrow(), new SelfResolvedRequest(r.analysisId(), "KB-201"));
         assertThat(again.id()).isEqualTo(t.id());

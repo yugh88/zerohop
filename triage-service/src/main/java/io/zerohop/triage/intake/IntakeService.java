@@ -69,7 +69,7 @@ public class IntakeService {
             // Today's experience for a fair A/B: the prediction is stored server-side (shadow) but never shown.
             Evaluation stored = evaluator.store(requester, req.text(), selected, e, Map.of());
             return new AnalyzeResponse(stored.analysisId(), d.type(), d.reason(), e.arm(), false, e.mlAvailable(), null, null, null,
-                    List.of(), false, null, List.of(), List.of(), null);
+                    List.of(), false, null, List.of(), List.of(), null, Map.of());
         }
         // Read-only diagnostics up front (doc 04: collected automatically and shown to the employee).
         Optional<DiagnosticsResult> diag = d.type() == DecisionType.AUTO ? diagnostics.run(d.intent(), requester.getId()) : Optional.empty();
@@ -95,7 +95,23 @@ public class IntakeService {
                         .toList(),
                 dupes.stream().map(m -> new AnalyzeResponse.Duplicate(m.ticket().getId(), m.ticket().getRef(), m.ticket().getText(),
                         m.ticket().getStatus().db(), round(m.score()))).toList(),
-                diag.map(x -> check(x, routed)).orElse(null));
+                diag.map(x -> check(x, routed)).orElse(null),
+                prefill(routed, diag));
+    }
+
+    /** Field values the diagnostics already know (taxonomy: field.prefillFrom), shown as editable defaults. */
+    private static Map<String, String> prefill(Intent routed, Optional<DiagnosticsResult> diag) {
+        if (routed == null || diag.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (FieldDef f : routed.fields()) {
+            Object v = f.prefillFrom() == null ? null : diag.get().data().get(f.prefillFrom());
+            if (v != null) {
+                out.put(f.key(), v.toString());
+            }
+        }
+        return out;
     }
 
     private AnalyzeResponse.Check check(DiagnosticsResult d, Intent routed) {

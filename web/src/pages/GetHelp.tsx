@@ -166,6 +166,14 @@ function TreatmentForm() {
   // Any failure or a LEGACY decision quietly falls back to today's form (no error shown to the employee).
   const legacy = analysisFailed || a?.decision === 'LEGACY';
 
+  // Pre-fill what the diagnostics already know (e.g. asset tag), without overwriting anything typed.
+  useEffect(() => {
+    const prefill = a?.prefill;
+    if (prefill && Object.keys(prefill).length > 0) {
+      setValues((v) => ({ ...prefill, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '')) }));
+    }
+  }, [a?.prefill]);
+
   useEffect(() => {
     if (a?.question && confirmedIntent && !a.question.options.some((o) => o.intent === confirmedIntent)) {
       setConfirmedIntent(null);

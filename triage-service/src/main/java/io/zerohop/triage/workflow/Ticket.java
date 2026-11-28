@@ -77,6 +77,28 @@ public class Ticket {
     private boolean seeded;
     @Version
     private int version;
+    /** Last status the employee was notified about (not persisted: set on load, so only changes notify). */
+    @jakarta.persistence.Transient
+    private TicketStatus notifiedStatus;
+
+    @jakarta.persistence.PostLoad
+    void rememberLoadedStatus() {
+        this.notifiedStatus = status;
+    }
+
+    /** Take next claims with a SQL update; the reloaded ticket must still notify the QUEUED -> IN_PROGRESS change. */
+    void rememberQueuedBeforeClaim() {
+        this.notifiedStatus = TicketStatus.QUEUED;
+    }
+
+    /** True once per new status: the caller sends the status notification. */
+    public boolean takeStatusChange() {
+        if (status == null || status == notifiedStatus) {
+            return false;
+        }
+        notifiedStatus = status;
+        return true;
+    }
 
     protected Ticket() {
     }

@@ -122,6 +122,22 @@ describe('Get help (treatment)', () => {
     expect(screen.queryByText('Which is closest?')).not.toBeInTheDocument();
   });
 
+  it('pre-fills the asset tag from endpoint inventory, editable', async () => {
+    analyzeReturns({
+      ...autoVpn,
+      routedTeam: { key: 'hardware_services', label: 'Hardware Services' },
+      fields: intent('laptop_hardware').fields,
+      prefill: { asset_tag: 'ER-204118' },
+    });
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'battery is swollen');
+    const input = await screen.findByLabelText(/Asset tag/, {}, wait);
+    expect(input).toHaveValue('ER-204118');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'ER-1');
+    expect(input).toHaveValue('ER-1');
+  });
+
   it('when ML is unavailable the panel quietly shows the category select, with no error', async () => {
     analyzeReturns(mlDown);
     renderInSession(<GetHelp />, ananya);

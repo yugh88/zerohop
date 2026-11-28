@@ -350,11 +350,12 @@ public class TicketService {
         t.setTeam(intent.team());
         t.setPrivileged(intent.privileged());
         t.setPilot(t.isPilot() || intent.pilot());
-        events.record(t, actor.getId(), "triaged", mapOf("intent", intent.key(), "team", intent.team(), "suggestion", suggestion));
         if (t.getArm() == Arm.TREATMENT && intent.needsApproval() && approvals.getIfAvailable() != null) {
+            events.record(t, actor.getId(), "triaged", mapOf("intent", intent.key(), "team", intent.team(), "suggestion", suggestion));
             approvals.getObject().request(t, requesterOf(t));
         } else {
             StateMachine.transition(t, TicketStatus.QUEUED);
+            events.record(t, actor.getId(), "triaged", mapOf("intent", intent.key(), "team", intent.team(), "suggestion", suggestion));
             assign(t);
         }
     }

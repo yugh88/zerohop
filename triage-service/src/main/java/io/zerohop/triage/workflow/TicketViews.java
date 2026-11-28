@@ -22,15 +22,17 @@ public class TicketViews {
     private final Taxonomy taxonomy;
     private final TicketPermissions permissions;
     private final QueueService queue;
+    private final EtaService eta;
 
     public TicketViews(TicketEventRepository events, ApprovalRepository approvals, Directory directory, Taxonomy taxonomy,
-                       TicketPermissions permissions, QueueService queue) {
+                       TicketPermissions permissions, QueueService queue, EtaService eta) {
         this.events = events;
         this.approvals = approvals;
         this.directory = directory;
         this.taxonomy = taxonomy;
         this.permissions = permissions;
         this.queue = queue;
+        this.eta = eta;
     }
 
     /** Full view with timeline (detail screens). */
@@ -63,7 +65,13 @@ public class TicketViews {
                 t.getPriority(), t.getRerouteCount(), t.getReopenCount(), t.getDuplicateCount(), t.getOutcome(), t.getCsat(),
                 t.getCreatedAt(), t.getUpdatedAt(), t.getFirstAssignedAt(), t.getResolvedAt(), t.getClosedAt(), t.getSlaDueAt(),
                 t.getVersion(), permissions.allowedActions(t, viewer), timeline, approval,
-                t.getIntent() == null ? null : queue.expectedWorkH(t.getIntent()));
+                t.getIntent() == null ? null : queue.expectedWorkH(t.getIntent()),
+                etaFor(t, viewer).map(EtaService.Eta::at).orElse(null), etaFor(t, viewer).map(EtaService.Eta::text).orElse(null));
+    }
+
+    /** ETA is for the employee who raised the ticket (agents see SLA chips instead). */
+    private java.util.Optional<EtaService.Eta> etaFor(Ticket t, Person viewer) {
+        return t.getRequesterId().equals(viewer.getId()) && t.isOpen() ? eta.eta(t) : java.util.Optional.empty();
     }
 
     private TicketView.ApprovalSummary approval(Approval a) {

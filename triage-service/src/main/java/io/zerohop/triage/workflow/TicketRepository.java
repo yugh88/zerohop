@@ -23,6 +23,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long>, JpaSpecif
 
     List<Ticket> findByTeamAndStatusIn(String team, Collection<TicketStatus> statuses);
 
+    long countByTeamAndResolvedAtAfter(String team, Instant after);
+
     /** Atomic claim: succeeds for exactly one caller (status and version must still match). */
     @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Ticket t set t.status = :inProgress, t.assigneeId = :agent, t.version = t.version + 1, t.updatedAt = :now, "

@@ -85,8 +85,8 @@ class TicketServiceTest extends ServiceTestBase {
             assertThat(t.slaDueAt()).isEqualTo(t.createdAt().plus(Duration.ofHours(24)));
             assertThat(t.fields()).containsEntry("network", "Home Wi-Fi");
             assertThat(t.timeline()).extracting("type")
-                    .containsExactly("created", "classified", "routed", "diagnostics_attached", "assigned");
-            assertThat(count("select count(*) from outbox where aggregate_id = ?", t.id())).isEqualTo(5);
+                    .containsExactly("created", "ticket_status_notified", "classified", "routed", "diagnostics_attached", "assigned");
+            assertThat(count("select count(*) from outbox where aggregate_id = ?", t.id())).isEqualTo(6);
         }
 
         @Test
@@ -408,7 +408,7 @@ class TicketServiceTest extends ServiceTestBase {
             TicketView f = service.followup(t.id(), new FollowupRequest("It dropped again"), person(TESSA));
             assertThat(f.duplicateCount()).isEqualTo(1);
             assertThat(f.status()).isEqualTo(TicketStatus.QUEUED);
-            assertThat(f.timeline()).last().satisfies(e -> assertThat(e.type()).isEqualTo("followup"));
+            assertThat(f.timeline()).extracting("type").endsWith("followup", "ticket_status_notified");
         }
 
         @Test

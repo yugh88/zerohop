@@ -13,7 +13,7 @@ public record TicketView(long id, String ref, String text, String selectedCatego
                          int priority, int rerouteCount, int reopenCount, int duplicateCount, String outcome, Integer csat,
                          Instant createdAt, Instant updatedAt, Instant firstAssignedAt, Instant resolvedAt, Instant closedAt,
                          Instant slaDueAt, int version, List<String> allowedActions, List<TimelineEntry> timeline,
-                         ApprovalSummary approval, Double expectedWorkH) {
+                         ApprovalSummary approval, Double expectedWorkH, Instant etaAt, String etaText) {
 
     public record TeamRef(String key, String label) {
     }

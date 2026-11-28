@@ -140,6 +140,9 @@ public class DiagnosticsService {
         data.put("pendingUpdates", s.pendingUpdates());
         data.put("batteryHealthPct", s.batteryHealthPct());
         data.put("thermalShutdowns7d", s.thermalShutdowns7d());
+        if (s.assetTag() != null) {
+            data.put("assetTag", s.assetTag());
+        }
         return data;
     }
 }

@@ -52,7 +52,7 @@
      "fields": [{"key": "since_when", "label": "Since when?", "kind": "select", "options": ["Today", "This week", "Longer"], "required": true}]},
     {"key": "laptop_hardware", "label": "Laptop hardware fault", "category": "laptop_performance", "team": "hardware_services", "expectedWorkH": 5.0,
      "privileged": false, "pilot": true, "question": "Something physical: battery, screen, keyboard, overheating", "diagnostics": "endpoint",
-     "fields": [{"key": "asset_tag", "label": "Asset tag (sticker under the laptop), optional", "kind": "text", "required": false}]},
+     "fields": [{"key": "asset_tag", "label": "Asset tag (sticker under the laptop), optional", "kind": "text", "required": false, "prefillFrom": "assetTag"}]},
     {"key": "laptop_disk", "label": "Disk full / storage", "category": "laptop_performance", "team": "euc_support", "expectedWorkH": 0.5,
      "privileged": false, "pilot": true, "question": "I'm out of disk space", "diagnostics": "endpoint",
      "diagnosticRules": [{"check": "low_disk", "recommend": "disk_cleanup"}], "fields": []},

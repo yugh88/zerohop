@@ -97,6 +97,8 @@ export interface AnalyzeResponse {
   approver?: { id: string; name: string };
   guidedFixes: GuidedFix[];
   duplicates: { ticketId: number; ref: string; text: string; status: TicketStatus; score: number }[];
+  /** Field values the diagnostics already know (editable defaults). */
+  prefill?: Record<string, string>;
   /** Read-only diagnostics run during analysis (treatment, AUTO). */
   check?: {
     source: 'identity' | 'endpoint';
@@ -166,6 +168,8 @@ export interface Ticket {
   allowedActions: string[];
   timeline: TimelineEntry[];
   expectedWorkH?: number | null;
+  etaAt?: string | null;
+  etaText?: string | null;
   approval?: {
     id: number;
     status: string;

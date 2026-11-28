@@ -105,6 +105,7 @@ public class QueueService {
                 return Optional.<Ticket>empty();
             }
             Ticket t = tickets.findById(candidate.getId()).orElseThrow();
+            t.rememberQueuedBeforeClaim();
             events.record(t, agent.getId(), "claimed", Map.of("assigneeId", agent.getId(), "via", "take_next",
                     "expectedWorkH", expectedWorkH(t.getIntent())));
             return Optional.of(t);

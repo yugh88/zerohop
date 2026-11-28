@@ -181,7 +181,9 @@ class IntentClassifier:
         return self._proba_from_X(self.features.transform(texts))
 
     def predict(self, text: str, explain: bool = True) -> Prediction:
-        p = self.predict_proba([text])[0]
+        # One feature transform per request: both heads and the explanation reuse X.
+        X = self.features.transform([text])
+        p = self._proba_from_X(X)[0]
         order = np.argsort(-p)
         top = [(self.classes_[i], float(p[i])) for i in order[:3]]
         intent, conf = top[0]
@@ -190,16 +192,31 @@ class IntentClassifier:
             cset = [intent]
         pred = Prediction(intent, conf, top, cset, self.thresholds.get(intent, 0.99), evidence_tokens(text))
         if explain:
-            pred.explanation = self.explain(text, intent)
+            pred.explanation = self._explain_from_X(X, intent)
         return pred
+
+    def _vocab(self) -> np.ndarray:
+        """Word vocabulary, built once (get_feature_names_out() costs ~2 ms per call)."""
+        v = getattr(self, "_vocab_cache", None)
+        if v is None:
+            v = self.features.transformer_list[0][1].get_feature_names_out()
+            self._vocab_cache = v
+        return v
+
+    def _explain_from_X(self, X, intent: str, k: int = 5) -> list[tuple[str, float]]:
+        vocab = self._vocab()
+        n_word = len(vocab)
+        row = X[:, :n_word].tocoo()  # FeatureUnion stacks the word block first
+        coef = self.clf.coef_[self.classes_.index(intent)]
+        pairs = [(vocab[j], float(v * coef[j])) for j, v in zip(row.col, row.data) if v * coef[j] > 0]
+        pairs.sort(key=lambda t: -t[1])
+        return pairs[:k]
 
     def explain(self, text: str, intent: str, k: int = 5) -> list[tuple[str, float]]:
         """Top word-level n-grams pushing the ticket towards `intent` (char features omitted for readability)."""
-        word_vec: TfidfVectorizer = self.features.transformer_list[0][1]
-        x = word_vec.transform([text])
-        n_word = len(word_vec.vocabulary_)
-        coef = self.clf.coef_[self.classes_.index(intent)][:n_word]
-        contrib = x.multiply(coef).tocoo()
-        vocab = word_vec.get_feature_names_out()
-        pairs = sorted(((vocab[j], float(v)) for j, v in zip(contrib.col, contrib.data) if v > 0), key=lambda t: -t[1])
-        return pairs[:k]
+        return self._explain_from_X(self.features.transform([text]), intent, k)
+
+    def __getstate__(self) -> dict:
+        state = self.__dict__.copy()
+        state.pop("_vocab_cache", None)  # rebuilt lazily; keeps the artifact small
+        return state

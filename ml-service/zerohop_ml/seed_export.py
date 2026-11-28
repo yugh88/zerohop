@@ -76,7 +76,8 @@ def people(rng: random.Random) -> list[dict]:
     for m in managers:
         out.append({"id": m, "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["employee", "approver"], "team": None,
                     "managerId": "u-dir-1", "site": rng.choice(SITES), "title": "Manager"})
-    for k in range(240):
+    # 2,400 sampled employees: with only 240 the seed produced ~17% chance "repeat" contacts
+    for k in range(2400):
         out.append({"id": f"u-e-{k}", "name": f"{rng.choice(FIRST)} {rng.choice(LAST)}", "roles": ["employee"], "team": None,
                     "managerId": "u-mgr-1" if k < 12 else rng.choice(managers), "site": rng.choice(SITES), "title": "Engineer"})
     for p in out:

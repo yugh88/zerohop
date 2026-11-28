@@ -105,3 +105,33 @@ def test_model_info_exposes_governance_fields(client):
 def test_metrics_endpoint(client):
     client.post("/v1/classify", json={"text": "vpn"})
     assert "zerohop_ml_requests_total" in client.get("/metrics").text
+
+
+def test_analyze_returns_everything_in_one_call(client):
+    r = client.post("/v1/analyze", json={"text": "my laptop is very slow and freezes", "candidates": [
+        {"id": "7", "text": "laptop freezes several times a day"}, {"id": "8", "text": "need SAP posting rights"}]}).json()
+    assert r["classification"]["intent"] == "laptop_slow"
+    assert r["guidedFixes"] and r["guidedFixes"][0]["intent"] == "laptop_slow"
+    assert r["similar"][0]["id"] == "7"
+
+
+def test_analyze_matches_classify(client):
+    t = "AnyConnect stuck on connecting"
+    a = client.post("/v1/analyze", json={"text": t}).json()["classification"]
+    c = client.post("/v1/classify", json={"text": t}).json()
+    for k in ("intent", "confidence", "threshold", "aboveThreshold", "conformalSet", "evidenceTokens", "explanation"):
+        assert a[k] == c[k], k
+
+
+def test_repeat_classification_is_cached(client):
+    import zerohop_ml.api as api
+    before = api.CACHE_HITS._value.get()
+    for _ in range(3):
+        client.post("/v1/classify", json={"text": "cache me: vpn drops every hour"})
+    assert api.CACHE_HITS._value.get() - before == 2
+
+
+def test_pilot_priors_cover_only_pilot_intents(client):
+    r = client.get("/v1/model").json()
+    assert set(r["pilotPriors"]) == {k for k, i in INTENTS.items() if i.pilot}
+    assert abs(sum(r["pilotPriors"].values()) - 1) < 1e-6

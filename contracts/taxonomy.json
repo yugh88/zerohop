@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "description": "Single source of truth for categories, intents and resolver teams. Read by triage-service (Java) and ml-service (Python). Change it here only.",
+  "pilotCategories": ["vpn_access", "laptop_performance"],
+  "teams": [
+    {"key": "service_desk", "label": "Service Desk triage"},
+    {"key": "iam_access", "label": "Identity & Access"},
+    {"key": "network_ops", "label": "Network Operations"},
+    {"key": "euc_support", "label": "End-User Computing"},
+    {"key": "hardware_services", "label": "Hardware Services"},
+    {"key": "software_packaging", "label": "Software Packaging"},
+    {"key": "finance_te", "label": "Finance - Travel & Expense"},
+    {"key": "finance_systems", "label": "Finance Systems"},
+    {"key": "messaging", "label": "Messaging & Collaboration"},
+    {"key": "security_ops", "label": "Security Operations"}
+  ],
+  "categories": [
+    {"key": "password_reset", "label": "Password reset", "legacyTeam": "iam_access"},
+    {"key": "vpn_access", "label": "VPN access", "legacyTeam": "iam_access"},
+    {"key": "laptop_performance", "label": "Laptop performance", "legacyTeam": "euc_support"},
+    {"key": "software_installation", "label": "Software installation", "legacyTeam": "software_packaging"},
+    {"key": "travel_expense", "label": "Travel expense", "legacyTeam": "finance_te"},
+    {"key": "finance_system_access", "label": "Finance system access", "legacyTeam": "finance_systems"},
+    {"key": "email_issue", "label": "Email issue", "legacyTeam": "messaging"},
+    {"key": "other_unclear", "label": "Other / unclear", "legacyTeam": "service_desk"}
+  ],
+  "intents": [
+    {"key": "password_reset", "label": "Password reset / account locked", "category": "password_reset", "team": "iam_access",
+     "privileged": false, "pilot": false, "question": "I can't sign in, or my password/account is locked", "fields": []},
+    {"key": "vpn_new_access", "label": "New VPN access", "category": "vpn_access", "team": "iam_access",
+     "privileged": true, "pilot": true, "question": "I need VPN access I don't have yet",
+     "approval": {"approver": "manager", "action": "vpn.grant"}, "diagnostics": "identity",
+     "fields": [
+       {"key": "vpn_profile", "label": "Which VPN profile?", "kind": "select", "options": ["Corporate (standard)", "Engineering lab", "Partner / contractor"], "required": true},
+       {"key": "business_reason", "label": "Business reason", "kind": "text", "required": true},
+       {"key": "needed_until", "label": "Needed until (optional)", "kind": "date", "required": false}
+     ]},
+    {"key": "vpn_connectivity", "label": "VPN not connecting", "category": "vpn_access", "team": "network_ops",
+     "privileged": false, "pilot": true, "question": "I have VPN but it won't connect or keeps dropping", "diagnostics": "identity",
+     "fields": [
+       {"key": "error_message", "label": "Error message, if any", "kind": "text", "required": false},
+       {"key": "network", "label": "Where are you connecting from?", "kind": "select", "options": ["Home Wi-Fi", "Mobile hotspot", "Hotel / public Wi-Fi", "Office"], "required": true}
+     ]},
+    {"key": "vpn_mfa", "label": "VPN MFA / token problem", "category": "vpn_access", "team": "iam_access",
+     "privileged": false, "pilot": true, "question": "My authenticator / MFA code for VPN isn't working", "diagnostics": "identity", "fields": []},
+    {"key": "laptop_slow", "label": "Laptop slow / freezing", "category": "laptop_performance", "team": "euc_support",
+     "privileged": false, "pilot": true, "question": "It's slow, freezing or apps hang", "diagnostics": "endpoint",
+     "fields": [{"key": "since_when", "label": "Since when?", "kind": "select", "options": ["Today", "This week", "Longer"], "required": true}]},
+    {"key": "laptop_hardware", "label": "Laptop hardware fault", "category": "laptop_performance", "team": "hardware_services",
+     "privileged": false, "pilot": true, "question": "Something physical: battery, screen, keyboard, overheating", "diagnostics": "endpoint",
+     "fields": [{"key": "asset_tag", "label": "Asset tag (sticker under the laptop), optional", "kind": "text", "required": false}]},
+    {"key": "laptop_disk", "label": "Disk full / storage", "category": "laptop_performance", "team": "euc_support",
+     "privileged": false, "pilot": true, "question": "I'm out of disk space", "diagnostics": "endpoint", "fields": []},
+    {"key": "software_install", "label": "Software installation", "category": "software_installation", "team": "software_packaging",
+     "privileged": true, "pilot": false, "question": "I need software installed", "fields": []},
+    {"key": "travel_expense", "label": "Travel expense question", "category": "travel_expense", "team": "finance_te",
+     "privileged": false, "pilot": false, "question": "A travel or expense claim question", "fields": []},
+    {"key": "finance_access", "label": "Finance system access", "category": "finance_system_access", "team": "finance_systems",
+     "privileged": true, "pilot": false, "question": "Access to a finance system (SAP, Concur admin, ...)", "fields": []},
+    {"key": "email_issue", "label": "Email problem", "category": "email_issue", "team": "messaging",
+     "privileged": false, "pilot": false, "question": "Outlook / mailbox / calendar problem", "fields": []}
+  ],
+  "rerouteReasons": [
+    {"key": "wrong_intent", "label": "Ticket is about something else"},
+    {"key": "wrong_team_for_intent", "label": "Right topic, but another team owns this"},
+    {"key": "needs_privileged_action", "label": "Needs an access / approval team"},
+    {"key": "hardware_not_software", "label": "Physical / hardware issue"},
+    {"key": "missing_information", "label": "Not enough information to act"},
+    {"key": "other", "label": "Other"}
+  ]
+}

@@ -1,0 +1,31 @@
+# ml-service
+
+Stateless Python service: intent classification with calibrated confidence and abstention,
+guided-fix retrieval (BM25 + intent prior) and repeat-contact similarity. Status: **built and tested**.
+
+```bash
+pip install -e ".[dev]"            # from ml-service/
+python -m zerohop_ml.ml.train      # ~15 s; writes zerohop_ml/ml/artifacts/{intent_model.joblib,report.json}
+python -m zerohop_ml.ml.benchmark  # 9-model bake-off on identical splits -> artifacts/benchmark.json
+uvicorn zerohop_ml.api:app --port 8000
+pytest -q
+```
+
+Model: word(1-2) + char(3-5) TF-IDF -> logistic regression + linear SVM, each temperature-scaled, probabilities
+averaged. Per-intent auto-route thresholds meet 95% precision at the Wilson lower bound; split-conformal sets
+(alpha = 0.05) drive "ask the employee" vs "human triage". See `docs/03-solution-design.md` section 4.
+
+Results on synthetic history (5,400 held-out tickets; see `zerohop_ml/ml/artifacts/report.json`):
+
+| metric | value |
+|---|---|
+| intent accuracy / Bayes ceiling of this data | 95.5% / 96.7% |
+| team-routing accuracy | 96.1% |
+| calibration error (ECE) before -> after temperature scaling | 7.8% -> 0.9% |
+| auto-routed share / team precision of auto-routed | 94.8% / 98.0% |
+| pilot scope: legacy misroute -> auto-route precision (coverage) | 31.9% -> 95.8% (90.0%) |
+| pilot tickets hidden in "Other / unclear" caught automatically | 89.6% |
+| inference latency | ~1-3 ms CPU |
+
+The data is synthetic (calibrated to the case table). Real numbers come from retraining on historical
+ticket text + final resolving team in pilot weeks 1-2.

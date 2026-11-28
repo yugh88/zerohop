@@ -11,5 +11,6 @@ dist/
 *.db
 *.sqlite
 .env
-backend/zerohop/ml/artifacts/*.joblib
+ml-service/zerohop_ml/ml/artifacts/*.joblib
+triage-service/target/
 .DS_Store

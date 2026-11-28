@@ -1,0 +1,750 @@
+{
+  "baseline": {
+    "total_weekly_volume": 12000,
+    "total_ticket_hours": 204600,
+    "volume_weighted_mean_resolution_h": 17.05,
+    "stated_baseline_h": 18.0,
+    "gap_note": "Volume-weighted mean from the table is 17.05 h vs the stated 18 h. The 0.95 h gap is plausibly reopened/repeat-contact time or a different averaging window. We use the table for relative comparisons and re-measure the true baseline in pilot week 1.",
+    "hours_to_cut_for_target": 84600.0,
+    "hours_to_cut_pct": 0.41348973607038125,
+    "total_misroutes": 2924.0,
+    "overall_misroute_rate": 0.24366666666666667,
+    "total_repeats": 1867.0,
+    "overall_repeat_rate": 0.15558333333333332,
+    "corr_misroute_vs_resolution": 0.8878063496863623,
+    "corr_misroute_vs_repeat": 0.9281503091231997,
+    "ols_resolution_on_misroute": {
+      "slope_h_per_pt": 0.5749971741833388,
+      "intercept_h": 3.7844467050977615
+    },
+    "rows": [
+      {
+        "key": "password_reset",
+        "name": "Password reset",
+        "volume": 2200,
+        "volume_share": 0.18333333333333332,
+        "misroutes": 176.0,
+        "misroute_share": 0.060191518467852256,
+        "ticket_hours": 11000,
+        "hours_share": 0.053763440860215055,
+        "hours_above_target": 0.0,
+        "repeats": 132.0,
+        "repeat_share": 0.07070166041778254,
+        "privileged": "No"
+      },
+      {
+        "key": "vpn_access",
+        "name": "VPN access",
+        "volume": 1600,
+        "volume_share": 0.13333333333333333,
+        "misroutes": 512.0,
+        "misroute_share": 0.17510259917920656,
+        "ticket_hours": 32000,
+        "hours_share": 0.15640273704789834,
+        "hours_above_target": 16000.0,
+        "repeats": 288.0,
+        "repeat_share": 0.1542581681842528,
+        "privileged": "Yes"
+      },
+      {
+        "key": "laptop_performance",
+        "name": "Laptop performance",
+        "volume": 1400,
+        "volume_share": 0.11666666666666667,
+        "misroutes": 336.0,
+        "misroute_share": 0.11491108071135431,
+        "ticket_hours": 30800,
+        "hours_share": 0.15053763440860216,
+        "hours_above_target": 16800.0,
+        "repeats": 294.0,
+        "repeat_share": 0.15747188002142476,
+        "privileged": "No"
+      },
+      {
+        "key": "software_installation",
+        "name": "Software installation",
+        "volume": 1200,
+        "volume_share": 0.1,
+        "misroutes": 336.0,
+        "misroute_share": 0.11491108071135431,
+        "ticket_hours": 21600,
+        "hours_share": 0.10557184750733138,
+        "hours_above_target": 9600.0,
+        "repeats": 168.0,
+        "repeat_share": 0.08998393144081414,
+        "privileged": "Yes"
+      },
+      {
+        "key": "travel_expense",
+        "name": "Travel expense",
+        "volume": 1800,
+        "volume_share": 0.15,
+        "misroutes": 324.0,
+        "misroute_share": 0.11080711354309165,
+        "ticket_hours": 28800,
+        "hours_share": 0.14076246334310852,
+        "hours_above_target": 10800.0,
+        "repeats": 216.0,
+        "repeat_share": 0.1156936261381896,
+        "privileged": "No"
+      },
+      {
+        "key": "finance_system_access",
+        "name": "Finance system access",
+        "volume": 600,
+        "volume_share": 0.05,
+        "misroutes": 210.0,
+        "misroute_share": 0.07181942544459645,
+        "ticket_hours": 18000,
+        "hours_share": 0.08797653958944282,
+        "hours_above_target": 12000.0,
+        "repeats": 120.0,
+        "repeat_share": 0.06427423674343867,
+        "privileged": "Yes"
+      },
+      {
+        "key": "email_issue",
+        "name": "Email issue",
+        "volume": 1300,
+        "volume_share": 0.10833333333333334,
+        "misroutes": 156.0,
+        "misroute_share": 0.0533515731874145,
+        "ticket_hours": 13000,
+        "hours_share": 0.0635386119257087,
+        "hours_above_target": 0.0,
+        "repeats": 117.0,
+        "repeat_share": 0.06266738082485271,
+        "privileged": "No"
+      },
+      {
+        "key": "other_unclear",
+        "name": "Other / unclear",
+        "volume": 1900,
+        "volume_share": 0.15833333333333333,
+        "misroutes": 874.0,
+        "misroute_share": 0.29890560875512995,
+        "ticket_hours": 49400,
+        "hours_share": 0.24144672531769307,
+        "hours_above_target": 30400.0,
+        "repeats": 532.0,
+        "repeat_share": 0.2849491162292448,
+        "privileged": "Depends"
+      }
+    ]
+  },
+  "selection": {
+    "weights": {
+      "misroutes": 0.3,
+      "hours_above_target": 0.3,
+      "repeats": 0.2,
+      "feasibility": 0.2
+    },
+    "per_category": {
+      "password_reset": {
+        "norm_misroutes": 0.027855153203342618,
+        "norm_hours_above_target": 0.0,
+        "norm_repeats": 0.03614457831325301,
+        "feasibility": 1.0,
+        "feasibility_reason": "Well-defined, non-privileged; but little routing/time pain to fix",
+        "score": 0.21558546162365338
+      },
+      "vpn_access": {
+        "norm_misroutes": 0.4958217270194986,
+        "norm_hours_above_target": 0.5263157894736842,
+        "norm_repeats": 0.41204819277108434,
+        "feasibility": 0.8,
+        "feasibility_reason": "Well-defined; privileged sub-flow keeps a human approval, automation goes around it",
+        "score": 0.4712407148017374
+      },
+      "laptop_performance": {
+        "norm_misroutes": 0.25069637883008355,
+        "norm_hours_above_target": 0.5526315789473685,
+        "norm_repeats": 0.42650602409638555,
+        "feasibility": 1.0,
+        "feasibility_reason": "Well-defined, non-privileged; diagnostics/remediation are reversible",
+        "score": 0.5262995921525128
+      },
+      "software_installation": {
+        "norm_misroutes": 0.25069637883008355,
+        "norm_hours_above_target": 0.3157894736842105,
+        "norm_repeats": 0.12289156626506025,
+        "feasibility": 0.8,
+        "feasibility_reason": "Privileged (admin rights/licences); approval stays human",
+        "score": 0.3156192552058402
+      },
+      "travel_expense": {
+        "norm_misroutes": 0.233983286908078,
+        "norm_hours_above_target": 0.35526315789473684,
+        "norm_repeats": 0.2385542168674699,
+        "feasibility": 0.7,
+        "feasibility_reason": "Owned by Finance, not IT: pilot team cannot change policy/approvals",
+        "score": 0.29713934377003687
+      },
+      "finance_system_access": {
+        "norm_misroutes": 0.07520891364902507,
+        "norm_hours_above_target": 0.39473684210526316,
+        "norm_repeats": 0.007228915662650603,
+        "feasibility": 0.5,
+        "feasibility_reason": "Privileged AND regulated (SoX-type controls), low volume, audit-heavy",
+        "score": 0.1712147549294083
+      },
+      "email_issue": {
+        "norm_misroutes": 0.0,
+        "norm_hours_above_target": 0.0,
+        "norm_repeats": 0.0,
+        "feasibility": 1.0,
+        "feasibility_reason": "Well-defined, non-privileged; already near target",
+        "score": 0.2
+      },
+      "other_unclear": {
+        "norm_misroutes": 1.0,
+        "norm_hours_above_target": 1.0,
+        "norm_repeats": 1.0,
+        "feasibility": 0.2,
+        "feasibility_reason": "Not a category: a mix of every type; fixing it needs the full taxonomy",
+        "score": 0.20000000000000004
+      }
+    },
+    "pair_ranking_top8": [
+      {
+        "pair": [
+          "vpn_access",
+          "laptop_performance"
+        ],
+        "score": 0.9975403069542501
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "software_installation"
+        ],
+        "score": 0.841918847358353
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "travel_expense"
+        ],
+        "score": 0.8234389359225496
+      },
+      {
+        "pair": [
+          "vpn_access",
+          "software_installation"
+        ],
+        "score": 0.7868599700075776
+      },
+      {
+        "pair": [
+          "vpn_access",
+          "travel_expense"
+        ],
+        "score": 0.7683800585717743
+      },
+      {
+        "pair": [
+          "password_reset",
+          "laptop_performance"
+        ],
+        "score": 0.7418850537761661
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "email_issue"
+        ],
+        "score": 0.7262995921525128
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "other_unclear"
+        ],
+        "score": 0.7262995921525128
+      }
+    ],
+    "robustness_runs": 20000,
+    "robustness_wins": [
+      {
+        "pair": [
+          "vpn_access",
+          "laptop_performance"
+        ],
+        "win_rate": 0.91895
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "software_installation"
+        ],
+        "win_rate": 0.02895
+      },
+      {
+        "pair": [
+          "password_reset",
+          "laptop_performance"
+        ],
+        "win_rate": 0.0262
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "email_issue"
+        ],
+        "win_rate": 0.01185
+      },
+      {
+        "pair": [
+          "vpn_access",
+          "other_unclear"
+        ],
+        "win_rate": 0.0044
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "travel_expense"
+        ],
+        "win_rate": 0.0039
+      }
+    ],
+    "robustness_top3": [
+      {
+        "pair": [
+          "vpn_access",
+          "laptop_performance"
+        ],
+        "top3_rate": 0.9728
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "software_installation"
+        ],
+        "top3_rate": 0.53155
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "travel_expense"
+        ],
+        "top3_rate": 0.42995
+      },
+      {
+        "pair": [
+          "vpn_access",
+          "software_installation"
+        ],
+        "top3_rate": 0.26135
+      },
+      {
+        "pair": [
+          "vpn_access",
+          "travel_expense"
+        ],
+        "top3_rate": 0.17925
+      },
+      {
+        "pair": [
+          "laptop_performance",
+          "other_unclear"
+        ],
+        "top3_rate": 0.1737
+      }
+    ],
+    "chosen": [
+      "vpn_access",
+      "laptop_performance"
+    ],
+    "chosen_facts": {
+      "volume": 3000,
+      "volume_share": 0.25,
+      "ticket_hours": 62800,
+      "hours_share": 0.3069403714565005,
+      "misroutes": 848.0,
+      "misroute_share": 0.29001367989056087,
+      "repeats": 582.0,
+      "repeat_share": 0.31173004820567757,
+      "hours_above_target": 32800,
+      "hidden_in_other_share_assumption": 0.297029702970297,
+      "hidden_in_other_tickets": 564.3564356435643
+    }
+  },
+  "pilot_projection": {
+    "vpn_access": {
+      "baseline_h": 20,
+      "baseline_misroute": 0.32,
+      "new_resolution_h": {
+        "p10": 9.316015772342626,
+        "p50": 10.523310942040167,
+        "p90": 11.779427736298173
+      },
+      "new_misroute": {
+        "p10": 0.08832757977335755,
+        "p50": 0.12015972801510091,
+        "p90": 0.1519701589846275
+      },
+      "prob_resolution_halved": 0.2923
+    },
+    "laptop_performance": {
+      "baseline_h": 22,
+      "baseline_misroute": 0.24,
+      "new_resolution_h": {
+        "p10": 10.94419127648294,
+        "p50": 12.368671499362264,
+        "p90": 13.910906673591901
+      },
+      "new_misroute": {
+        "p10": 0.06624568483001815,
+        "p50": 0.09011979601132569,
+        "p90": 0.11397761923847065
+      },
+      "prob_resolution_halved": 0.1108
+    }
+  },
+  "scale_out_projection": {
+    "waves": [
+      [
+        "vpn_access",
+        "laptop_performance"
+      ],
+      [
+        "software_installation",
+        "travel_expense",
+        "finance_system_access"
+      ],
+      [
+        "password_reset",
+        "email_issue",
+        "other_unclear"
+      ]
+    ],
+    "per_wave": [
+      {
+        "cumulative_categories": [
+          "laptop_performance",
+          "vpn_access"
+        ],
+        "org_mean_resolution_h": {
+          "p10": 13.906698272465656,
+          "p50": 14.21689315602387,
+          "p90": 14.548454952136135
+        },
+        "prob_below_target": 0.0,
+        "org_misroute_rate": {
+          "p10": 0.18066480685546119,
+          "p50": 0.18873747440956426,
+          "p90": 0.19659565985369873
+        }
+      },
+      {
+        "cumulative_categories": [
+          "finance_system_access",
+          "laptop_performance",
+          "software_installation",
+          "travel_expense",
+          "vpn_access"
+        ],
+        "org_mean_resolution_h": {
+          "p10": 10.114944346719723,
+          "p50": 10.740711385864383,
+          "p90": 11.377655699383098
+        },
+        "prob_below_target": 0.0619,
+        "org_misroute_rate": {
+          "p10": 0.11348186023124647,
+          "p50": 0.12994772278248706,
+          "p90": 0.1458795580286151
+        }
+      },
+      {
+        "cumulative_categories": [
+          "email_issue",
+          "finance_system_access",
+          "laptop_performance",
+          "other_unclear",
+          "password_reset",
+          "software_installation",
+          "travel_expense",
+          "vpn_access"
+        ],
+        "org_mean_resolution_h": {
+          "p10": 7.650308887728566,
+          "p50": 8.391348226279622,
+          "p90": 9.153584305316572
+        },
+        "prob_below_target": 0.99905,
+        "org_misroute_rate": {
+          "p10": 0.059714357907757414,
+          "p50": 0.08165947484419414,
+          "p90": 0.1031169490930662
+        }
+      }
+    ],
+    "category_new_resolution_h": {
+      "password_reset": {
+        "p10": 1.5148282096570589,
+        "p50": 1.8673650994489814,
+        "p90": 2.198617257705597
+      },
+      "vpn_access": {
+        "p10": 9.31170053578671,
+        "p50": 10.522020265950898,
+        "p90": 11.777408201038444
+      },
+      "laptop_performance": {
+        "p10": 10.974570941996305,
+        "p50": 12.361071380203052,
+        "p90": 13.919996206695526
+      },
+      "software_installation": {
+        "p10": 6.7927040195737485,
+        "p50": 8.05012890068421,
+        "p90": 9.32836388048091
+      },
+      "travel_expense": {
+        "p10": 6.973994274753752,
+        "p50": 7.927127979405743,
+        "p90": 8.981363722036011
+      },
+      "finance_system_access": {
+        "p10": 14.257326926528371,
+        "p50": 16.66068624523291,
+        "p90": 18.92011134795003
+      },
+      "email_issue": {
+        "p10": 5.345551030856255,
+        "p50": 5.87571046068929,
+        "p90": 6.461323810455718
+      },
+      "other_unclear": {
+        "p10": 15.129682118718803,
+        "p50": 16.595026799437242,
+        "p90": 18.1682405798662
+      }
+    }
+  },
+  "tornado": [
+    {
+      "base": 11.413013333333334
+    },
+    {
+      "assumption": "info_completeness_gain",
+      "low": 12.440893333333333,
+      "high": 10.385133333333334,
+      "swing": 2.0557599999999994
+    },
+    {
+      "assumption": "z_laptop_performance",
+      "low": 12.13728,
+      "high": 10.688746666666667,
+      "swing": 1.4485333333333337
+    },
+    {
+      "assumption": "z_vpn_access",
+      "low": 11.870959999999998,
+      "high": 10.955066666666665,
+      "swing": 0.915893333333333
+    },
+    {
+      "assumption": "misroute_reduction",
+      "low": 11.766346666666667,
+      "high": 11.05968,
+      "swing": 0.706666666666667
+    },
+    {
+      "assumption": "approval_wait_cut",
+      "low": 11.715413333333336,
+      "high": 11.110613333333335,
+      "swing": 0.6048000000000009
+    },
+    {
+      "assumption": "approval_wait_share",
+      "low": 11.659413333333335,
+      "high": 11.166613333333332,
+      "swing": 0.49280000000000257
+    },
+    {
+      "assumption": "p_vpn_access",
+      "low": 11.634773333333333,
+      "high": 11.191253333333332,
+      "swing": 0.44352000000000125
+    },
+    {
+      "assumption": "handoff_penalty_h",
+      "low": 11.622261333333332,
+      "high": 11.203765333333331,
+      "swing": 0.4184960000000011
+    },
+    {
+      "assumption": "zero_touch_h",
+      "low": 11.32948,
+      "high": 11.496546666666667,
+      "swing": 0.16706666666666692
+    }
+  ],
+  "experiment_design": {
+    "vpn_access": {
+      "n_per_arm_detect_20pct_resolution": 393,
+      "n_per_arm_detect_halved_misroute": 111,
+      "weeks_needed_50_50": 0.49125
+    },
+    "laptop_performance": {
+      "n_per_arm_detect_20pct_resolution": 393,
+      "n_per_arm_detect_halved_misroute": 160,
+      "weeks_needed_50_50": 0.5614285714285714
+    }
+  },
+  "assumptions": {
+    "handoff_penalty_h": [
+      6.0,
+      14.0
+    ],
+    "misroute_reduction": [
+      0.5,
+      0.75
+    ],
+    "info_completeness_gain": [
+      0.1,
+      0.25
+    ],
+    "approval_wait_share": [
+      0.35,
+      0.55
+    ],
+    "approval_wait_cut": [
+      0.4,
+      0.7
+    ],
+    "zero_touch_h": [
+      0.3,
+      1.0
+    ],
+    "other_capture_rate": [
+      0.5,
+      0.8
+    ],
+    "z_password_reset": [
+      0.55,
+      0.8
+    ],
+    "z_vpn_access": [
+      0.12,
+      0.25
+    ],
+    "z_laptop_performance": [
+      0.2,
+      0.4
+    ],
+    "z_software_installation": [
+      0.2,
+      0.4
+    ],
+    "z_travel_expense": [
+      0.3,
+      0.5
+    ],
+    "z_finance_system_access": [
+      0.03,
+      0.1
+    ],
+    "z_email_issue": [
+      0.2,
+      0.35
+    ],
+    "z_other_unclear": [
+      0.05,
+      0.15
+    ],
+    "p_vpn_access": [
+      0.4,
+      0.6
+    ],
+    "p_software_installation": [
+      0.6,
+      0.9
+    ],
+    "p_finance_system_access": [
+      1.0,
+      1.0
+    ],
+    "p_other_unclear": [
+      0.1,
+      0.3
+    ]
+  },
+  "categories": [
+    {
+      "key": "password_reset",
+      "name": "Password reset",
+      "weekly_volume": 2200,
+      "misroute_pct": 8,
+      "avg_resolution_h": 5,
+      "repeat_contact_pct": 6,
+      "privileged": "No"
+    },
+    {
+      "key": "vpn_access",
+      "name": "VPN access",
+      "weekly_volume": 1600,
+      "misroute_pct": 32,
+      "avg_resolution_h": 20,
+      "repeat_contact_pct": 18,
+      "privileged": "Yes"
+    },
+    {
+      "key": "laptop_performance",
+      "name": "Laptop performance",
+      "weekly_volume": 1400,
+      "misroute_pct": 24,
+      "avg_resolution_h": 22,
+      "repeat_contact_pct": 21,
+      "privileged": "No"
+    },
+    {
+      "key": "software_installation",
+      "name": "Software installation",
+      "weekly_volume": 1200,
+      "misroute_pct": 28,
+      "avg_resolution_h": 18,
+      "repeat_contact_pct": 14,
+      "privileged": "Yes"
+    },
+    {
+      "key": "travel_expense",
+      "name": "Travel expense",
+      "weekly_volume": 1800,
+      "misroute_pct": 18,
+      "avg_resolution_h": 16,
+      "repeat_contact_pct": 12,
+      "privileged": "No"
+    },
+    {
+      "key": "finance_system_access",
+      "name": "Finance system access",
+      "weekly_volume": 600,
+      "misroute_pct": 35,
+      "avg_resolution_h": 30,
+      "repeat_contact_pct": 20,
+      "privileged": "Yes"
+    },
+    {
+      "key": "email_issue",
+      "name": "Email issue",
+      "weekly_volume": 1300,
+      "misroute_pct": 12,
+      "avg_resolution_h": 10,
+      "repeat_contact_pct": 9,
+      "privileged": "No"
+    },
+    {
+      "key": "other_unclear",
+      "name": "Other / unclear",
+      "weekly_volume": 1900,
+      "misroute_pct": 46,
+      "avg_resolution_h": 26,
+      "repeat_contact_pct": 28,
+      "privileged": "Depends"
+    }
+  ]
+}

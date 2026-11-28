@@ -30,9 +30,10 @@ class IntakeServiceTest extends ServiceTestBase {
     @Test
     void confidentVpnTextIsAutoRoutedWithThatIntentsFields() {
         when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
-        AnalyzeResponse r = analyze(ANANYA, "AnyConnect stuck on connecting");
+        AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.TESSA, "AnyConnect stuck on connecting");
         assertThat(r.arm()).isEqualTo(Arm.TREATMENT);
         assertThat(r.decision()).isEqualTo(DecisionType.AUTO);
+        assertThat(r.check().corrected()).isNull(); // Tessa has a VPN group
         assertThat(r.routedTeam().key()).isEqualTo("network_ops");
         assertThat(r.routedTeam().label()).isEqualTo("Network Operations");
         assertThat(r.fields()).extracting("key").containsExactly("error_message", "network");
@@ -40,6 +41,41 @@ class IntakeServiceTest extends ServiceTestBase {
         assertThat(r.question()).isNull();
         assertThat(r.mlAvailable()).isTrue();
         assertThat(r.analysisId()).isNotBlank();
+    }
+
+    @Test
+    void diagnosticsAtIntakeShowTheCorrectionBeforeTheEmployeeSends() {
+        // Ananya has no VPN group: "won't connect" is really an access request, so she answers the access fields now.
+        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
+        AnalyzeResponse r = analyze(ANANYA, "VPN won't connect from home since this morning");
+        assertThat(r.decision()).isEqualTo(DecisionType.AUTO);
+        assertThat(r.check().corrected().intent()).isEqualTo("vpn_new_access");
+        assertThat(r.check().corrected().because()).isEqualTo("No VPN entitlement on account");
+        assertThat(r.routedTeam().label()).isEqualTo("Identity & Access");
+        assertThat(r.fields()).extracting("key").containsExactly("vpn_profile", "business_reason", "needed_until");
+        assertThat(r.privileged()).isTrue();
+        assertThat(r.approver().name()).isEqualTo("Erik Lindqvist");
+        assertThat(r.guidedFixes()).isEmpty(); // connectivity tips cannot help without access
+    }
+
+    @Test
+    void laptopDiagnosticsAtIntakeGivePersonalAdvice() {
+        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.laptopSlow()));
+        AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.WORN, "laptop really slow");
+        assertThat(r.check().source()).isEqualTo("endpoint");
+        assertThat(r.check().corrected().intent()).isEqualTo("laptop_hardware");
+        assertThat(r.routedTeam().key()).isEqualTo("hardware_services");
+        assertThat(r.check().findings()).isNotEmpty();
+    }
+
+    @Test
+    void theQuestionMarksTheOptionTheEmployeesAccountPointsTo() {
+        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnAmbiguous()));
+        AnalyzeResponse ananya = analyze(ANANYA, "vpn issue");
+        assertThat(ananya.question().options()).filteredOn(AnalyzeResponse.Option::suggested).extracting("intent")
+                .containsExactly("vpn_new_access");
+        AnalyzeResponse tessa = analyze(io.zerohop.triage.support.TestData.TESSA, "vpn issue");
+        assertThat(tessa.question().options()).noneMatch(AnalyzeResponse.Option::suggested);
     }
 
     @Test

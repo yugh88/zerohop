@@ -33,9 +33,11 @@ class ApprovalFlowIT extends ApiTestBase {
     void vpnTicketBecomesAnApprovalThatErikApproves() throws Exception {
         classifyAs(Fixtures.vpnConnectivity());
         JsonNode analysis = body(postAs(ANANYA, "/api/intake/analyze", Map.of("text", "VPN won't connect from home since this morning"))
-                .andExpect(jsonPath("$.routedTeam.label").value("Network Operations")));
+                .andExpect(jsonPath("$.routedTeam.label").value("Identity & Access"))
+                .andExpect(jsonPath("$.check.corrected.because").value("No VPN entitlement on account")));
         JsonNode t = body(postAs(ANANYA, "/api/tickets", Map.of("text", "VPN won't connect from home since this morning",
-                "analysisId", analysis.get("analysisId").asText(), "fields", Map.of("network", "Home Wi-Fi")))
+                "analysisId", analysis.get("analysisId").asText(),
+                "fields", Map.of("vpn_profile", "Corporate (standard)", "business_reason", "Working from home this week")))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.intent").value("vpn_new_access"))
                 .andExpect(jsonPath("$.status").value("awaiting_approval"))
@@ -48,7 +50,8 @@ class ApprovalFlowIT extends ApiTestBase {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].requester.name").value("Ananya Iyer"))
                 .andExpect(jsonPath("$[0].checks.alreadyMember").value(false))
-                .andExpect(jsonPath("$[0].checks.activeEmployee").value(true)));
+                .andExpect(jsonPath("$[0].checks.activeEmployee").value(true))
+                .andExpect(jsonPath("$[0].businessReason").value("Working from home this week")));
         getAs(ERIK, "/api/approvals/count").andExpect(jsonPath("$.pending").value(1));
         long approvalId = inbox.get(0).get("id").asLong();
 

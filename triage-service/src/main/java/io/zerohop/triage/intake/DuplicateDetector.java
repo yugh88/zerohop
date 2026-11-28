@@ -2,58 +2,73 @@ package io.zerohop.triage.intake;
 
 import io.zerohop.triage.ml.MlClient;
 import io.zerohop.triage.ml.dto.Candidate;
-import io.zerohop.triage.ml.dto.Similarity;
+import io.zerohop.triage.ml.dto.Classification;
+import io.zerohop.triage.taxonomy.Intent;
+import io.zerohop.triage.taxonomy.Taxonomy;
 import io.zerohop.triage.workflow.Ticket;
 import io.zerohop.triage.workflow.TicketRepository;
 import io.zerohop.triage.workflow.TicketStatus;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Repeat-contact detection: the requester's open or resolved tickets from the last 7 days, similarity >= 0.55. */
+/**
+ * Repeat-contact detection (doc 04: same category, last 7 days, employee confirms). A candidate is one of the requester's
+ * open or resolved tickets from the last 7 days in the same category as the new text's predicted intent, and either the
+ * same intent (the M3 definition of a repeat) or text similarity >= 0.55. Text similarity alone almost never fires on
+ * short ticket texts (3% of same-issue pairs reach 0.55, see docs/DECISIONS-LOG.md), so the intent is the main signal.
+ */
 @Component
 public class DuplicateDetector {
     static final Set<TicketStatus> CANDIDATE_STATUSES = EnumSet.of(TicketStatus.TRIAGE, TicketStatus.QUEUED, TicketStatus.IN_PROGRESS,
             TicketStatus.AWAITING_EMPLOYEE, TicketStatus.AWAITING_APPROVAL, TicketStatus.FULFILLING, TicketStatus.RESOLVED);
     static final int MAX_SHOWN = 3;
 
-    public record Match(Ticket ticket, double score) {
+    public record Match(Ticket ticket, double score, boolean sameIntent) {
     }
 
     private final TicketRepository tickets;
     private final MlClient ml;
+    private final Taxonomy taxonomy;
     private final Clock clock;
     private final Duration window;
     private final double threshold;
 
-    public DuplicateDetector(TicketRepository tickets, MlClient ml, Clock clock, @Value("${zerohop.workflow.duplicate-window}") Duration window,
+    public DuplicateDetector(TicketRepository tickets, MlClient ml, Taxonomy taxonomy, Clock clock, @Value("${zerohop.workflow.duplicate-window}") Duration window,
                              @Value("${zerohop.workflow.duplicate-threshold}") double threshold) {
         this.tickets = tickets;
         this.ml = ml;
+        this.taxonomy = taxonomy;
         this.clock = clock;
         this.window = window;
         this.threshold = threshold;
     }
 
     @Transactional(readOnly = true)
-    public List<Match> find(String requesterId, String text) {
+    public List<Match> find(String requesterId, String text, Classification c) {
+        String intent = c.intent();
+        String category = taxonomy.findIntent(intent).map(Intent::category).orElse(null);
         List<Ticket> recent = tickets.findTop20ByRequesterIdAndCreatedAtAfterAndStatusInOrderByCreatedAtDesc(requesterId,
-                clock.instant().minus(window), CANDIDATE_STATUSES);
+                clock.instant().minus(window), CANDIDATE_STATUSES).stream()
+                .filter(t -> category != null && category.equals(t.getCategory())).toList();
         if (recent.isEmpty()) {
             return List.of();
         }
-        Map<String, Ticket> byId = recent.stream().collect(Collectors.toMap(t -> String.valueOf(t.getId()), Function.identity()));
-        List<Similarity> scores = ml.similar(text, recent.stream().map(t -> new Candidate(String.valueOf(t.getId()), t.getText())).toList());
-        return scores.stream().filter(s -> s.score() >= threshold && byId.containsKey(s.id()))
-                .sorted((a, b) -> Double.compare(b.score(), a.score())).limit(MAX_SHOWN)
-                .map(s -> new Match(byId.get(s.id()), s.score())).toList();
+        Map<String, Double> scores = new HashMap<>();
+        ml.similar(text, recent.stream().map(t -> new Candidate(String.valueOf(t.getId()), t.getText())).toList())
+                .forEach(s -> scores.put(s.id(), s.score()));
+        return recent.stream()
+                .map(t -> new Match(t, scores.getOrDefault(String.valueOf(t.getId()), 0.0), intent.equals(t.getIntent())))
+                .filter(m -> m.sameIntent() || m.score() >= threshold)
+                .sorted(Comparator.comparing(Match::sameIntent).reversed().thenComparing(Comparator.comparingDouble(Match::score).reversed()))
+                .limit(MAX_SHOWN).toList();
     }
 }

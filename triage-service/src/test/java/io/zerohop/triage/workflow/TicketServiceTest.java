@@ -192,6 +192,27 @@ class TicketServiceTest extends ServiceTestBase {
         }
 
         @Test
+        void accessFieldsAnsweredAtIntakeAreKeptInsteadOfPrefilled() {
+            classifyAs(Fixtures.vpnConnectivity());
+            TicketView t = service.create(person(ANANYA), new CreateTicketRequest("VPN won't connect from home", null, null,
+                    Map.of("vpn_profile", "Engineering lab", "business_reason", "5G lab testing"), null), null).ticket();
+            assertThat(t.intent()).isEqualTo("vpn_new_access");
+            assertThat(t.status()).isEqualTo(TicketStatus.AWAITING_APPROVAL);
+            assertThat(t.fields()).containsEntry("vpn_profile", "Engineering lab").containsEntry("business_reason", "5G lab testing");
+            assertThat(t.approval().action()).isEqualTo("vpn.grant:engineering-lab");
+            assertThat(t.timeline()).filteredOn(e -> e.type().equals("intent_corrected")).singleElement()
+                    .satisfies(e -> assertThat((java.util.List<?>) e.data().get("prefilled")).isEmpty());
+        }
+
+        @Test
+        void correctedIntentFieldsAreValidatedWhenNeitherSetIsComplete() {
+            classifyAs(Fixtures.vpnConnectivity());
+            assertThatThrownBy(() -> service.create(person(ANANYA), new CreateTicketRequest("VPN won't connect", null, null,
+                    Map.of("vpn_profile", "Engineering lab"), null), null))
+                    .satisfies(e -> assertThat(((ApiException) e).fieldErrors()).containsKey("fields.business_reason"));
+        }
+
+        @Test
         void lockedAccountBecomesPasswordReset() {
             TicketView t = createVpn(LOCKED, null);
             assertThat(t.intent()).isEqualTo("password_reset");

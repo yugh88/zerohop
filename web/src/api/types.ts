@@ -88,12 +88,22 @@ export interface AnalyzeResponse {
     modelVersion: string;
   };
   routedTeam?: { key: string; label: string };
-  question?: { prompt: string; options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean }[] };
+  question?: {
+    prompt: string;
+    options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean; suggested?: boolean }[];
+  } | null;
   fields: FieldDef[];
   privileged: boolean;
   approver?: { id: string; name: string };
   guidedFixes: GuidedFix[];
   duplicates: { ticketId: number; ref: string; text: string; status: TicketStatus; score: number }[];
+  /** Read-only diagnostics run during analysis (treatment, AUTO). */
+  check?: {
+    source: 'identity' | 'endpoint';
+    findings: string[];
+    advice: { code: string; label: string; selfService: string | null }[];
+    corrected: { intent: string; label: string; because: string } | null;
+  } | null;
 }
 
 export interface GuidedFix {

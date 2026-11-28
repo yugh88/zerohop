@@ -7,10 +7,10 @@ import io.zerohop.triage.routing.DecisionType;
 import io.zerohop.triage.taxonomy.FieldDef;
 import java.util.List;
 
-/** docs/08 section 6. In the control arm only analysisId, decision LEGACY, reason and arm are filled in. */
+/** docs/08 section 6 (plus {@code check}). In the control arm only analysisId, decision LEGACY, reason and arm are filled in. */
 public record AnalyzeResponse(String analysisId, DecisionType decision, String reason, Arm arm, boolean inPilot, boolean mlAvailable,
                               Prediction prediction, TeamRef routedTeam, Question question, List<FieldDef> fields, boolean privileged,
-                              PersonRef approver, List<GuidedFix> guidedFixes, List<Duplicate> duplicates) {
+                              PersonRef approver, List<GuidedFix> guidedFixes, List<Duplicate> duplicates, Check check) {
 
     public record Prediction(String intent, String intentLabel, double confidence, double threshold, int evidenceTokens, List<Top> top,
                              List<Term> explanation, String modelVersion) {
@@ -28,7 +28,18 @@ public record AnalyzeResponse(String analysisId, DecisionType decision, String r
     public record Question(String prompt, List<Option> options) {
     }
 
-    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged) {
+    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged, boolean suggested) {
+    }
+
+    /** What the read-only diagnostics found, shown to the employee before they send (treatment arm, AUTO only). */
+    public record Check(String source, List<String> findings, List<Advice> advice, Corrected corrected) {
+    }
+
+    public record Advice(String code, String label, String selfService) {
+    }
+
+    /** Diagnostics changed the route: routedTeam and fields already belong to this intent. */
+    public record Corrected(String intent, String label, String because) {
     }
 
     public record GuidedFix(String id, String intent, String title, List<String> steps, SelfService selfService, double score) {

@@ -296,12 +296,20 @@ function TreatmentForm() {
           />
         )}
 
+        {a?.check && a.check.corrected === null && (a.check.findings.length > 0 || a.check.advice.length > 0) && (
+          <CheckCard check={a.check} />
+        )}
+
         {a && (a.decision === 'AUTO' || a.decision === 'RULE') && a.routedTeam && (
           <div>
             <p className={s.routing}>
               <span>
                 Will go to <strong>{a.routedTeam.label}</strong>
-                {a.prediction && a.decision === 'AUTO' ? ` · ${a.prediction.intentLabel}` : ''}
+                {a.check?.corrected
+                  ? ` · ${a.check.corrected.label}`
+                  : a.prediction && a.decision === 'AUTO'
+                    ? ` · ${a.prediction.intentLabel}`
+                    : ''}
               </span>
               {a.prediction && a.decision === 'AUTO' && (
                 <Button variant="ghost" size="small" aria-expanded={showWhy} onClick={() => setShowWhy((x) => !x)}>
@@ -309,6 +317,13 @@ function TreatmentForm() {
                 </Button>
               )}
             </p>
+            {a.check?.corrected && (
+              <p className={s.note}>
+                We checked your {a.check.source === 'identity' ? 'account' : 'laptop'}:{' '}
+                {a.check.corrected.because.replace(/^./, (c) => c.toLowerCase())}. So this goes as{' '}
+                <strong>{a.check.corrected.label}</strong>, with the details that team needs below.
+              </p>
+            )}
             {showWhy && a.prediction && (
               <p className={s.why}>
                 We matched words like{' '}
@@ -331,7 +346,16 @@ function TreatmentForm() {
               name="closest"
               value={confirmedIntent}
               onChange={(v) => setConfirmedIntent(v)}
-              options={a.question.options.map((o) => ({ value: o.intent, label: o.label }))}
+              options={a.question.options.map((o) => ({
+                value: o.intent,
+                label: o.suggested ? (
+                  <>
+                    {o.label} <span className={s.footnote}>· suggested from your account</span>
+                  </>
+                ) : (
+                  o.label
+                ),
+              }))}
             />
           </Card>
         )}
@@ -384,6 +408,47 @@ function TreatmentForm() {
         )}
       </div>
     </div>
+  );
+}
+
+function CheckCard({ check }: { check: NonNullable<AnalyzeResponse['check']> }) {
+  const [ran, setRan] = useState<Record<string, 'running' | 'done'>>({});
+  useEffect(() => {
+    const running = Object.entries(ran).filter(([, v]) => v === 'running');
+    if (running.length === 0) return;
+    const t = window.setTimeout(
+      () => setRan((r) => ({ ...r, ...Object.fromEntries(running.map(([k]) => [k, 'done'])) })),
+      2000,
+    );
+    return () => window.clearTimeout(t);
+  }, [ran]);
+  return (
+    <Card title={`We checked your ${check.source === 'identity' ? 'account' : 'laptop'}`}>
+      <ul className={s.steps}>
+        {check.findings.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      {check.advice.length > 0 && (
+        <div className={s.actions} style={{ marginTop: 12 }}>
+          {check.advice.map((a) =>
+            a.selfService ? (
+              <Button
+                key={a.code}
+                disabled={!!ran[a.code]}
+                onClick={() => setRan((r) => ({ ...r, [a.code]: 'running' }))}
+              >
+                {ran[a.code] === 'running' ? 'Running…' : ran[a.code] === 'done' ? `${a.label}: done` : a.label}
+              </Button>
+            ) : (
+              <span key={a.code} className={s.footnote}>
+                Tip: {a.label}
+              </span>
+            ),
+          )}
+        </div>
+      )}
+    </Card>
   );
 }
 

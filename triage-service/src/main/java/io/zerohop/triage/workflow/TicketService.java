@@ -101,10 +101,21 @@ public class TicketService {
         }
         Intent intent = (decision.type() == DecisionType.AUTO || decision.type() == DecisionType.DISAMBIGUATED)
                 ? taxonomy.intent(decision.intent()) : null;
-        // 2. Required fields of the decided intent
+        // 2. Diagnostics (treatment arm only, read-only) run before validation: intake shows a correction up front, so the
+        //    employee may already have answered the corrected intent's fields (e.g. VPN profile and business reason).
+        Optional<DiagnosticsResult> diag = eval.arm() == Arm.TREATMENT && intent != null
+                ? diagnostics.run(intent.key(), requester.getId()) : Optional.empty();
+        Intent corrected = diag.flatMap(DiagnosticsResult::correction).map(c -> taxonomy.intent(c.toIntent())).orElse(null);
+        // 3. Required fields: of the corrected intent when the employee answered them, otherwise of the decided intent
         Map<String, Object> fields = Map.of();
         if (intent != null) {
-            FieldValidator.Result v = FieldValidator.validate(intent, req.fields());
+            FieldValidator.Result v = FieldValidator.validate(corrected != null ? corrected : intent, req.fields());
+            if (corrected != null && !v.errors().isEmpty()) {
+                FieldValidator.Result decidedOnly = FieldValidator.validate(intent, req.fields());
+                if (decidedOnly.errors().isEmpty()) {
+                    v = decidedOnly; // older clients: the corrected intent's fields are pre-filled later
+                }
+            }
             if (!v.errors().isEmpty()) {
                 throw ApiException.invalidFields(v.errors());
             }
@@ -128,7 +139,7 @@ public class TicketService {
         prediction.put("reason", decision.reason());
         prediction.put("options", decision.options());
         t.setPrediction(prediction);
-        // 3. Status from the decision
+        // Status from the decision
         t.setStatus(decision.type() == DecisionType.TRIAGE ? TicketStatus.TRIAGE : TicketStatus.QUEUED);
         tickets.save(t);
 
@@ -138,10 +149,8 @@ public class TicketService {
         events.record(t, EventRecorder.SYSTEM, "routed", mapOf("team", t.getTeam(), "intent", t.getIntent(),
                 "decision", decision.type().db(), "reason", decision.reason(), "options", decision.options()));
 
-        // 4. Diagnostics (treatment arm only) may correct the intent
-        if (eval.arm() == Arm.TREATMENT && intent != null) {
-            diagnostics.run(intent.key(), requester.getId()).ifPresent(d -> attachDiagnostics(t, d));
-        }
+        // 4. Attach diagnostics; a correction changes the intent (and team)
+        diag.ifPresent(d -> attachDiagnostics(t, d));
         // 5. Privileged intent in the treatment arm -> pre-checked approval request
         Intent finalIntent = taxonomy.findIntent(t.getIntent()).orElse(null);
         if (eval.arm() == Arm.TREATMENT && finalIntent != null && finalIntent.needsApproval() && approvals.getIfAvailable() != null) {

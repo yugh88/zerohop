@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { GetHelp } from './GetHelp';
 import { askVpn, autoVpn, laptopWithFix, mlDown, ticket } from '../test/fixtures';
-import { ananya, calls, lars, mockApi, renderInSession } from '../test/utils';
+import { ananya, calls, intent, lars, mockApi, renderInSession } from '../test/utils';
 import type { AnalyzeResponse } from '../api/types';
 
 const wait = { timeout: 3000 };
@@ -65,6 +65,67 @@ describe('Get help (treatment)', () => {
     expect(await screen.findByText("Great, glad that's sorted.")).toBeInTheDocument();
     const call = calls.find((c) => c.url === '/api/intake/self-resolved');
     expect(call?.body).toEqual({ analysisId: 'a-1', articleId: 'KB-201' });
+  });
+
+  it('a diagnostics correction is explained up front and asks for the corrected intent’s details', async () => {
+    analyzeReturns({
+      ...autoVpn,
+      routedTeam: { key: 'iam_access', label: 'Identity & Access' },
+      fields: intent('vpn_new_access').fields,
+      privileged: true,
+      check: {
+        source: 'identity',
+        findings: ['No VPN entitlement on account'],
+        advice: [],
+        corrected: { intent: 'vpn_new_access', label: 'New VPN access', because: 'No VPN entitlement on account' },
+      },
+    });
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), "VPN won't connect from home");
+    expect(await screen.findByText(/We checked your account/, {}, wait)).toHaveTextContent(
+      'no VPN entitlement on account',
+    );
+    expect(screen.getByText('Identity & Access')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Which VPN profile\?/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Business reason/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Where are you connecting from\?/)).not.toBeInTheDocument();
+    expect(screen.getByText(/This needs approval from your manager/)).toBeInTheDocument();
+  });
+
+  it('personal laptop findings are shown with self-service advice', async () => {
+    analyzeReturns({
+      ...laptopWithFix,
+      check: {
+        source: 'endpoint',
+        findings: ['Not restarted for 21 days', '3 pending updates'],
+        advice: [
+          { code: 'restart', label: 'Restart the laptop', selfService: null },
+          { code: 'disk_cleanup', label: 'Run disk clean-up (self-service)', selfService: 'disk_cleanup' },
+        ],
+        corrected: null,
+      },
+    });
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'my laptop is really slow');
+    expect(await screen.findByText('We checked your laptop', {}, wait)).toBeInTheDocument();
+    expect(screen.getByText('Not restarted for 21 days')).toBeInTheDocument();
+    expect(screen.getByText('Tip: Restart the laptop')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Run disk clean-up (self-service)' }));
+    expect(screen.getByRole('button', { name: 'Running…' })).toBeDisabled();
+  });
+
+  it('marks the option the account checks point to, without choosing it', async () => {
+    analyzeReturns({
+      ...askVpn,
+      question: {
+        ...askVpn.question!,
+        options: askVpn.question!.options.map((o) => ({ ...o, suggested: o.intent === 'vpn_new_access' })),
+      },
+    });
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'vpn issue today');
+    expect(await screen.findByText('· suggested from your account', {}, wait)).toBeInTheDocument();
+    expect(screen.getAllByRole('radio').every((r) => !(r as HTMLInputElement).checked)).toBe(true);
   });
 
   it('when ML is unavailable the panel quietly shows the category select, with no error', async () => {

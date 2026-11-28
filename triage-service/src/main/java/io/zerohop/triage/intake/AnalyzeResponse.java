@@ -28,7 +28,7 @@ public record AnalyzeResponse(String analysisId, DecisionType decision, String r
     public record Question(String prompt, List<Option> options) {
     }
 
-    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged, boolean suggested) {
+    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged) {
     }
 
     /** What the read-only diagnostics found, shown to the employee before they send (treatment arm, AUTO only). */

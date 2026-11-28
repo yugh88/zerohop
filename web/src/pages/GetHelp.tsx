@@ -317,6 +317,11 @@ function TreatmentForm() {
                 </Button>
               )}
             </p>
+            {a.reason === 'diagnostics_disambiguated' && !a.check?.corrected && (
+              <p className={s.note}>
+                We checked your account and laptop, so there was no need to ask you which one it is.
+              </p>
+            )}
             {a.check?.corrected && (
               <p className={s.note}>
                 We checked your {a.check.source === 'identity' ? 'account' : 'laptop'}:{' '}
@@ -346,16 +351,7 @@ function TreatmentForm() {
               name="closest"
               value={confirmedIntent}
               onChange={(v) => setConfirmedIntent(v)}
-              options={a.question.options.map((o) => ({
-                value: o.intent,
-                label: o.suggested ? (
-                  <>
-                    {o.label} <span className={s.footnote}>· suggested from your account</span>
-                  </>
-                ) : (
-                  o.label
-                ),
-              }))}
+              options={a.question.options.map((o) => ({ value: o.intent, label: o.label }))}
             />
           </Card>
         )}

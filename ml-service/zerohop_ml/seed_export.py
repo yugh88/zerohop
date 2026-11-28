@@ -59,8 +59,10 @@ def people(rng: random.Random, n_employees: int = 2400) -> list[dict]:
     out += [
         # persona ids chosen so the A/B hash puts Ananya in treatment and Lars in control (both arms demoable)
         {"id": "u-emp-6", "name": "Ananya Iyer", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Gurgaon", "title": "RAN Software Engineer"},
+        {"id": "u-emp-7", "name": "Priya Menon", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Bangalore", "title": "Packet Core Engineer"},
         {"id": "u-emp-1", "name": "Lars Johansson", "roles": ["employee"], "team": None, "managerId": "u-mgr-1", "site": "Kista", "title": "Cloud RAN Engineer"},
-        {"id": "u-mgr-1", "name": "Erik Lindqvist", "roles": ["employee", "approver"], "team": None, "managerId": "u-dir-1", "site": "Kista", "title": "Engineering Manager"},
+        {"id": "u-mgr-1", "name": "Erik Lindqvist", "roles": ["employee", "approver"], "team": None, "managerId": "u-dir-1", "site": "Kista", "title": "Engineering Manager",
+         "delegateId": "u-m-0"},
         {"id": "u-dir-1", "name": "Karin Berg", "roles": ["employee", "approver"], "team": None, "managerId": None, "site": "Kista", "title": "Director"},
         {"id": "u-agent-net", "name": "Rahul Nair", "roles": ["agent"], "team": "network_ops", "managerId": None, "site": "Bangalore", "title": "Network Engineer"},
         {"id": "u-agent-iam", "name": "Sofia Andersson", "roles": ["agent"], "team": "iam_access", "managerId": None, "site": "Budapest", "title": "IAM Analyst"},

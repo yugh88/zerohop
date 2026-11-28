@@ -114,18 +114,12 @@ describe('Get help (treatment)', () => {
     expect(screen.getByRole('button', { name: 'Running…' })).toBeDisabled();
   });
 
-  it('marks the option the account checks point to, without choosing it', async () => {
-    analyzeReturns({
-      ...askVpn,
-      question: {
-        ...askVpn.question!,
-        options: askVpn.question!.options.map((o) => ({ ...o, suggested: o.intent === 'vpn_new_access' })),
-      },
-    });
+  it('says when diagnostics answered the question instead of asking', async () => {
+    analyzeReturns({ ...autoVpn, reason: 'diagnostics_disambiguated' });
     renderInSession(<GetHelp />, ananya);
     await userEvent.type(screen.getByLabelText('Describe the problem'), 'vpn issue today');
-    expect(await screen.findByText('· suggested from your account', {}, wait)).toBeInTheDocument();
-    expect(screen.getAllByRole('radio').every((r) => !(r as HTMLInputElement).checked)).toBe(true);
+    expect(await screen.findByText(/no need to ask you which one it is/, {}, wait)).toBeInTheDocument();
+    expect(screen.queryByText('Which is closest?')).not.toBeInTheDocument();
   });
 
   it('when ML is unavailable the panel quietly shows the category select, with no error', async () => {

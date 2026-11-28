@@ -86,7 +86,7 @@ public class IntakeService {
                 taxonomy.team(routed.team()).label());
         return new AnalyzeResponse(e.analysisId(), d.type(), d.reason(), e.arm(), d.inPilot(), e.mlAvailable(),
                 e.classification().map(this::prediction).orElse(null),
-                team, question(d, requester),
+                team, question(d),
                 routed == null ? List.of() : routed.fields(),
                 privileged,
                 privileged ? directory.managerOf(requester.getId()).map(m -> new AnalyzeResponse.PersonRef(m.getId(), m.getName())).orElse(null)
@@ -150,19 +150,12 @@ public class IntakeService {
         return new AnalyzeResponse.TeamRef(d.team(), taxonomy.team(d.team()).label());
     }
 
-    private AnalyzeResponse.Question question(Decision d, Person requester) {
+    private AnalyzeResponse.Question question(Decision d) {
         if (d.type() != DecisionType.ASK) {
             return null;
         }
-        // An option is "suggested" when the employee's own diagnostics turn another option into it (e.g. no VPN group:
-        // "won't connect" really means "needs access"). The employee still chooses; nothing is pre-selected.
-        Set<String> suggested = new java.util.HashSet<>();
-        for (String o : d.options()) {
-            diagnostics.run(o, requester.getId()).flatMap(DiagnosticsResult::correction)
-                    .filter(c -> d.options().contains(c.toIntent())).ifPresent(c -> suggested.add(c.toIntent()));
-        }
         return new AnalyzeResponse.Question(QUESTION_PROMPT, d.options().stream().map(taxonomy::intent)
-                .map(i -> new AnalyzeResponse.Option(i.key(), i.question(), fields(i), i.privileged(), suggested.contains(i.key()))).toList());
+                .map(i -> new AnalyzeResponse.Option(i.key(), i.question(), fields(i), i.privileged())).toList());
     }
 
     private static List<FieldDef> fields(Intent i) {

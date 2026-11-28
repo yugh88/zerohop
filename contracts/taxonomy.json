@@ -65,6 +65,13 @@
     {"key": "email_issue", "label": "Email problem", "category": "email_issue", "team": "messaging", "expectedWorkH": 1.0,
      "privileged": false, "pilot": false, "question": "Outlook / mailbox / calendar problem", "fields": []}
   ],
+  "questionRules": [
+    {"requires": ["vpn_new_access"], "anyOf": ["vpn_connectivity", "vpn_mfa"], "source": "identity", "check": "no_vpn_entitlement", "decide": "vpn_new_access"},
+    {"requires": ["vpn_new_access", "vpn_connectivity"], "source": "identity", "check": "vpn_entitled_not_locked", "drop": ["vpn_new_access"]},
+    {"requires": ["vpn_mfa"], "minOptions": 2, "source": "identity", "check": "no_mfa_method", "decide": "vpn_mfa"},
+    {"requires": ["laptop_hardware", "laptop_slow"], "source": "endpoint", "check": "hardware_fault_signs", "decide": "laptop_hardware"},
+    {"requires": ["laptop_disk", "laptop_slow"], "source": "endpoint", "check": "low_disk", "decide": "laptop_disk"}
+  ],
   "rerouteReasons": [
     {"key": "wrong_intent", "label": "Ticket is about something else"},
     {"key": "wrong_team_for_intent", "label": "Right topic, but another team owns this"},

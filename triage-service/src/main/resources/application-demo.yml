@@ -7,4 +7,4 @@ zerohop:
     enabled: true
   demo:
     # Persona switcher order (comma-separated so @Value can bind it)
-    personas: u-emp-6,u-emp-1,u-mgr-1,u-dir-1,u-agent-net,u-agent-iam,u-agent-euc,u-agent-hw,u-agent-sd,u-admin-1
+    personas: u-emp-6,u-emp-7,u-emp-1,u-mgr-1,u-dir-1,u-agent-net,u-agent-iam,u-agent-euc,u-agent-hw,u-agent-sd,u-admin-1

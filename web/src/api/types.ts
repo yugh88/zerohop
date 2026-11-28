@@ -90,7 +90,7 @@ export interface AnalyzeResponse {
   routedTeam?: { key: string; label: string };
   question?: {
     prompt: string;
-    options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean; suggested?: boolean }[];
+    options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean }[];
   } | null;
   fields: FieldDef[];
   privileged: boolean;

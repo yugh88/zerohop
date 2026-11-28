@@ -14,12 +14,18 @@ public final class Taxonomy {
     private final List<Category> categories;
     private final List<Intent> intents;
     private final List<RerouteReason> rerouteReasons;
+    private final List<QuestionRule> questionRules;
     private final Map<String, Team> teamsByKey = new LinkedHashMap<>();
     private final Map<String, Category> categoriesByKey = new LinkedHashMap<>();
     private final Map<String, Intent> intentsByKey = new LinkedHashMap<>();
 
     public Taxonomy(int version, List<String> pilotCategories, RoutingTeams routing, List<Team> teams, List<Category> categories,
                     List<Intent> intents, List<RerouteReason> rerouteReasons) {
+        this(version, pilotCategories, routing, teams, categories, intents, rerouteReasons, List.of());
+    }
+
+    public Taxonomy(int version, List<String> pilotCategories, RoutingTeams routing, List<Team> teams, List<Category> categories,
+                    List<Intent> intents, List<RerouteReason> rerouteReasons, List<QuestionRule> questionRules) {
         this.version = version;
         this.pilotCategories = List.copyOf(pilotCategories);
         this.routing = routing;
@@ -27,6 +33,7 @@ public final class Taxonomy {
         this.categories = List.copyOf(categories);
         this.intents = List.copyOf(intents);
         this.rerouteReasons = List.copyOf(rerouteReasons);
+        this.questionRules = questionRules == null ? List.of() : List.copyOf(questionRules);
         teams.forEach(t -> teamsByKey.put(t.key(), t));
         categories.forEach(c -> categoriesByKey.put(c.key(), c));
         intents.forEach(i -> intentsByKey.put(i.key(), i));
@@ -51,6 +58,14 @@ public final class Taxonomy {
             require(teamsByKey.containsKey(c.legacyTeam()), "category " + c.key() + " -> unknown team " + c.legacyTeam());
         }
         pilotCategories.forEach(c -> require(categoriesByKey.containsKey(c), "unknown pilot category " + c));
+        for (QuestionRule r : questionRules) {
+            java.util.stream.Stream.of(r.requires(), r.anyOf(), r.drop()).flatMap(List::stream)
+                    .forEach(k -> require(intentsByKey.containsKey(k), "question rule -> unknown intent " + k));
+            require(r.decide() == null || r.requires().contains(r.decide()) || r.anyOf().contains(r.decide()),
+                    "question rule decides an intent it does not require: " + r.decide());
+            require((r.decide() == null) != r.drop().isEmpty(), "question rule needs exactly one of decide / drop");
+            require("identity".equals(r.source()) || "endpoint".equals(r.source()), "question rule source must be identity or endpoint");
+        }
         require(teamsByKey.containsKey(routing.triageTeam()), "unknown triage team");
         require(teamsByKey.containsKey(routing.securityTeam()), "unknown security team");
         require(teamsByKey.containsKey(routing.provisioningFallbackTeam()), "unknown provisioning fallback team");
@@ -70,6 +85,7 @@ public final class Taxonomy {
     public List<Category> categories() { return categories; }
     public List<Intent> intents() { return intents; }
     public List<RerouteReason> rerouteReasons() { return rerouteReasons; }
+    public List<QuestionRule> questionRules() { return questionRules; }
 
     public Optional<Intent> findIntent(String key) {
         return Optional.ofNullable(key == null ? null : intentsByKey.get(key));

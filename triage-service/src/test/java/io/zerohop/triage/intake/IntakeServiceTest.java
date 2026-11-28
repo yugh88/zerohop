@@ -69,24 +69,13 @@ class IntakeServiceTest extends ServiceTestBase {
     }
 
     @Test
-    void theQuestionMarksTheOptionTheEmployeesAccountPointsTo() {
-        classifyAs(Fixtures.vpnAmbiguous());
-        AnalyzeResponse ananya = analyze(ANANYA, "vpn issue");
-        assertThat(ananya.question().options()).filteredOn(AnalyzeResponse.Option::suggested).extracting("intent")
-                .containsExactly("vpn_new_access");
-        AnalyzeResponse tessa = analyze(io.zerohop.triage.support.TestData.TESSA, "vpn issue");
-        assertThat(tessa.question().options()).noneMatch(AnalyzeResponse.Option::suggested);
-    }
-
-    @Test
     void ambiguousTextAsksOneQuestionWithFieldsPerOption() {
-        classifyAs(Fixtures.vpnAmbiguous());
-        AnalyzeResponse r = analyze(ANANYA, "vpn issue");
+        classifyAs(Fixtures.laptopAmbiguous());
+        AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.HEALTHY, "laptop problem");
         assertThat(r.decision()).isEqualTo(DecisionType.ASK);
-        assertThat(r.question().options()).extracting("intent").containsExactly("vpn_new_access", "vpn_mfa", "vpn_connectivity");
-        assertThat(r.question().options().get(0).label()).isEqualTo("I need VPN access I don't have yet");
-        assertThat(r.question().options().get(0).privileged()).isTrue();
-        assertThat(r.question().options().get(2).fields()).extracting("key").contains("network");
+        assertThat(r.question().options()).extracting("intent").containsExactly("laptop_slow", "laptop_hardware", "laptop_disk");
+        assertThat(r.question().options().get(1).label()).isEqualTo("Something physical: battery, screen, keyboard, overheating");
+        assertThat(r.question().options().get(0).fields()).extracting("key").contains("since_when");
         assertThat(r.fields()).isEmpty();
         assertThat(r.routedTeam()).isNull();
     }

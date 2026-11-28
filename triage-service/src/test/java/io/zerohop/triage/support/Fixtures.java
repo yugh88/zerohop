@@ -30,6 +30,10 @@ public final class Fixtures {
         return classification("vpn_new_access", 0.84, 0.68, 1, "vpn_mfa", 0.0876, "vpn_connectivity", 0.0698);
     }
 
+    public static Classification laptopAmbiguous() {
+        return classification("laptop_slow", 0.6, 0.9, 2, "laptop_hardware", 0.25, "laptop_disk", 0.1);
+    }
+
     public static Classification unclear() {
         return classification("password_reset", 0.45, 0.5, 1, "email_issue", 0.03);
     }

@@ -124,7 +124,7 @@ def test_analyze_matches_classify(client):
 
 
 def test_repeat_classification_is_cached(client):
-    import zerohop_ml.api as api
+    from zerohop_ml import api
     before = api.CACHE_HITS._value.get()
     for _ in range(3):
         client.post("/v1/classify", json={"text": "cache me: vpn drops every hour"})

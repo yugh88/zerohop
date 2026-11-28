@@ -47,12 +47,33 @@ public class TicketViews {
         return build(t, viewer, timeline, approval);
     }
 
-    /** Row view without timeline (lists). */
+    /** Row view without timeline (single ticket). */
     public TicketView row(Ticket t, Person viewer) {
-        return build(t, viewer, List.of(), null);
+        return rows(List.of(t), viewer).get(0);
+    }
+
+    /** Row views for a page: people and learned work estimates are loaded once for the whole page (no N+1). */
+    public List<TicketView> rows(List<Ticket> page, Person viewer) {
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        page.forEach(t -> {
+            ids.add(t.getRequesterId());
+            if (t.getAssigneeId() != null) {
+                ids.add(t.getAssigneeId());
+            }
+        });
+        Map<String, TicketView.PersonRef> people = new HashMap<>();
+        directory.findAll(ids).forEach(p -> people.put(p.getId(), new TicketView.PersonRef(p.getId(), p.getName(), p.getTitle())));
+        java.util.function.Function<String, TicketView.PersonRef> lookup = id -> people.getOrDefault(id, new TicketView.PersonRef(id, id, null));
+        java.util.function.Function<String, Double> work = queue.expectedWorkLookup();
+        return page.stream().map(t -> build(t, viewer, List.of(), null, lookup, work)).toList();
     }
 
     private TicketView build(Ticket t, Person viewer, List<TicketView.TimelineEntry> timeline, TicketView.ApprovalSummary approval) {
+        return build(t, viewer, timeline, approval, this::person, i -> queue.expectedWorkH(i));
+    }
+
+    private TicketView build(Ticket t, Person viewer, List<TicketView.TimelineEntry> timeline, TicketView.ApprovalSummary approval,
+                             java.util.function.Function<String, TicketView.PersonRef> person, java.util.function.Function<String, Double> work) {
         Intent intent = taxonomy.findIntent(t.getIntent()).orElse(null);
         // Shadow predictions on legacy tickets stay server-side: showing them would leak treatment into the control arm.
         boolean showPrediction = t.getArm() == Arm.TREATMENT && !"legacy".equals(t.getRoutingDecision());
@@ -61,11 +82,11 @@ public class TicketViews {
                 new TicketView.TeamRef(t.getTeam(), taxonomy.hasTeam(t.getTeam()) ? taxonomy.team(t.getTeam()).label() : t.getTeam()),
                 t.getStatus(), t.getArm(), t.isPilot(), t.isPrivileged(), t.getRoutingDecision(),
                 showPrediction ? t.getPrediction() : Map.of(), t.getFields(), t.getDiagnostics(),
-                person(t.getRequesterId()), t.getAssigneeId() == null ? null : person(t.getAssigneeId()),
+                person.apply(t.getRequesterId()), t.getAssigneeId() == null ? null : person.apply(t.getAssigneeId()),
                 t.getPriority(), t.getRerouteCount(), t.getReopenCount(), t.getDuplicateCount(), t.getOutcome(), t.getCsat(),
                 t.getCreatedAt(), t.getUpdatedAt(), t.getFirstAssignedAt(), t.getResolvedAt(), t.getClosedAt(), t.getSlaDueAt(),
                 t.getVersion(), permissions.allowedActions(t, viewer), timeline, approval,
-                t.getIntent() == null ? null : queue.expectedWorkH(t.getIntent()),
+                t.getIntent() == null ? null : work.apply(t.getIntent()),
                 etaFor(t, viewer).map(EtaService.Eta::at).orElse(null), etaFor(t, viewer).map(EtaService.Eta::text).orElse(null));
     }
 

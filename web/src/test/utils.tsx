@@ -22,6 +22,7 @@ export interface Call {
   url: string;
   headers: Record<string, string>;
   body: unknown;
+  signal?: AbortSignal;
 }
 
 type Reply = { status?: number; json?: unknown };
@@ -35,7 +36,13 @@ export function mockApi(handlers: Handler[]) {
     const url = String(input);
     const method = init?.method ?? 'GET';
     const headers = (init?.headers ?? {}) as Record<string, string>;
-    const call: Call = { method, url, headers, body: init?.body ? JSON.parse(String(init.body)) : undefined };
+    const call: Call = {
+      method,
+      url,
+      headers,
+      body: init?.body ? JSON.parse(String(init.body)) : undefined,
+      signal: init?.signal ?? undefined,
+    };
     calls.push(call);
     const path = url.replace(/^\/api/, '').split('?')[0]!;
     const h = handlers.find(

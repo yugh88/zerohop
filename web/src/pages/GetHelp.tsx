@@ -16,7 +16,7 @@ const EXAMPLES = [
   'I need access to the lab VPN for a new project…',
   "I'm out of disk space and can't save files…",
 ];
-const DEBOUNCE_MS = 600;
+const DEBOUNCE_MS = 350;
 const MIN_CHARS = 8;
 
 function useDebounced<T>(value: T, ms: number): T {

@@ -50,8 +50,8 @@ public class TicketController {
     @GetMapping
     public PageView<TicketView> list(@RequestParam(defaultValue = "mine") String scope, @RequestParam(required = false) String status,
                                      @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
-                                     @RequestParam(defaultValue = "25") int size) {
-        return queries.list(currentUser.require(), scope, status, q, page, size);
+                                     @RequestParam(defaultValue = "25") int size, @RequestParam(required = false) String after) {
+        return queries.list(currentUser.require(), scope, status, q, page, size, after);
     }
 
     @GetMapping("/{id}")

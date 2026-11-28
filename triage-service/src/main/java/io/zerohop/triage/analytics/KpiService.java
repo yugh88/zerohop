@@ -103,6 +103,7 @@ public class KpiService {
 
     // ------------------------------------------------------------------ summary (KPI tiles)
 
+    @org.springframework.cache.annotation.Cacheable(cacheNames = KpiCacheEvictor.CACHE, key = "{'summary', #category, #from, #to}")
     @Transactional(readOnly = true)
     public Summary summary(String category, Instant from, Instant to) {
         String cat = normaliseCategory(category);
@@ -232,6 +233,7 @@ public class KpiService {
 
     // ------------------------------------------------------------------ timeseries
 
+    @org.springframework.cache.annotation.Cacheable(cacheNames = KpiCacheEvictor.CACHE, key = "{'series', #metric, #category}")
     @Transactional(readOnly = true)
     public Timeseries timeseries(String metric, String category) {
         String cat = normaliseCategory(category);
@@ -283,6 +285,7 @@ public class KpiService {
 
     // ------------------------------------------------------------------ model / routing health (treatment, pilot period)
 
+    @org.springframework.cache.annotation.Cacheable(cacheNames = KpiCacheEvictor.CACHE, key = "{'health', #category}")
     @Transactional(readOnly = true)
     public Map<String, Object> routingHealth(String category) {
         String cat = normaliseCategory(category);
@@ -309,6 +312,7 @@ public class KpiService {
         return out;
     }
 
+    @org.springframework.cache.annotation.Cacheable(cacheNames = KpiCacheEvictor.CACHE, key = "{'routing', #category}")
     @Transactional(readOnly = true)
     public Routing routing(String category) {
         String cat = normaliseCategory(category);

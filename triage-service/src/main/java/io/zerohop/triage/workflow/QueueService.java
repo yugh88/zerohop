@@ -52,14 +52,16 @@ public class QueueService {
         return "fifo".equals(settings.queuePolicy()) ? QueueOrder.Policy.FIFO : QueueOrder.Policy.SIZE_AWARE;
     }
 
+    /** Reads the learned values once, for list screens. */
+    public java.util.function.Function<String, Double> expectedWorkLookup() {
+        Map<String, Double> learned = settings.expectedWork();
+        return intent -> intent != null && learned.containsKey(intent) ? learned.get(intent)
+                : taxonomy.findIntent(intent).map(Intent::expectedWorkH).orElse(null);
+    }
+
     /** Expected hands-on hours for an intent: learned value if any, else the taxonomy's starting estimate. */
     public double expectedWorkH(String intent) {
-        Map<String, Double> learned = settings.expectedWork();
-        if (intent != null && learned.containsKey(intent)) {
-            return learned.get(intent);
-        }
-        return taxonomy.findIntent(intent).map(Intent::expectedWorkH)
-                .orElse(taxonomy.intents().stream().mapToDouble(Intent::expectedWorkH).max().orElse(2.0));
+        return work(intent, settings.expectedWork());
     }
 
     /** Orders tickets: claimable (QUEUED) ones in dispatch order first, then the rest oldest first. */
@@ -113,7 +115,15 @@ public class QueueService {
     }
 
     private QueueOrder.Item item(Ticket t, Map<String, Double> learned) {
-        double work = t.getIntent() != null && learned.containsKey(t.getIntent()) ? learned.get(t.getIntent()) : expectedWorkH(t.getIntent());
-        return new QueueOrder.Item(t.getId(), t.getArm(), t.getPriority(), t.getCreatedAt(), work);
+        return new QueueOrder.Item(t.getId(), t.getArm(), t.getPriority(), t.getCreatedAt(), work(t.getIntent(), learned));
+    }
+
+    /** Learned value, else the taxonomy estimate, else the largest estimate (unknown intent = treat as a big job). */
+    private double work(String intent, Map<String, Double> learned) {
+        if (intent != null && learned.containsKey(intent)) {
+            return learned.get(intent);
+        }
+        return taxonomy.findIntent(intent).map(Intent::expectedWorkH)
+                .orElse(taxonomy.intents().stream().mapToDouble(Intent::expectedWorkH).max().orElse(2.0));
     }
 }

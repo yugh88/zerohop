@@ -11,9 +11,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /** Writes the append-only ticket event and its outbox row in the caller's transaction (both or neither). */
 @Component
@@ -26,12 +29,17 @@ public class EventRecorder {
     private final OutboxRepository outbox;
     private final Clock clock;
     private final ObjectProvider<EtaService> eta;
+    private final ObjectProvider<OutboxRelay> relay;
+    private final boolean wakeOnCommit;
 
-    public EventRecorder(TicketEventRepository events, OutboxRepository outbox, Clock clock, ObjectProvider<EtaService> eta) {
+    public EventRecorder(TicketEventRepository events, OutboxRepository outbox, Clock clock, ObjectProvider<EtaService> eta,
+                         ObjectProvider<OutboxRelay> relay, @Value("${zerohop.outbox.wake-on-commit:true}") boolean wakeOnCommit) {
         this.events = events;
         this.outbox = outbox;
         this.clock = clock;
         this.eta = eta;
+        this.relay = relay;
+        this.wakeOnCommit = wakeOnCommit;
     }
 
     /**
@@ -75,6 +83,18 @@ public class EventRecorder {
         payload.put("team", ticket.getTeam());
         payload.put("data", data == null ? Map.of() : data);
         outbox.save(new OutboxEvent(eventId, ticket.getId(), type, Json.write(payload), at));
+        // Publish right after commit instead of waiting for the next poll (PostgreSQL also wakes other replicas via NOTIFY).
+        if (wakeOnCommit && TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    OutboxRelay r = relay.getIfAvailable();
+                    if (r != null) {
+                        r.wake();
+                    }
+                }
+            });
+        }
         return event;
     }
 }

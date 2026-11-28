@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import type { ReactNode } from 'react';
+import { Suspense, lazy, type ReactNode } from 'react';
 import { useMe, useTaxonomy } from './api/hooks';
 import { Shell, PersonaSwitcher, shell } from './components/Shell';
 import { usePersona } from './persona/PersonaContext';
@@ -8,8 +8,9 @@ import { GetHelp } from './pages/GetHelp';
 import { MyRequests } from './pages/MyRequests';
 import { Queue } from './pages/Queue';
 import { Approvals } from './pages/Approvals';
-import { Dashboard } from './pages/Dashboard';
-import { Ops } from './pages/Ops';
+// Admin-only screens load on demand: employees and agents never download the charts.
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const Ops = lazy(() => import('./pages/Ops').then((m) => ({ default: m.Ops })));
 
 function RequireRole({ roles, children }: { roles: string[]; children: ReactNode }) {
   const { me } = useSession();
@@ -53,7 +54,9 @@ function AppRoutes() {
         path="/dashboard"
         element={
           <RequireRole roles={['admin', 'analyst']}>
-            <Dashboard />
+            <Suspense fallback={<p className={shell.center}>Loading…</p>}>
+              <Dashboard />
+            </Suspense>
           </RequireRole>
         }
       />
@@ -61,7 +64,9 @@ function AppRoutes() {
         path="/ops"
         element={
           <RequireRole roles={['admin']}>
-            <Ops />
+            <Suspense fallback={<p className={shell.center}>Loading…</p>}>
+              <Ops />
+            </Suspense>
           </RequireRole>
         }
       />

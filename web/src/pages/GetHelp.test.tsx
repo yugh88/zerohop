@@ -181,6 +181,35 @@ describe('Get help (treatment)', () => {
   });
 });
 
+describe('Live analysis', () => {
+  it('a newer keystroke cancels the older request and the last answer wins', async () => {
+    let first = true;
+    mockApi([
+      {
+        method: 'POST',
+        path: '/intake/analyze',
+        reply: (c) =>
+          first
+            ? ((first = false),
+              new Promise((_, reject) =>
+                c.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
+              ))
+            : { json: autoVpn },
+      },
+    ]);
+    renderInSession(<GetHelp />, ananya);
+    const box = screen.getByLabelText('Describe the problem');
+    await userEvent.type(box, 'AnyConnect stuck');
+    await waitFor(() => expect(calls.filter((c) => c.url === '/api/intake/analyze')).toHaveLength(1), wait);
+    await userEvent.type(box, ' on connecting');
+    expect(await screen.findByText(/Will go to/, {}, wait)).toBeInTheDocument();
+    const analyses = calls.filter((c) => c.url === '/api/intake/analyze');
+    expect(analyses).toHaveLength(2);
+    expect(analyses[0]!.signal?.aborted).toBe(true);
+    expect(analyses[1]!.body).toEqual({ text: 'AnyConnect stuck on connecting' });
+  });
+});
+
 describe('Get help (control)', () => {
   it('the control persona sees the category select and no live panel', async () => {
     mockApi([]);

@@ -21,6 +21,11 @@ public class JpaDirectory implements Directory {
     }
 
     @Override
+    public List<Person> findAll(java.util.Collection<String> ids) {
+        return ids.isEmpty() ? List.of() : people.findAllById(ids);
+    }
+
+    @Override
     public Optional<Person> managerOf(String personId) {
         return find(personId).map(Person::getManagerId).flatMap(this::find);
     }

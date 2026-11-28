@@ -44,9 +44,34 @@ public class OutboxRelay {
                 .description("Age of the oldest unpublished outbox event").register(meters);
     }
 
-    @Scheduled(fixedDelayString = "${zerohop.outbox.relay-delay-ms:1000}")
+    private final java.util.concurrent.ExecutorService waker = java.util.concurrent.Executors.newSingleThreadExecutor(
+            Thread.ofVirtual().name("outbox-wake").factory());
+    private final java.util.concurrent.atomic.AtomicBoolean wakePending = new java.util.concurrent.atomic.AtomicBoolean();
+
+    @Scheduled(fixedDelayString = "${zerohop.outbox.relay-delay-ms:5000}")
     public void scheduled() {
         relayOnce();
+    }
+
+    /** Relay soon, off the caller's thread; wake-ups that arrive while one is pending coalesce into it. */
+    public void wake() {
+        if (wakePending.compareAndSet(false, true)) {
+            waker.execute(() -> {
+                wakePending.set(false);
+                try {
+                    while (relayOnce() == BATCH) {
+                        // keep draining full batches
+                    }
+                } catch (RuntimeException e) {
+                    log.warn("Outbox wake-up relay failed ({}); polling will retry", e.getClass().getSimpleName());
+                }
+            });
+        }
+    }
+
+    @jakarta.annotation.PreDestroy
+    void stop() {
+        waker.shutdownNow();
     }
 
     /** Relays one batch; returns how many events were published. */

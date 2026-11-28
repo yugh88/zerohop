@@ -78,7 +78,7 @@ export function Queue() {
         {tab !== 'triage' && (
           <div className={s.takeNext}>
             <Button variant="primary" disabled={next.isPending} onClick={() => next.mutate()}>
-              Take next
+              {next.isPending ? 'Taking…' : 'Take next'}
             </Button>
             <span className={s.hint}>Smallest job first; anything waiting over 8 h goes first</span>
           </div>

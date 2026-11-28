@@ -7,6 +7,9 @@ import java.util.Optional;
 public interface Directory {
     Optional<Person> find(String id);
 
+    /** One query for many people (list screens). */
+    List<Person> findAll(java.util.Collection<String> ids);
+
     Optional<Person> managerOf(String personId);
 
     /** The named backup approver of {@code personId}, if any. */

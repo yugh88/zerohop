@@ -67,3 +67,8 @@
   border-color: transparent;
   box-shadow: 0 6px 14px rgba(30, 21, 17, 0.2);
 }
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

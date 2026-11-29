@@ -2,7 +2,7 @@
 export { cx } from './cx';
 export { Button, type ButtonProps, type ButtonVariant } from './Button';
 export { Card, CardHeader } from './Card';
-export { Chip, ToggleChip, type ChipTone } from './Chip';
+export { Chip, ChoiceChips, ToggleChip, type ChipTone } from './Chip';
 export { Avatar, initials } from './Avatar';
 export { Badge } from './Badge';
 export { SegmentedControl, Switch, ProgressRing } from './controls';

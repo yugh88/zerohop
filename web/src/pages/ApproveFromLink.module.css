@@ -1,0 +1,155 @@
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 18px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.date {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.loading {
+  text-align: center;
+  color: var(--ink-4);
+}
+.note {
+  border-radius: 26px !important;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: zh-rise 420ms var(--ease) both;
+}
+.app {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--cocoa);
+  color: var(--cream);
+  font-weight: 600;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.appName {
+  font-weight: 500;
+  color: var(--ink);
+  font-size: 16px;
+}
+.when {
+  font-size: 14px;
+}
+.title {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+.line {
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+.checks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+}
+.allOk {
+  color: var(--ok-text);
+}
+.someBad {
+  color: var(--warn-text);
+}
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.sheetChecks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pass {
+  color: var(--ok-text);
+}
+.fail {
+  color: var(--warn-text);
+}
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.muted {
+  color: var(--ink-3);
+}
+.err {
+  color: var(--bad-text);
+  background: var(--bad-weak);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+}
+.done {
+  align-items: center;
+  text-align: center;
+  padding: 34px 26px;
+}
+.burst {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  animation: pop 560ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.burstOk {
+  background: linear-gradient(150deg, #6aa37d, var(--ok));
+  box-shadow:
+    0 0 0 10px rgba(63, 122, 85, 0.12),
+    0 14px 30px rgba(63, 122, 85, 0.3);
+}
+.burstNo {
+  background: linear-gradient(150deg, #8a6a5c, #5c463a);
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.doneTitle {
+  font-size: 28px;
+}
+.problem {
+  text-align: center;
+  align-items: center;
+}
+.problemTitle {
+  font-size: 18px;
+  font-weight: 600;
+}

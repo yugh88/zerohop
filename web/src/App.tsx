@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Suspense, lazy, type ReactNode } from 'react';
 import { useMe, useTaxonomy } from './api/hooks';
 import { Shell, PersonaSwitcher, shell } from './components/Shell';
@@ -11,6 +11,8 @@ import { Approvals } from './pages/Approvals';
 // Admin-only screens load on demand: employees and agents never download the charts.
 const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
 const Ops = lazy(() => import('./pages/Ops').then((m) => ({ default: m.Ops })));
+// The page a signed approval link opens: no sign-in, outside the shell.
+const ApproveFromLink = lazy(() => import('./pages/ApproveFromLink').then((m) => ({ default: m.ApproveFromLink })));
 
 function RequireRole({ roles, children }: { roles: string[]; children: ReactNode }) {
   const { me } = useSession();
@@ -76,6 +78,18 @@ function AppRoutes() {
 }
 
 export function App() {
+  const { pathname } = useLocation();
+  if (pathname === '/approvals/act') {
+    return (
+      <Suspense fallback={<p className={shell.center}>Loading…</p>}>
+        <ApproveFromLink />
+      </Suspense>
+    );
+  }
+  return <SignedInApp />;
+}
+
+function SignedInApp() {
   const { personaId, loading, demo } = usePersona();
   const me = useMe(personaId);
   const taxonomy = useTaxonomy(me.isSuccess);

@@ -197,6 +197,10 @@ public class ApprovalService implements ApprovalGateway {
         return approvals.countByApproverIdAndStatus(approver.getId(), ApprovalStatus.PENDING);
     }
 
+    ApprovalView viewOf(Approval a) {
+        return view(a, tickets.findById(a.getTicketId()).orElseThrow());
+    }
+
     ApprovalView view(Approval a, Ticket t) {
         Person requester = directory.find(t.getRequesterId()).orElse(null);
         Map<String, Object> f = t.getFields();

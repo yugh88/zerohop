@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { Button, Card, Chip, ToggleChip } from '.';
+import { Button, Card, Chip, ChoiceChips, ToggleChip } from '.';
 
 describe('Button', () => {
   it('is a real button that activates with Enter and Space, and never submits by accident', async () => {
@@ -88,3 +88,27 @@ describe('Chip and ToggleChip', () => {
 });
 
 import * as React from 'react';
+
+describe('ChoiceChips', () => {
+  it('is a labelled radiogroup with one Tab stop; arrow keys move and select', async () => {
+    function Network() {
+      const [v, setV] = React.useState('');
+      return (
+        <>
+          <span id="net-label">Where are you connecting from?</span>
+          <ChoiceChips labelledBy="net-label" options={['Home Wi-Fi', 'Office']} value={v} onChange={setV} />
+        </>
+      );
+    }
+    render(<Network />);
+    const group = screen.getByRole('radiogroup', { name: 'Where are you connecting from?' });
+    expect(within(group).getAllByRole('radio')).toHaveLength(2);
+    await userEvent.tab();
+    expect(within(group).getByRole('radio', { name: 'Home Wi-Fi' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(within(group).getByRole('radio', { name: 'Office' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(group).getByRole('radio', { name: 'Office' })).toHaveFocus();
+    await userEvent.click(within(group).getByRole('radio', { name: 'Home Wi-Fi' }));
+    expect(within(group).getByRole('radio', { name: 'Home Wi-Fi' })).toHaveAttribute('aria-checked', 'true');
+  });
+});

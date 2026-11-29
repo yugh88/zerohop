@@ -60,6 +60,26 @@ class ApprovalActionTokensTest extends ServiceTestBase {
     }
 
     @Test
+    void previewShowsTheRequestWithoutUsingTheLink() {
+        String token = tokens.issue(approval, "approve").token();
+        ApprovalActionTokens.LinkPreview p = tokens.preview(token);
+        assertThat(p.decision()).isEqualTo("approve");
+        assertThat(p.approval().requester().name()).isEqualTo("Ananya Iyer");
+        assertThat(p.approval().profile()).isEqualTo("Corporate (standard)");
+        assertThat(provisioning.executed()).isEmpty();
+        assertThat(tokens.preview(token).approval().status()).isEqualTo("pending"); // still usable
+        tokens.redeem(token, null);
+        assertThatThrownBy(() -> tokens.preview(token)).satisfies(e -> assertThat(status(e)).isEqualTo(HttpStatus.CONFLICT));
+        String other = tokens.issue(approval, "deny").token();
+        assertThatThrownBy(() -> tokens.preview(other)).satisfies(e -> assertThat(status(e)).isEqualTo(HttpStatus.CONFLICT));
+        assertThatThrownBy(() -> tokens.preview(token.substring(0, token.length() - 2) + "xx"))
+                .satisfies(e -> assertThat(status(e)).isEqualTo(HttpStatus.UNAUTHORIZED));
+        String late = tokens.issue(approval, "approve").token();
+        clock.advance(Duration.ofHours(24).plusSeconds(1));
+        assertThatThrownBy(() -> tokens.preview(late)).satisfies(e -> assertThat(status(e)).isEqualTo(HttpStatus.GONE));
+    }
+
+    @Test
     void expiredTokenIsGone() {
         String token = tokens.issue(approval, "approve").token();
         clock.advance(Duration.ofHours(24).plusSeconds(1));

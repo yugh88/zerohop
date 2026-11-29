@@ -40,6 +40,16 @@ public class ApprovalActionController {
         return tokens.redeem(req.token(), req.reason());
     }
 
+    public record PreviewRequest(@NotBlank @Size(max = 1000) String token) {
+    }
+
+    /** The approve-from-notification page: what the link will do, without using it. Public: the token is the credential. */
+    @PostMapping("/api/approvals/act/preview")
+    @PreAuthorize("permitAll()")
+    public ApprovalActionTokens.LinkPreview preview(@Valid @RequestBody PreviewRequest req) {
+        return tokens.preview(req.token());
+    }
+
     /**
      * What the Teams/e-mail notification would carry, shown in-app in the demo: the newest pending requests first (a
      * notification feed), and action tokens are issued only for the ones returned.

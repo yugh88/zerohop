@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { forwardRef, useId, type ReactNode } from 'react';
 import { statusTone, STATUS_LABEL, type Tone } from '../../lib/format';
 import { cx } from './cx';
 import s from './primitives.module.css';
@@ -16,17 +16,31 @@ interface FieldProps {
   required?: boolean;
   error?: string;
   hint?: string;
+  /** For a control that is not a form element (a radiogroup of chips): it is labelled by `${id}-label`. */
+  group?: boolean;
   children: (id: string, describedBy: string | undefined) => ReactNode;
 }
 
-export function Field({ label, required, error, hint, children }: FieldProps) {
+export function Field({ label, required, error, hint, group, children }: FieldProps) {
   const id = useId();
   const errId = `${id}-err`;
+  const text = (
+    <>
+      {label}
+      {required ? <span className={s.hint}> · required</span> : null}
+    </>
+  );
   return (
     <div className={s.field}>
-      <label className={s.label} htmlFor={id}>
-        {label} {required ? <span className={s.hint}>(required)</span> : null}
-      </label>
+      {group ? (
+        <span className={s.label} id={`${id}-label`}>
+          {text}
+        </span>
+      ) : (
+        <label className={s.label} htmlFor={id}>
+          {text}
+        </label>
+      )}
       {hint && <span className={s.hint}>{hint}</span>}
       {children(id, error ? errId : undefined)}
       {error && (
@@ -45,16 +59,19 @@ export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement> & {
   );
 }
 
-export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }) {
-  const { invalid, className, ...rest } = props;
+export const TextArea = forwardRef<
+  HTMLTextAreaElement,
+  React.TextareaHTMLAttributes<HTMLTextAreaElement> & { invalid?: boolean }
+>(function TextArea({ invalid, className, ...rest }, ref) {
   return (
     <textarea
+      ref={ref}
       className={cx(s.textarea, invalid && s.invalid, className)}
       aria-invalid={invalid || undefined}
       {...rest}
     />
   );
-}
+});
 
 export function Select(props: React.SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   const { invalid, className, ...rest } = props;

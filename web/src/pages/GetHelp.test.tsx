@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { GetHelp } from './GetHelp';
@@ -36,7 +36,9 @@ describe('Get help (treatment)', () => {
     await userEvent.click(screen.getByLabelText("I have VPN but it won't connect or keeps dropping"));
     expect(screen.getByLabelText(/Where are you connecting from\?/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send request' })).toBeDisabled(); // required field still empty
-    await userEvent.selectOptions(screen.getByLabelText(/Where are you connecting from\?/), 'Home Wi-Fi');
+    await userEvent.click(
+      within(screen.getByLabelText(/Where are you connecting from\?/)).getByRole('radio', { name: 'Home Wi-Fi' }),
+    );
     expect(screen.getByRole('button', { name: 'Send request' })).toBeEnabled();
   });
 
@@ -62,7 +64,7 @@ describe('Get help (treatment)', () => {
     expect(await screen.findByText('Try this first: Laptop slow or freezing', {}, wait)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
     await userEvent.click(screen.getByRole('button', { name: 'That fixed it' }));
-    expect(await screen.findByText("Great, glad that's sorted.")).toBeInTheDocument();
+    expect(await screen.findByText('Glad that worked.')).toBeInTheDocument();
     const call = calls.find((c) => c.url === '/api/intake/self-resolved');
     expect(call?.body).toEqual({ analysisId: 'a-1', articleId: 'KB-201' });
   });
@@ -151,7 +153,11 @@ describe('Get help (treatment)', () => {
     analyzeReturns(autoVpn, [{ method: 'POST', path: '/tickets', reply: () => ({ status: 201, json: ticket() }) }]);
     renderInSession(<GetHelp />, ananya);
     await userEvent.type(screen.getByLabelText('Describe the problem'), 'AnyConnect stuck on connecting');
-    await userEvent.selectOptions(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait), 'Office');
+    await userEvent.click(
+      within(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait)).getByRole('radio', {
+        name: 'Office',
+      }),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
     expect(await screen.findByText('Request sent to Network Operations')).toBeInTheDocument();
     const call = calls.find((c) => c.url === '/api/tickets' && c.method === 'POST')!;
@@ -173,7 +179,11 @@ describe('Get help (treatment)', () => {
     ]);
     renderInSession(<GetHelp />, ananya);
     await userEvent.type(screen.getByLabelText('Describe the problem'), 'AnyConnect stuck on connecting');
-    await userEvent.selectOptions(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait), 'Office');
+    await userEvent.click(
+      within(await screen.findByLabelText(/Where are you connecting from\?/, {}, wait)).getByRole('radio', {
+        name: 'Office',
+      }),
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Send request' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Try later');
     expect(screen.getByLabelText('Describe the problem')).toHaveValue('AnyConnect stuck on connecting');

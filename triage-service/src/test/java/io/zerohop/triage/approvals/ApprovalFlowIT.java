@@ -44,6 +44,12 @@ class ApprovalFlowIT extends ApiTestBase {
         getAs(ERIK, "/api/approvals/notifications?limit=1").andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].message").value("Ananya Iyer asks for Engineering lab VPN"));
+        // The link page previews without signing in and without using the link
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act/preview")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.decision").value("approve"))
+                .andExpect(jsonPath("$.approval.requester.name").value("Ananya Iyer"));
         // No X-Demo-User header: the signed token is the credential
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)

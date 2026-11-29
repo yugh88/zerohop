@@ -10,6 +10,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Notification actions: the signed token is the credential (links from Teams/e-mail work without signing in). */
@@ -39,11 +40,17 @@ public class ApprovalActionController {
         return tokens.redeem(req.token(), req.reason());
     }
 
-    /** What the Teams/e-mail notification would carry, shown in-app in the demo. */
+    /**
+     * What the Teams/e-mail notification would carry, shown in-app in the demo: the newest pending requests first (a
+     * notification feed), and action tokens are issued only for the ones returned.
+     */
     @GetMapping("/api/approvals/notifications")
     @PreAuthorize("hasRole('approver')")
-    public List<Notification> notifications() {
-        return approvals.inbox(currentUser.require(), "pending").stream().map(v -> {
+    public List<Notification> notifications(@RequestParam(defaultValue = "3") int limit) {
+        int n = Math.max(1, Math.min(limit, 20));
+        return approvals.inbox(currentUser.require(), "pending").stream()
+                .sorted(java.util.Comparator.comparing(ApprovalView::requestedAt).thenComparing(ApprovalView::id).reversed())
+                .limit(n).map(v -> {
             Approval a = repo.findById(v.id()).orElseThrow();
             var approve = tokens.issue(a, "approve");
             var deny = tokens.issue(a, "deny");

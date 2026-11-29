@@ -12,9 +12,9 @@ A 3-month pilot design and build for a central employee support desk (case study
 | 5. Success measures | M1 resolution time · M2 misrouting · M3 repeat contacts · M4 unresolved guardrail · M5 zero-hand-off rate · M6 CSAT. Randomised A/B by employee; ~393 tickets/arm detects a 20% change | `docs/05` |
 | 6. Risks and plan B | 12 risks with early signals; week-by-week diagnosis table; one-switch rollback | `docs/06` |
 
-**Projected impact** (Monte Carlo, every assumption named and given a range): VPN **20 h → 10.1 h**, Laptop **22 h → 12.4 h**. Company-wide mean **17.05 h → 14.2 h** after the pilot, **10.7 h** after wave 2, **8.3 h** after wave 3 (P(< 10 h) > 99%). A two-category pilot can't reach the company-wide < 10 h target alone (41% of all ticket-hours must go). It proves the mechanism that gets there.
+**Projected impact** (Monte Carlo, every assumption named and given a range): VPN **20 h → 8.5 h** (90% interval 7.3–9.7), Laptop **22 h → 11.0 h** (9.7–12.4) with the v1.1 flow levers (size-aware queue order, approvals v2, diagnostics before the question); v1.0 alone projected 10.1 h / 12.4 h. See `docs/11-performance-review.md`. Company-wide mean **17.05 h → 14.2 h** after the pilot, **10.7 h** after wave 2, **8.3 h** after wave 3 (P(< 10 h) > 99%). A two-category pilot can't reach the company-wide < 10 h target alone (41% of all ticket-hours must go). It proves the mechanism that gets there.
 
-**Model** (synthetic history calibrated to the case table): in the pilot categories, **84%** of tickets are auto-routed with a **1.6%** wrong-team rate, against **32%** misrouting today. 87% of pilot-type tickets hidden in "Other / unclear" are caught. Accuracy is 94.6% against a 96.6% ceiling, because the remaining tickets are genuinely ambiguous, and for those the system asks instead of guessing.
+**Model** (synthetic history calibrated to the case table): in the pilot categories, **84%** of tickets are auto-routed with a **1.6–2.8%** wrong-team rate (point estimate and upper bound), against **32%** misrouting today. 87% of pilot-type tickets hidden in "Other / unclear" are caught. Accuracy is 94.6% against a 96.6% ceiling, because the remaining tickets are genuinely ambiguous, and for those the system asks instead of guessing.
 
 ## Architecture
 ```
@@ -24,15 +24,17 @@ web (React/TS) ──► triage-service (Java 21 · Spring Boot 3) ──► ml-
 ```
 Ericsson-aligned: Java/Spring Boot core, Python for ML, Kubernetes/Helm, Kafka, PostgreSQL, Prometheus/Grafana, Jenkins. Details and design decisions: `docs/07-architecture.md`, `docs/adr/`.
 
-## Status (v1.0.0)
+**Measured** (k6, 50 analyze + 10 create requests/s on the compose stack): analyze p99 **35.6 → 20.0 ms** versus v1.0.0, 0 errors. At full case volume (**144,049 tickets**, 12,000 a week for 12 weeks) the seed loads in 23 s, queues and dashboards answer in under 10 ms once cached (the full dashboard takes 0.9 s cold), and the same load test stays inside budget (create p99 76 ms against 300 ms).
+
+## Status (v1.1.0)
 | Part | Status |
 |---|---|
 | `analysis/`: selection, robustness, projection, A/B sizing | Done, reproducible |
-| `ml-service/`: classifier, calibration, abstention, KB search, similarity, demo seed | Done · 18 tests · ruff clean |
-| `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 211 unit + 26 integration tests · line coverage routing 97.7%, workflow 92.2%, approvals 94.3% (gate 80%) |
-| `web/`: React + TypeScript UI (intake, queue, approvals, pilot dashboard, ops) | Done · 20 tests · 86 kB gzip |
-| `deploy/`: Dockerfiles, docker-compose, Helm chart, Prometheus/Grafana, Jenkinsfile, GitHub Actions | Done · compose stack healthy (7 services) · `helm lint` clean |
-| `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets) | Done |
+| `ml-service/`: classifier, calibration, abstention, KB search, similarity, single-call `/v1/analyze`, demo seed | Done · 22 tests · ruff clean |
+| `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 263 unit + 35 integration tests · line coverage routing 97.7%, workflow 93.1%, approvals 93.7% (gate 80%), 92.0% overall |
+| `web/`: React + TypeScript UI (intake, queue, approvals, pilot dashboard, ops) | Done · 29 tests · 81 kB gzip initial chunk (dashboard and ops load on demand) |
+| `deploy/`: Dockerfiles, docker-compose, Helm chart, Prometheus/Grafana, Jenkinsfile, GitHub Actions, k6 load test | Done · compose stack healthy (7 services) · `helm lint` clean · k6 inside budget at demo and full volume |
+| `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets; `--sample 1.0` generates the full 144k) | Done |
 | `docs/`: case answers, architecture, specs, delivery plan, ADRs, decisions log | Done |
 
 Choices the specs left open are recorded in `docs/DECISIONS-LOG.md`.
@@ -52,17 +54,20 @@ Requirements: JDK 21, Node 20+, Python 3.11+; Docker for the compose stack; Helm
 
 | # | Persona | What happens | Screenshot |
 |---|---|---|---|
-| 1 | Ananya (pilot arm) | "VPN won't connect from home since this morning" → *Will go to Network Operations*; on submit, diagnostics find no VPN entitlement and change it to *New VPN access*, awaiting approval from Erik | [routing line](docs/screenshots/01-routing-line.jpg) · [awaiting approval](docs/screenshots/02-awaiting-approval.jpg) |
-| 2 | Ananya | "vpn issue" → one question; choosing an option shows that option's fields | [one question](docs/screenshots/03-one-question.jpg) |
-| 3 | Ananya | "my laptop is really slow and the fan is loud" → guided fix → *That fixed it* → self-resolved | [guided fix](docs/screenshots/04-guided-fix.jpg) · [done](docs/screenshots/05-self-resolved.jpg) |
+| 1 | Ananya (pilot arm) | "VPN won't connect from home since this morning" → before she sends, diagnostics find no VPN entitlement: *Will go to Identity & Access · New VPN access*, with the access fields and Erik named as approver | [routing line](docs/screenshots/01-routing-line.jpg) · [sent for approval](docs/screenshots/02-awaiting-approval.jpg) · [ETA in My requests](docs/screenshots/15-my-requests-eta.jpg) |
+| 2 | Priya (pilot arm, has VPN) | "vpn issue" → one question, already narrowed to two options (her entitlement rules out "new access") | [narrowed question](docs/screenshots/03-one-question.jpg) |
+| 2b | Ananya | "vpn issue" → no question at all: her account already answers it, so it goes straight to an access request | [decided by diagnostics](docs/screenshots/14-decided-by-diagnostics.jpg) |
+| 3 | Ananya | "my laptop is really slow and the fan is loud" → guided fix plus her laptop's findings (21 days without restart, 3 pending updates) → *That fixed it* → self-resolved | [guided fix](docs/screenshots/04-guided-fix.jpg) · [done](docs/screenshots/05-self-resolved.jpg) |
 | 4 | Lars (comparison arm) | Today's category form only | [control arm](docs/screenshots/06-control-arm.jpg) |
-| 5 | Erik (approver) | Inbox with pre-checks → Approve → access provisioned automatically, ticket resolved | [inbox](docs/screenshots/07-approval-inbox.jpg) · [receipt](docs/screenshots/08-approved.jpg) |
-| 6 | Rahul (Network agent) | Claim; Re-route stays disabled until a reason is chosen; the re-route writes a `reroute_feedback` row | [re-route](docs/screenshots/09-reroute-needs-reason.jpg) |
-| 7 | Yugh (admin) | Treatment vs control with 95% CIs for both categories; Ops kill switch sends Ananya back to LEGACY, and off again | [dashboard](docs/screenshots/10-pilot-dashboard.jpg) · [ops](docs/screenshots/11-ops.jpg) |
+| 5 | Erik (approver) | Ananya's request is at the top of his notification feed (as sent to Teams / e-mail) → Approve from the notification with a signed single-use token, no sign-in → access provisioned, ticket resolved | [notification](docs/screenshots/07-approval-inbox.jpg) · [approved](docs/screenshots/08-approved.jpg) |
+| 6 | Rahul (Network agent) | *Take next* claims the top of the size-aware queue (smallest job first, anything over 8 h goes first); Re-route stays disabled until a reason is chosen | [take next](docs/screenshots/16-take-next.jpg) · [re-route](docs/screenshots/09-reroute-needs-reason.jpg) |
+| 7 | Yugh (admin) | Treatment vs control with 95% CIs for both categories; drift against training and against weeks 1–2, both under 0.2; Ops kill switch sends Ananya back to LEGACY, and off again | [dashboard](docs/screenshots/10-pilot-dashboard.jpg) · [model health](docs/screenshots/17-model-health.jpg) · [ops](docs/screenshots/11-ops.jpg) |
 | 8 | Ananya | ml-service stopped → the category select appears quietly, the request is still accepted (LEGACY), no error | [fallback](docs/screenshots/12-ml-down-fallback.jpg) · [submitted](docs/screenshots/13-ml-down-submitted.jpg) |
 
+On the demo seed the dashboard reads: misrouting 32.7% → 1.5%, repeat contacts 21.0% → 6.9%, zero-hand-off 98.4%, CSAT +0.89, all *On target*. Mean resolution 22.4 h → 11.5 h; per category VPN 10.2 h (target ≤ 11 h, on target) and Laptop **13.0 h** (target ≤ 13 h, *Not yet* by 0.03 h). The seed simulates the v1.0 mechanics only; the v1.1 flow levers are in the projection, not in the seed.
+
 ## Docs
-`01` data & selection · `02` root-cause discovery · `03` solution design · `04` automation boundary · `05` success measures · `06` risks & fallbacks · `07` architecture · `08` triage-service spec · `09` web UI spec · `10` delivery & operating model · `adr/` decisions
+`01` data & selection · `02` root-cause discovery · `03` solution design · `04` automation boundary · `05` success measures · `06` risks & fallbacks · `07` architecture · `08` triage-service spec · `09` web UI spec · `10` delivery & operating model · `11` performance review (v1.1: projection, latency, full-volume test) · `adr/` decisions
 
 ## Note on AI use
 Built with Claude (Anthropic). It was used for data analysis code, Monte Carlo modelling, the ML pipeline, design documents and the build specification. The author reviewed every assumption, number and recommendation and can defend them.

@@ -40,7 +40,7 @@ function NotificationsPanel({ onDecided }: { onDecided: (approvalId: number, rec
   const qc = useQueryClient();
   const notes = useQuery({
     queryKey: ['approvals', 'notifications'],
-    queryFn: () => api<ApprovalNotification[]>('/approvals/notifications'),
+    queryFn: () => api<ApprovalNotification[]>('/approvals/notifications?limit=3'),
     enabled: demo,
   });
   const [denying, setDenying] = useState<number | null>(null);
@@ -62,7 +62,7 @@ function NotificationsPanel({ onDecided }: { onDecided: (approvalId: number, rec
   return (
     <Card title="Notifications (as sent to Teams / e-mail)">
       <ul className={s.notes}>
-        {notes.data.slice(0, 3).map((n) => (
+        {notes.data.map((n) => (
           <li key={n.approvalId} className={s.note}>
             <span>
               {n.message} · {n.ref}

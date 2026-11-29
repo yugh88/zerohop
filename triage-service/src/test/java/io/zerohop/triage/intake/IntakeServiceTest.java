@@ -106,8 +106,15 @@ class IntakeServiceTest extends ServiceTestBase {
         io.zerohop.triage.ml.dto.KbArticle vpn = new io.zerohop.triage.ml.dto.KbArticle("KB-101", "vpn_connectivity",
                 "VPN won't connect", List.of("Reconnect"), null, 0.45);
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(hardware, vpn));
-        AnalyzeResponse ask = analyze(ANANYA, "vpn issue");
+        AnalyzeResponse ask = analyze(io.zerohop.triage.support.TestData.TESSA, "vpn issue"); // entitled: the question stays
+        assertThat(ask.decision()).isEqualTo(io.zerohop.triage.routing.DecisionType.ASK);
         assertThat(ask.guidedFixes()).extracting("id").containsExactly("KB-101");
+
+        // Found in the v1.1 demo: diagnostics decided Ananya's "vpn issue" is an access request (no VPN entitlement);
+        // the connectivity fix belonged to an option that was ruled out, so it is not offered.
+        AnalyzeResponse decided = analyze(ANANYA, "vpn issue");
+        assertThat(decided.reason()).isEqualTo("diagnostics_disambiguated");
+        assertThat(decided.guidedFixes()).isEmpty();
 
         classifyAs(Fixtures.laptopSlow());
         assertThat(analyze(ANANYA, "laptop slow").guidedFixes()).isEmpty(); // neither article is about laptop_slow

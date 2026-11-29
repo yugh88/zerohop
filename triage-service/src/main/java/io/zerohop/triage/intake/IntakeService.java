@@ -136,8 +136,15 @@ public class IntakeService {
                 RoutingEvaluator.storedClassification(analysis), intent, req.articleId(), analysis.getId());
     }
 
-    /** Intents the decision is about: the routed intent (AUTO), the question's options (ASK) or the suggestions (TRIAGE). */
+    /**
+     * Intents the decision is about: the routed intent (AUTO), the question's options (ASK) or the suggestions (TRIAGE).
+     * An AUTO decided by diagnostics keeps the original options for the audit trail, but those options were ruled out,
+     * so their fixes are not offered.
+     */
     private static Set<String> considered(Decision d) {
+        if (d.type() == DecisionType.AUTO && d.intent() != null) {
+            return Set.of(d.intent());
+        }
         Set<String> s = new java.util.HashSet<>(d.options());
         if (d.intent() != null) {
             s.add(d.intent());

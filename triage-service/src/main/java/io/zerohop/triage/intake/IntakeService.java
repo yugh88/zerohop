@@ -5,6 +5,7 @@ import io.zerohop.triage.diagnostics.DiagnosticsResult;
 import io.zerohop.triage.diagnostics.DiagnosticsService;
 import io.zerohop.triage.diagnostics.Finding;
 import io.zerohop.triage.ml.MlClient;
+import io.zerohop.triage.ml.dto.AnalyzeResult;
 import io.zerohop.triage.ml.dto.Classification;
 import io.zerohop.triage.ml.dto.KbArticle;
 import io.zerohop.triage.ml.dto.ScoredIntent;
@@ -16,6 +17,7 @@ import io.zerohop.triage.routing.DecisionType;
 import io.zerohop.triage.taxonomy.FieldDef;
 import io.zerohop.triage.taxonomy.Intent;
 import io.zerohop.triage.taxonomy.Taxonomy;
+import io.zerohop.triage.workflow.Ticket;
 import io.zerohop.triage.workflow.TicketService;
 import io.zerohop.triage.workflow.TicketView;
 import java.util.EnumSet;
@@ -57,22 +59,25 @@ public class IntakeService {
 
     public AnalyzeResponse analyze(Person requester, AnalyzeRequest req) {
         String selected = blankToNull(req.selectedCategory());
-        Optional<Classification> c = ml.classify(req.text());
+        // One ML round trip: duplicate candidates are looked up first and sent with the text (POST /v1/analyze).
+        List<Ticket> recent = duplicates.candidates(requester.getId());
+        Optional<AnalyzeResult> ml1 = ml.analyze(req.text(), DuplicateDetector.toCandidates(recent), KB_CANDIDATES);
+        Optional<Classification> c = ml1.map(AnalyzeResult::classification);
         Evaluation e = evaluator.decideFresh(requester, req.text(), selected, c);
         Decision d = e.decision();
         if (e.arm() == Arm.CONTROL) {
             // Today's experience for a fair A/B: the prediction is stored server-side (shadow) but never shown.
             Evaluation stored = evaluator.store(requester, req.text(), selected, e, Map.of());
             return new AnalyzeResponse(stored.analysisId(), d.type(), d.reason(), e.arm(), false, e.mlAvailable(), null, null, null,
-                    List.of(), false, null, List.of(), List.of(), null);
+                    List.of(), false, null, List.of(), List.of(), null, Map.of());
         }
         // Read-only diagnostics up front (doc 04: collected automatically and shown to the employee).
         Optional<DiagnosticsResult> diag = d.type() == DecisionType.AUTO ? diagnostics.run(d.intent(), requester.getId()) : Optional.empty();
         Intent decided = d.type() == DecisionType.AUTO ? taxonomy.intent(d.intent()) : null;
         Intent routed = diag.flatMap(DiagnosticsResult::correction).map(x -> taxonomy.intent(x.toIntent())).orElse(decided);
         Set<String> considered = routed != null && routed != decided ? Set.of(routed.key()) : considered(d);
-        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(req.text(), c.get(), considered) : List.of();
-        List<DuplicateDetector.Match> dupes = c.isPresent() ? duplicates.find(requester.getId(), req.text(), c.get()) : List.of();
+        List<KbArticle> fixes = SHOWS_FIXES.contains(d.type()) ? guidedFixes(ml1.get().guidedFixes(), considered) : List.of();
+        List<DuplicateDetector.Match> dupes = ml1.map(r -> duplicates.match(recent, r.classification(), r.similar())).orElse(List.of());
         Map<String, Object> extra = new LinkedHashMap<>();
         extra.put("guidedFixes", fixes.stream().map(f -> Map.of("id", f.id(), "intent", f.intent())).toList());
         e = evaluator.store(requester, req.text(), selected, e, extra);
@@ -81,7 +86,7 @@ public class IntakeService {
                 taxonomy.team(routed.team()).label());
         return new AnalyzeResponse(e.analysisId(), d.type(), d.reason(), e.arm(), d.inPilot(), e.mlAvailable(),
                 e.classification().map(this::prediction).orElse(null),
-                team, question(d, requester),
+                team, question(d),
                 routed == null ? List.of() : routed.fields(),
                 privileged,
                 privileged ? directory.managerOf(requester.getId()).map(m -> new AnalyzeResponse.PersonRef(m.getId(), m.getName())).orElse(null)
@@ -90,7 +95,23 @@ public class IntakeService {
                         .toList(),
                 dupes.stream().map(m -> new AnalyzeResponse.Duplicate(m.ticket().getId(), m.ticket().getRef(), m.ticket().getText(),
                         m.ticket().getStatus().db(), round(m.score()))).toList(),
-                diag.map(x -> check(x, routed)).orElse(null));
+                diag.map(x -> check(x, routed)).orElse(null),
+                prefill(routed, diag));
+    }
+
+    /** Field values the diagnostics already know (taxonomy: field.prefillFrom), shown as editable defaults. */
+    private static Map<String, String> prefill(Intent routed, Optional<DiagnosticsResult> diag) {
+        if (routed == null || diag.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (FieldDef f : routed.fields()) {
+            Object v = f.prefillFrom() == null ? null : diag.get().data().get(f.prefillFrom());
+            if (v != null) {
+                out.put(f.key(), v.toString());
+            }
+        }
+        return out;
     }
 
     private AnalyzeResponse.Check check(DiagnosticsResult d, Intent routed) {
@@ -115,8 +136,15 @@ public class IntakeService {
                 RoutingEvaluator.storedClassification(analysis), intent, req.articleId(), analysis.getId());
     }
 
-    /** Intents the decision is about: the routed intent (AUTO), the question's options (ASK) or the suggestions (TRIAGE). */
+    /**
+     * Intents the decision is about: the routed intent (AUTO), the question's options (ASK) or the suggestions (TRIAGE).
+     * An AUTO decided by diagnostics keeps the original options for the audit trail, but those options were ruled out,
+     * so their fixes are not offered.
+     */
     private static Set<String> considered(Decision d) {
+        if (d.type() == DecisionType.AUTO && d.intent() != null) {
+            return Set.of(d.intent());
+        }
         Set<String> s = new java.util.HashSet<>(d.options());
         if (d.intent() != null) {
             s.add(d.intent());
@@ -124,10 +152,8 @@ public class IntakeService {
         return s;
     }
 
-    private List<KbArticle> guidedFixes(String text, Classification c, Set<String> considered) {
-        Map<String, Double> probs = new LinkedHashMap<>();
-        c.top().forEach(s -> probs.put(s.intent(), s.p()));
-        return ml.searchKb(text, probs, KB_CANDIDATES).stream()
+    private List<KbArticle> guidedFixes(List<KbArticle> candidates, Set<String> considered) {
+        return candidates.stream()
                 .filter(a -> a.score() >= MIN_FIX_SCORE && considered.contains(a.intent()))
                 .filter(a -> taxonomy.findIntent(a.intent()).map(i -> !i.privileged()).orElse(false))
                 .limit(MAX_FIXES).toList();
@@ -147,19 +173,12 @@ public class IntakeService {
         return new AnalyzeResponse.TeamRef(d.team(), taxonomy.team(d.team()).label());
     }
 
-    private AnalyzeResponse.Question question(Decision d, Person requester) {
+    private AnalyzeResponse.Question question(Decision d) {
         if (d.type() != DecisionType.ASK) {
             return null;
         }
-        // An option is "suggested" when the employee's own diagnostics turn another option into it (e.g. no VPN group:
-        // "won't connect" really means "needs access"). The employee still chooses; nothing is pre-selected.
-        Set<String> suggested = new java.util.HashSet<>();
-        for (String o : d.options()) {
-            diagnostics.run(o, requester.getId()).flatMap(DiagnosticsResult::correction)
-                    .filter(c -> d.options().contains(c.toIntent())).ifPresent(c -> suggested.add(c.toIntent()));
-        }
         return new AnalyzeResponse.Question(QUESTION_PROMPT, d.options().stream().map(taxonomy::intent)
-                .map(i -> new AnalyzeResponse.Option(i.key(), i.question(), fields(i), i.privileged(), suggested.contains(i.key()))).toList());
+                .map(i -> new AnalyzeResponse.Option(i.key(), i.question(), fields(i), i.privileged())).toList());
     }
 
     private static List<FieldDef> fields(Intent i) {

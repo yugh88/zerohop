@@ -114,18 +114,28 @@ describe('Get help (treatment)', () => {
     expect(screen.getByRole('button', { name: 'Running…' })).toBeDisabled();
   });
 
-  it('marks the option the account checks point to, without choosing it', async () => {
-    analyzeReturns({
-      ...askVpn,
-      question: {
-        ...askVpn.question!,
-        options: askVpn.question!.options.map((o) => ({ ...o, suggested: o.intent === 'vpn_new_access' })),
-      },
-    });
+  it('says when diagnostics answered the question instead of asking', async () => {
+    analyzeReturns({ ...autoVpn, reason: 'diagnostics_disambiguated' });
     renderInSession(<GetHelp />, ananya);
     await userEvent.type(screen.getByLabelText('Describe the problem'), 'vpn issue today');
-    expect(await screen.findByText('· suggested from your account', {}, wait)).toBeInTheDocument();
-    expect(screen.getAllByRole('radio').every((r) => !(r as HTMLInputElement).checked)).toBe(true);
+    expect(await screen.findByText(/no need to ask you which one it is/, {}, wait)).toBeInTheDocument();
+    expect(screen.queryByText('Which is closest?')).not.toBeInTheDocument();
+  });
+
+  it('pre-fills the asset tag from endpoint inventory, editable', async () => {
+    analyzeReturns({
+      ...autoVpn,
+      routedTeam: { key: 'hardware_services', label: 'Hardware Services' },
+      fields: intent('laptop_hardware').fields,
+      prefill: { asset_tag: 'ER-204118' },
+    });
+    renderInSession(<GetHelp />, ananya);
+    await userEvent.type(screen.getByLabelText('Describe the problem'), 'battery is swollen');
+    const input = await screen.findByLabelText(/Asset tag/, {}, wait);
+    expect(input).toHaveValue('ER-204118');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'ER-1');
+    expect(input).toHaveValue('ER-1');
   });
 
   it('when ML is unavailable the panel quietly shows the category select, with no error', async () => {
@@ -168,6 +178,35 @@ describe('Get help (treatment)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Try later');
     expect(screen.getByLabelText('Describe the problem')).toHaveValue('AnyConnect stuck on connecting');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+  });
+});
+
+describe('Live analysis', () => {
+  it('a newer keystroke cancels the older request and the last answer wins', async () => {
+    let first = true;
+    mockApi([
+      {
+        method: 'POST',
+        path: '/intake/analyze',
+        reply: (c) =>
+          first
+            ? ((first = false),
+              new Promise((_, reject) =>
+                c.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
+              ))
+            : { json: autoVpn },
+      },
+    ]);
+    renderInSession(<GetHelp />, ananya);
+    const box = screen.getByLabelText('Describe the problem');
+    await userEvent.type(box, 'AnyConnect stuck');
+    await waitFor(() => expect(calls.filter((c) => c.url === '/api/intake/analyze')).toHaveLength(1), wait);
+    await userEvent.type(box, ' on connecting');
+    expect(await screen.findByText(/Will go to/, {}, wait)).toBeInTheDocument();
+    const analyses = calls.filter((c) => c.url === '/api/intake/analyze');
+    expect(analyses).toHaveLength(2);
+    expect(analyses[0]!.signal?.aborted).toBe(true);
+    expect(analyses[1]!.body).toEqual({ text: 'AnyConnect stuck on connecting' });
   });
 });
 

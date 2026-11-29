@@ -97,6 +97,9 @@ export function decisionWords(routingDecision: string, prediction: Record<string
   const conf = typeof prediction.confidence === 'number' ? Math.round(prediction.confidence * 100) : null;
   switch (routingDecision) {
     case 'auto':
+      if (prediction.reason === 'diagnostics_disambiguated') {
+        return 'Routed automatically: the employee’s diagnostics answered the question';
+      }
       return conf !== null ? `Routed automatically, ${conf}% sure` : 'Routed automatically';
     case 'disambiguated':
       return 'Employee chose their answer to one question';

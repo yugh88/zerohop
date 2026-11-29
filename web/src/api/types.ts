@@ -90,13 +90,15 @@ export interface AnalyzeResponse {
   routedTeam?: { key: string; label: string };
   question?: {
     prompt: string;
-    options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean; suggested?: boolean }[];
+    options: { intent: string; label: string; fields: FieldDef[]; privileged: boolean }[];
   } | null;
   fields: FieldDef[];
   privileged: boolean;
   approver?: { id: string; name: string };
   guidedFixes: GuidedFix[];
   duplicates: { ticketId: number; ref: string; text: string; status: TicketStatus; score: number }[];
+  /** Field values the diagnostics already know (editable defaults). */
+  prefill?: Record<string, string>;
   /** Read-only diagnostics run during analysis (treatment, AUTO). */
   check?: {
     source: 'identity' | 'endpoint';
@@ -165,6 +167,9 @@ export interface Ticket {
   version: number;
   allowedActions: string[];
   timeline: TimelineEntry[];
+  expectedWorkH?: number | null;
+  etaAt?: string | null;
+  etaText?: string | null;
   approval?: {
     id: number;
     status: string;
@@ -195,7 +200,7 @@ export interface Approval {
   neededUntil?: string | null;
   ticketText: string;
   checks: Record<string, boolean>;
-  approverRelation: 'manager' | 'escalation';
+  approverRelation: 'manager' | 'escalation' | 'delegate';
   status: string;
   requestedAt: string;
   remindedAt?: string | null;
@@ -260,7 +265,7 @@ export interface ModelHealth {
   triageRate: number | null;
   precisionProxy: number | null;
   precisionProxyN: number;
-  drift: { psi: number | null; flagged: boolean; alertLevel: number; n: number };
+  drift: { psi: number | null; psiReference: number | null; flagged: boolean; alertLevel: number; n: number };
   mlAvailable: boolean;
   modelVersion: string | null;
   evaluation: Record<string, unknown>;
@@ -281,6 +286,8 @@ export interface RoutingMatrices {
 
 export interface AdminSettings {
   modes: Record<string, Mode>;
+  queuePolicy: 'size-aware' | 'fifo';
+  expectedWork: Record<string, number>;
   killSwitch: boolean;
   thresholdOverrides: Record<string, number>;
   treatmentShare: number;
@@ -299,4 +306,13 @@ export interface AdminSettings {
     oldValue: string | null;
     newValue: string;
   }[];
+}
+
+export interface ApprovalNotification {
+  approvalId: number;
+  ref: string;
+  message: string;
+  approveToken: string;
+  denyToken: string;
+  expiresAt: string;
 }

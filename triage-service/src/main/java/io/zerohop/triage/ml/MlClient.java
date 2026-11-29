@@ -1,5 +1,6 @@
 package io.zerohop.triage.ml;
 
+import io.zerohop.triage.ml.dto.AnalyzeResult;
 import io.zerohop.triage.ml.dto.Candidate;
 import io.zerohop.triage.ml.dto.Classification;
 import io.zerohop.triage.ml.dto.KbArticle;
@@ -15,6 +16,9 @@ import java.util.Optional;
  */
 public interface MlClient {
     Optional<Classification> classify(String text);
+
+    /** The intake path: classify + guided fixes + similarity to {@code candidates} in one request. */
+    Optional<AnalyzeResult> analyze(String text, List<Candidate> candidates, int k);
 
     List<KbArticle> searchKb(String text, Map<String, Double> intentProbs, int k);
 

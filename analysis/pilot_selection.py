@@ -421,3 +421,45 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# ----------------------------------------------------------------------------
+# v1.1 levers (post-build optimisation review, 2026-11-29)
+# ----------------------------------------------------------------------------
+# Routing is near its ceiling (94.6% vs 96.6% Bayes ceiling; team-level aggregation adds 0 coverage),
+# so further gains must come from the flow. Two levers, each with a stated range:
+#   queue discipline: size-aware dispatch (shortest predicted work first + 8 h SLA guard).
+#     Discrete-event simulation (analysis/queue_sim.py): mean wait -23% at utilisation 0.85, -31% at 0.75.
+#   approvals v2: approve from the Teams/e-mail notification, reminder at 4 h, named backup approver.
+ENHANCED = {
+    "queue_wait_share": (0.40, 0.60),   # share of remaining handling time that is queue wait (measure in discovery)
+    "queue_wait_cut": (0.15, 0.30),     # from the queue simulation, utilisation 0.75-0.92
+    "approval_wait_cut_v2": (0.55, 0.80),
+}
+
+
+def new_resolution_enhanced(key: str, a: dict[str, float]) -> float:
+    a2 = dict(a, approval_wait_cut=a["approval_wait_cut_v2"])
+    base, _ = new_resolution(key, a2)
+    z = min(a.get(f"z_{key}", 0.0), 1 - a.get(f"p_{key}", 0.0))
+    zero_touch_part = z * a["zero_touch_h"]
+    worked_part = base - zero_touch_part
+    return zero_touch_part + worked_part * (1 - a["queue_wait_share"] * a["queue_wait_cut"])
+
+
+def enhanced_projection(keys: list[str], runs: int = 20000) -> dict:
+    out = {k: {"v1": [], "v1_1": []} for k in keys}
+    for _ in range(runs):
+        a = _draw()
+        a.update({k: float(RNG.uniform(lo, hi)) for k, (lo, hi) in ENHANCED.items()})
+        for k in keys:
+            out[k]["v1"].append(new_resolution(k, a)[0])
+            out[k]["v1_1"].append(new_resolution_enhanced(k, a))
+    pct = lambda v: {q: float(np.percentile(v, p)) for q, p in (("p10", 10), ("p50", 50), ("p90", 90))}  # noqa: E731
+    return {k: {"baseline_h": BY_KEY[k].avg_resolution_h, "v1": pct(v["v1"]), "v1_1": pct(v["v1_1"])} for k, v in out.items()}
+
+
+if __name__ == "__main__" and "--enhanced" in __import__("sys").argv:
+    res = enhanced_projection(["vpn_access", "laptop_performance"])
+    (RESULTS / "enhanced.json").write_text(json.dumps(res, indent=2))
+    print(json.dumps(res, indent=1))

@@ -19,13 +19,17 @@ public final class TestData {
     public static final String TESSA = "u-test-3";      // treatment, unlocked, has VPN groups, healthy laptop
     public static final String LOCKED = "u-test-6";     // treatment, account locked
     public static final String WORN = "u-test-8";       // treatment, battery 48%, 3 thermal shutdowns
+    public static final String PRIYA = "u-emp-7";       // treatment demo persona: VPN entitlement, unlocked, MFA enrolled
+    public static final String HEALTHY = "u-test-5";    // treatment, healthy laptop with free disk
+    public static final String NO_MFA = "u-test-82";    // treatment, VPN entitlement, unlocked, no MFA method
 
     private TestData() {
     }
 
     public static void reset(JdbcTemplate jdbc) {
-        for (String table : new String[]{"outbox", "reroute_feedback", "approvals", "ticket_events", "analyses", "tickets", "settings_audit",
-                "settings", "people"}) {
+        jdbc.update("update people set delegate_id = null, manager_id = null");
+        for (String table : new String[]{"outbox", "reroute_feedback", "approval_action_tokens", "approvals", "ticket_events", "analyses",
+                "tickets", "settings_audit", "settings", "people"}) {
             jdbc.update("delete from " + table);
         }
         person(jdbc, KARIN, "Karin Berg", "[\"employee\",\"approver\"]", null, null, "Director");
@@ -36,6 +40,9 @@ public final class TestData {
         person(jdbc, TESSA, "Tessa Test", "[\"employee\"]", null, ERIK, "Engineer");
         person(jdbc, LOCKED, "Locked Test", "[\"employee\"]", null, ERIK, "Engineer");
         person(jdbc, WORN, "Worn Test", "[\"employee\"]", null, ERIK, "Engineer");
+        person(jdbc, PRIYA, "Priya Menon", "[\"employee\"]", null, ERIK, "Packet Core Engineer");
+        person(jdbc, HEALTHY, "Healthy Test", "[\"employee\"]", null, ERIK, "Engineer");
+        person(jdbc, NO_MFA, "Nomfa Test", "[\"employee\"]", null, ERIK, "Engineer");
         person(jdbc, RAHUL, "Rahul Nair", "[\"agent\"]", "network_ops", null, "Network Engineer");
         person(jdbc, RAHUL_PEER, "Peer Agent", "[\"agent\"]", "network_ops", null, "Support Engineer");
         person(jdbc, SOFIA, "Sofia Andersson", "[\"agent\"]", "iam_access", null, "IAM Analyst");

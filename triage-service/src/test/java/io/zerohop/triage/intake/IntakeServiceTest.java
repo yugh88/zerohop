@@ -29,7 +29,7 @@ class IntakeServiceTest extends ServiceTestBase {
 
     @Test
     void confidentVpnTextIsAutoRoutedWithThatIntentsFields() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
+        classifyAs(Fixtures.vpnConnectivity());
         AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.TESSA, "AnyConnect stuck on connecting");
         assertThat(r.arm()).isEqualTo(Arm.TREATMENT);
         assertThat(r.decision()).isEqualTo(DecisionType.AUTO);
@@ -46,7 +46,7 @@ class IntakeServiceTest extends ServiceTestBase {
     @Test
     void diagnosticsAtIntakeShowTheCorrectionBeforeTheEmployeeSends() {
         // Ananya has no VPN group: "won't connect" is really an access request, so she answers the access fields now.
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
+        classifyAs(Fixtures.vpnConnectivity());
         AnalyzeResponse r = analyze(ANANYA, "VPN won't connect from home since this morning");
         assertThat(r.decision()).isEqualTo(DecisionType.AUTO);
         assertThat(r.check().corrected().intent()).isEqualTo("vpn_new_access");
@@ -60,7 +60,7 @@ class IntakeServiceTest extends ServiceTestBase {
 
     @Test
     void laptopDiagnosticsAtIntakeGivePersonalAdvice() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.laptopSlow()));
+        classifyAs(Fixtures.laptopSlow());
         AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.WORN, "laptop really slow");
         assertThat(r.check().source()).isEqualTo("endpoint");
         assertThat(r.check().corrected().intent()).isEqualTo("laptop_hardware");
@@ -69,31 +69,20 @@ class IntakeServiceTest extends ServiceTestBase {
     }
 
     @Test
-    void theQuestionMarksTheOptionTheEmployeesAccountPointsTo() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnAmbiguous()));
-        AnalyzeResponse ananya = analyze(ANANYA, "vpn issue");
-        assertThat(ananya.question().options()).filteredOn(AnalyzeResponse.Option::suggested).extracting("intent")
-                .containsExactly("vpn_new_access");
-        AnalyzeResponse tessa = analyze(io.zerohop.triage.support.TestData.TESSA, "vpn issue");
-        assertThat(tessa.question().options()).noneMatch(AnalyzeResponse.Option::suggested);
-    }
-
-    @Test
     void ambiguousTextAsksOneQuestionWithFieldsPerOption() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnAmbiguous()));
-        AnalyzeResponse r = analyze(ANANYA, "vpn issue");
+        classifyAs(Fixtures.laptopAmbiguous());
+        AnalyzeResponse r = analyze(io.zerohop.triage.support.TestData.HEALTHY, "laptop problem");
         assertThat(r.decision()).isEqualTo(DecisionType.ASK);
-        assertThat(r.question().options()).extracting("intent").containsExactly("vpn_new_access", "vpn_mfa", "vpn_connectivity");
-        assertThat(r.question().options().get(0).label()).isEqualTo("I need VPN access I don't have yet");
-        assertThat(r.question().options().get(0).privileged()).isTrue();
-        assertThat(r.question().options().get(2).fields()).extracting("key").contains("network");
+        assertThat(r.question().options()).extracting("intent").containsExactly("laptop_slow", "laptop_hardware", "laptop_disk");
+        assertThat(r.question().options().get(1).label()).isEqualTo("Something physical: battery, screen, keyboard, overheating");
+        assertThat(r.question().options().get(0).fields()).extracting("key").contains("since_when");
         assertThat(r.fields()).isEmpty();
         assertThat(r.routedTeam()).isNull();
     }
 
     @Test
     void unclearTextGoesToHumanTriage() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.unclear()));
+        classifyAs(Fixtures.unclear());
         AnalyzeResponse r = intake.analyze(people.findById(ANANYA).orElseThrow(), new AnalyzeRequest("help pls", "vpn_access"));
         assertThat(r.decision()).isEqualTo(DecisionType.TRIAGE);
         assertThat(r.routedTeam()).isNull();
@@ -102,7 +91,7 @@ class IntakeServiceTest extends ServiceTestBase {
 
     @Test
     void privilegedAutoRouteNamesTheApprovingManager() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnNewAccess()));
+        classifyAs(Fixtures.vpnNewAccess());
         AnalyzeResponse r = analyze(ANANYA, "I need VPN access for the lab");
         assertThat(r.privileged()).isTrue();
         assertThat(r.approver().name()).isEqualTo("Erik Lindqvist");
@@ -111,22 +100,29 @@ class IntakeServiceTest extends ServiceTestBase {
     @Test
     void guidedFixesAreOnlyForIntentsTheDecisionConsidered() {
         // Found in the live demo: "vpn issue" surfaced a laptop-hardware article because KB lexical scores are relative.
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnAmbiguous()));
+        classifyAs(Fixtures.vpnAmbiguous());
         io.zerohop.triage.ml.dto.KbArticle hardware = new io.zerohop.triage.ml.dto.KbArticle("KB-203", "laptop_hardware",
                 "Battery, screen or keyboard problems", List.of("Battery"), null, 0.5);
         io.zerohop.triage.ml.dto.KbArticle vpn = new io.zerohop.triage.ml.dto.KbArticle("KB-101", "vpn_connectivity",
                 "VPN won't connect", List.of("Reconnect"), null, 0.45);
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(hardware, vpn));
-        AnalyzeResponse ask = analyze(ANANYA, "vpn issue");
+        AnalyzeResponse ask = analyze(io.zerohop.triage.support.TestData.TESSA, "vpn issue"); // entitled: the question stays
+        assertThat(ask.decision()).isEqualTo(io.zerohop.triage.routing.DecisionType.ASK);
         assertThat(ask.guidedFixes()).extracting("id").containsExactly("KB-101");
 
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.laptopSlow()));
+        // Found in the v1.1 demo: diagnostics decided Ananya's "vpn issue" is an access request (no VPN entitlement);
+        // the connectivity fix belonged to an option that was ruled out, so it is not offered.
+        AnalyzeResponse decided = analyze(ANANYA, "vpn issue");
+        assertThat(decided.reason()).isEqualTo("diagnostics_disambiguated");
+        assertThat(decided.guidedFixes()).isEmpty();
+
+        classifyAs(Fixtures.laptopSlow());
         assertThat(analyze(ANANYA, "laptop slow").guidedFixes()).isEmpty(); // neither article is about laptop_slow
     }
 
     @Test
     void controlArmGetsLegacyWithNothingExposed() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.vpnConnectivity()));
+        classifyAs(Fixtures.vpnConnectivity());
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(Fixtures.laptopFix()));
         AnalyzeResponse r = analyze(LARS, "AnyConnect stuck on connecting");
         assertThat(r.arm()).isEqualTo(Arm.CONTROL);
@@ -140,7 +136,7 @@ class IntakeServiceTest extends ServiceTestBase {
 
     @Test
     void mlDownFallsBackToLegacyWithoutError() {
-        when(ml.classify(anyString())).thenReturn(Optional.empty());
+        classifyAs(null);
         AnalyzeResponse r = analyze(ANANYA, "VPN won't connect from home");
         assertThat(r.decision()).isEqualTo(DecisionType.LEGACY);
         assertThat(r.reason()).isEqualTo("ml_unavailable");
@@ -151,7 +147,7 @@ class IntakeServiceTest extends ServiceTestBase {
 
     @Test
     void guidedFixIsOfferedAndThatFixedItCreatesSelfResolvedTicket() {
-        when(ml.classify(anyString())).thenReturn(Optional.of(Fixtures.laptopSlow()));
+        classifyAs(Fixtures.laptopSlow());
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of(Fixtures.laptopFix()));
         AnalyzeResponse r = analyze(ANANYA, "my laptop is really slow and the fan is loud");
         assertThat(r.guidedFixes()).singleElement().satisfies(f -> assertThat(f.selfService().action()).isEqualTo("health_check"));
@@ -159,7 +155,7 @@ class IntakeServiceTest extends ServiceTestBase {
         assertThat(t.status()).isEqualTo(TicketStatus.SELF_RESOLVED);
         assertThat(t.intent()).isEqualTo("laptop_slow");
         assertThat(t.resolvedAt()).isNotNull();
-        assertThat(t.timeline()).extracting("type").containsExactly("created", "classified", "self_resolved");
+        assertThat(t.timeline()).extracting("type").containsExactly("created", "ticket_status_notified", "classified", "self_resolved");
         // Idempotent per analysis: a second click does not create a second ticket.
         TicketView again = intake.selfResolved(people.findById(ANANYA).orElseThrow(), new SelfResolvedRequest(r.analysisId(), "KB-201"));
         assertThat(again.id()).isEqualTo(t.id());

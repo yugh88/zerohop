@@ -10,6 +10,8 @@ import io.zerohop.triage.routing.Arm;
 import io.zerohop.triage.routing.Decision;
 import io.zerohop.triage.routing.DecisionInput;
 import io.zerohop.triage.routing.DecisionPolicy;
+import io.zerohop.triage.routing.DecisionType;
+import io.zerohop.triage.routing.Mode;
 import io.zerohop.triage.routing.ExperimentAssigner;
 import io.zerohop.triage.routing.PilotSettings;
 import io.zerohop.triage.taxonomy.Taxonomy;
@@ -31,15 +33,17 @@ public class RoutingEvaluator implements ArmLookup {
     private final DecisionPolicy policy;
     private final ExperimentAssigner assigner;
     private final Taxonomy taxonomy;
+    private final QuestionNarrower narrower;
 
     public RoutingEvaluator(MlClient ml, AnalysisStore store, AuditedSettingsService settings, DecisionPolicy policy,
-                            ExperimentAssigner assigner, Taxonomy taxonomy) {
+                            ExperimentAssigner assigner, Taxonomy taxonomy, QuestionNarrower narrower) {
         this.ml = ml;
         this.store = store;
         this.settings = settings;
         this.policy = policy;
         this.assigner = assigner;
         this.taxonomy = taxonomy;
+        this.narrower = narrower;
     }
 
     public Arm armOf(Person person) {
@@ -95,6 +99,13 @@ public class RoutingEvaluator implements ArmLookup {
         PilotSettings s = settings.current();
         Arm arm = assigner.arm(requester.getId(), s.treatmentShare());
         Decision d = policy.decide(DecisionInput.of(text, selectedCategory, arm, c, s, taxonomy));
+        if (d.type() == DecisionType.ASK) {
+            // Answer the question from the employee's own diagnostics where the taxonomy's rules can (treatment only:
+            // the control arm never gets ASK).
+            String modeKey = taxonomy.findIntent(d.intent()).filter(i -> i.pilot()).map(i -> i.category())
+                    .orElse(taxonomy.categoryOrFallback(selectedCategory));
+            d = narrower.narrow(d, requester.getId(), s.modes().getOrDefault(modeKey, Mode.LEGACY));
+        }
         return new Evaluation(analysisId, arm, c, d, s);
     }
 

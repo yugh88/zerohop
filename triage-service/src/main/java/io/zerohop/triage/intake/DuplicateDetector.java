@@ -3,6 +3,7 @@ package io.zerohop.triage.intake;
 import io.zerohop.triage.ml.MlClient;
 import io.zerohop.triage.ml.dto.Candidate;
 import io.zerohop.triage.ml.dto.Classification;
+import io.zerohop.triage.ml.dto.Similarity;
 import io.zerohop.triage.taxonomy.Intent;
 import io.zerohop.triage.taxonomy.Taxonomy;
 import io.zerohop.triage.workflow.Ticket;
@@ -52,23 +53,36 @@ public class DuplicateDetector {
         this.threshold = threshold;
     }
 
+    /** The requester's open or resolved tickets from the last 7 days (looked up before the ML call, sent as candidates). */
     @Transactional(readOnly = true)
-    public List<Match> find(String requesterId, String text, Classification c) {
+    public List<Ticket> candidates(String requesterId) {
+        return tickets.findTop20ByRequesterIdAndCreatedAtAfterAndStatusInOrderByCreatedAtDesc(requesterId, clock.instant().minus(window),
+                CANDIDATE_STATUSES);
+    }
+
+    /** Same category as the predicted intent, and same intent or similarity >= threshold; same intent first. */
+    public List<Match> match(List<Ticket> recent, Classification c, List<Similarity> similarity) {
         String intent = c.intent();
         String category = taxonomy.findIntent(intent).map(Intent::category).orElse(null);
-        List<Ticket> recent = tickets.findTop20ByRequesterIdAndCreatedAtAfterAndStatusInOrderByCreatedAtDesc(requesterId,
-                clock.instant().minus(window), CANDIDATE_STATUSES).stream()
-                .filter(t -> category != null && category.equals(t.getCategory())).toList();
-        if (recent.isEmpty()) {
-            return List.of();
-        }
         Map<String, Double> scores = new HashMap<>();
-        ml.similar(text, recent.stream().map(t -> new Candidate(String.valueOf(t.getId()), t.getText())).toList())
-                .forEach(s -> scores.put(s.id(), s.score()));
-        return recent.stream()
+        similarity.forEach(s -> scores.put(s.id(), s.score()));
+        return recent.stream().filter(t -> category != null && category.equals(t.getCategory()))
                 .map(t -> new Match(t, scores.getOrDefault(String.valueOf(t.getId()), 0.0), intent.equals(t.getIntent())))
                 .filter(m -> m.sameIntent() || m.score() >= threshold)
                 .sorted(Comparator.comparing(Match::sameIntent).reversed().thenComparing(Comparator.comparingDouble(Match::score).reversed()))
                 .limit(MAX_SHOWN).toList();
+    }
+
+    /** Convenience for callers without a combined analyze call: lookup, similarity request, match. */
+    public List<Match> find(String requesterId, String text, Classification c) {
+        List<Ticket> recent = candidates(requesterId);
+        if (recent.isEmpty()) {
+            return List.of();
+        }
+        return match(recent, c, ml.similar(text, toCandidates(recent)));
+    }
+
+    public static List<Candidate> toCandidates(List<Ticket> recent) {
+        return recent.stream().map(t -> new Candidate(String.valueOf(t.getId()), t.getText())).toList();
     }
 }

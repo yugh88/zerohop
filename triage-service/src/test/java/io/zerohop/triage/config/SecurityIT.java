@@ -68,7 +68,8 @@ class SecurityIT extends ApiTestBase {
     @Test
     void publicEndpoints() throws Exception {
         mvc.perform(get("/api/demo/personas")).andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(ANANYA))
-                .andExpect(jsonPath("$[0].arm").value("TREATMENT")).andExpect(jsonPath("$[1].arm").value("CONTROL"));
+                .andExpect(jsonPath("$[0].arm").value("TREATMENT")).andExpect(jsonPath("$[1].id").value("u-emp-7"))
+                .andExpect(jsonPath("$[2].arm").value("CONTROL"));
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
         mvc.perform(get("/actuator/prometheus")).andExpect(status().isOk());
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(jsonPath("$.info.title").value("ZeroHop triage-service"));

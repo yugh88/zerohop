@@ -204,7 +204,7 @@ public class ApprovalService implements ApprovalGateway {
                 requester == null ? new ApprovalView.Person(t.getRequesterId(), t.getRequesterId(), null)
                         : new ApprovalView.Person(requester.getId(), requester.getName(), requester.getTitle()),
                 a.getAction(), str(f.get(PROFILE_FIELD)), str(f.get("business_reason")), str(f.get("needed_until")), t.getText(),
-                a.getChecks(), a.getEscalationLevel() == 0 ? "manager" : "escalation", a.getStatus().db(), a.getRequestedAt(),
+                a.getChecks(), a.getEscalationLevel() > 0 ? "escalation" : a.getDelegatedAt() != null ? "delegate" : "manager", a.getStatus().db(), a.getRequestedAt(),
                 a.getRemindedAt(), a.getDecidedAt(), a.getReason(), a.getEscalationLevel(), t.getStatus().db());
     }
 

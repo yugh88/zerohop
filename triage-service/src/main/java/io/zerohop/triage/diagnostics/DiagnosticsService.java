@@ -83,8 +83,19 @@ public class DiagnosticsService {
         return Optional.of(new DiagnosticsResult(intent.diagnostics(), data, findings, recs, Optional.ofNullable(correction)));
     }
 
+    /** Does the named check hold for this employee? Used to answer the routing question before asking (question rules). */
+    public boolean holds(String source, String check, String employeeId) {
+        return switch (source) {
+            case IDENTITY -> identityCheck(check, identity.lookup(employeeId)) != null;
+            case ENDPOINT -> endpointCheck(check, endpoint.lookup(employeeId)) != null;
+            default -> throw new IllegalStateException("Unknown diagnostics source " + source);
+        };
+    }
+
     static Finding identityCheck(String check, IdentitySnapshot s) {
         return switch (check) {
+            case "vpn_entitled_not_locked" -> !s.vpnGroups().isEmpty() && !s.accountLocked()
+                    ? new Finding(check, "VPN entitlement present and account not locked", "info", Map.of("vpnGroups", s.vpnGroups())) : null;
             case "account_locked" -> s.accountLocked() ? new Finding(check, "Account locked", "warn", Map.of("accountLocked", true)) : null;
             case "no_vpn_entitlement" -> s.vpnGroups().isEmpty()
                     ? new Finding(check, "No VPN entitlement on account", "warn", Map.of("vpnGroups", List.of())) : null;
@@ -129,6 +140,9 @@ public class DiagnosticsService {
         data.put("pendingUpdates", s.pendingUpdates());
         data.put("batteryHealthPct", s.batteryHealthPct());
         data.put("thermalShutdowns7d", s.thermalShutdowns7d());
+        if (s.assetTag() != null) {
+            data.put("assetTag", s.assetTag());
+        }
         return data;
     }
 }

@@ -23,7 +23,7 @@ class AdminSettingsIT extends ApiTestBase {
     @BeforeEach
     void model() {
         when(ml.model()).thenReturn(Optional.of(new ModelInfo("m-1", List.of("vpn_connectivity"), Map.of("vpn_connectivity", 0.85), 0.5,
-                0.05, 0.95, Map.of("vpn_connectivity", 0.05), Map.of("accuracy", 0.946))));
+                0.05, 0.95, Map.of("vpn_connectivity", 0.05), Map.of("vpn_connectivity", 1.0), Map.of("accuracy", 0.946))));
     }
 
     ResultActions putAs(String who, Object body) throws Exception {
@@ -51,9 +51,11 @@ class AdminSettingsIT extends ApiTestBase {
         putAs(YUGH, Map.of("thresholdOverrides", Map.of("vpn_connectivity", 0.995))).andExpect(status().isBadRequest());
         putAs(YUGH, Map.of("thresholdOverrides", Map.of("vpn_connectivity", 0.9))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.thresholds[?(@.intent == 'vpn_connectivity')].effective").value(0.9));
-        // 0.9 now beats the model's 0.85, so a 0.87-confident text is no longer auto-routed
+        // 0.9 now beats the model's 0.85, so a 0.87-confident text is no longer auto-routed (Tessa has VPN access, so her
+        // own diagnostics only narrow the question; they don't answer it)
         classifyAs(Fixtures.classification("vpn_connectivity", 0.87, 0.85, 4));
-        postAs(ANANYA, "/api/intake/analyze", Map.of("text", "AnyConnect stuck")).andExpect(jsonPath("$.decision").value("ASK"));
+        postAs(io.zerohop.triage.support.TestData.TESSA, "/api/intake/analyze", Map.of("text", "AnyConnect stuck"))
+                .andExpect(jsonPath("$.decision").value("ASK"));
     }
 
     @Test
@@ -70,6 +72,13 @@ class AdminSettingsIT extends ApiTestBase {
         classifyAs(Fixtures.vpnConnectivity());
         postAs(ANANYA, "/api/intake/analyze", Map.of("text", "AnyConnect stuck")).andExpect(jsonPath("$.decision").value("TRIAGE"))
                 .andExpect(jsonPath("$.reason").value("assist"));
+    }
+
+    @Test
+    void queuePolicyIsValidatedAndAudited() throws Exception {
+        putAs(YUGH, Map.of("queuePolicy", "random")).andExpect(status().isBadRequest());
+        putAs(YUGH, Map.of("queuePolicy", "fifo")).andExpect(status().isOk()).andExpect(jsonPath("$.queuePolicy").value("fifo"))
+                .andExpect(jsonPath("$.audit[0].key").value("queuePolicy"));
     }
 
     @Test

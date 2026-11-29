@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.zerohop.triage.ml.MlClient;
+import io.zerohop.triage.ml.dto.AnalyzeResult;
 import io.zerohop.triage.ml.dto.Classification;
 import java.util.List;
 import java.util.Optional;
@@ -49,15 +50,24 @@ public abstract class ApiTestBase {
     void resetWorld() {
         clock.reset();
         TestData.reset(jdbc);
+        current = null;
         when(ml.classify(anyString())).thenReturn(Optional.empty());
+        // /v1/analyze is composed from the same fixtures as classify, KB search and similarity.
+        when(ml.analyze(anyString(), any(), anyInt())).thenAnswer(inv -> current == null ? Optional.empty()
+                : Optional.of(new AnalyzeResult(current, ml.searchKb(inv.getArgument(0), java.util.Map.of(), inv.getArgument(2)),
+                ml.similar(inv.getArgument(0), inv.getArgument(1)))));
         when(ml.searchKb(anyString(), anyMap(), anyInt())).thenReturn(List.of());
         when(ml.similar(anyString(), any())).thenReturn(List.of());
         when(ml.model()).thenReturn(Optional.empty());
         when(ml.available()).thenReturn(true);
     }
 
+    /** The ML answer for any text (null = ml-service unavailable). */
+    protected Classification current;
+
     protected void classifyAs(Classification c) {
-        when(ml.classify(anyString())).thenReturn(Optional.of(c));
+        current = c;
+        when(ml.classify(anyString())).thenReturn(Optional.ofNullable(c));
     }
 
     protected ResultActions postAs(String who, String url, Object body) throws Exception {

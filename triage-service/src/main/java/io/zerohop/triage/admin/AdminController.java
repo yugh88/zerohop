@@ -61,6 +61,8 @@ public class AdminController {
         out.put("thresholdOverrides", s.thresholdOverrides());
         out.put("treatmentShare", s.treatmentShare());
         out.put("pilotStart", s.pilotStart());
+        out.put("queuePolicy", settings.queuePolicy());
+        out.put("expectedWork", settings.expectedWork());
         out.put("pilotCategories", taxonomy.pilotCategories());
         out.put("thresholds", DashboardController.thresholds(info, s.thresholdOverrides(), taxonomy));
         out.put("mlAvailable", info.isPresent() && ml.available());

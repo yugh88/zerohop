@@ -16,7 +16,7 @@ const EXAMPLES = [
   'I need access to the lab VPN for a new project…',
   "I'm out of disk space and can't save files…",
 ];
-const DEBOUNCE_MS = 600;
+const DEBOUNCE_MS = 350;
 const MIN_CHARS = 8;
 
 function useDebounced<T>(value: T, ms: number): T {
@@ -165,6 +165,14 @@ function TreatmentForm() {
   const analysisFailed = debounced.length >= MIN_CHARS && analysis.isError && !analysis.data;
   // Any failure or a LEGACY decision quietly falls back to today's form (no error shown to the employee).
   const legacy = analysisFailed || a?.decision === 'LEGACY';
+
+  // Pre-fill what the diagnostics already know (e.g. asset tag), without overwriting anything typed.
+  useEffect(() => {
+    const prefill = a?.prefill;
+    if (prefill && Object.keys(prefill).length > 0) {
+      setValues((v) => ({ ...prefill, ...Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '')) }));
+    }
+  }, [a?.prefill]);
 
   useEffect(() => {
     if (a?.question && confirmedIntent && !a.question.options.some((o) => o.intent === confirmedIntent)) {
@@ -317,6 +325,11 @@ function TreatmentForm() {
                 </Button>
               )}
             </p>
+            {a.reason === 'diagnostics_disambiguated' && !a.check?.corrected && (
+              <p className={s.note}>
+                We checked your account and laptop, so there was no need to ask you which one it is.
+              </p>
+            )}
             {a.check?.corrected && (
               <p className={s.note}>
                 We checked your {a.check.source === 'identity' ? 'account' : 'laptop'}:{' '}
@@ -346,16 +359,7 @@ function TreatmentForm() {
               name="closest"
               value={confirmedIntent}
               onChange={(v) => setConfirmedIntent(v)}
-              options={a.question.options.map((o) => ({
-                value: o.intent,
-                label: o.suggested ? (
-                  <>
-                    {o.label} <span className={s.footnote}>· suggested from your account</span>
-                  </>
-                ) : (
-                  o.label
-                ),
-              }))}
+              options={a.question.options.map((o) => ({ value: o.intent, label: o.label }))}
             />
           </Card>
         )}

@@ -30,6 +30,32 @@ class ApprovalFlowIT extends ApiTestBase {
     }
 
     @Test
+    void erikApprovesFromTheNotificationWithoutSigningIn() throws Exception {
+        classifyAs(Fixtures.vpnNewAccess());
+        postAs(ANANYA, "/api/tickets", Map.of("text", "I need VPN access", "fields",
+                Map.of("vpn_profile", "Corporate (standard)", "business_reason", "Remote work"))).andExpect(status().isCreated());
+        JsonNode note = body(getAs(ERIK, "/api/approvals/notifications").andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].message").value("Ananya Iyer asks for Corporate (standard) VPN"))).get(0);
+        getAs(ANANYA, "/api/approvals/notifications").andExpect(status().isForbidden());
+        // A feed: the newest request first, and only as many as asked for (tokens are issued per returned item)
+        classifyAs(Fixtures.vpnNewAccess());
+        postAs(ANANYA, "/api/tickets", Map.of("text", "VPN access for the lab too", "fields",
+                Map.of("vpn_profile", "Engineering lab", "business_reason", "Lab work"))).andExpect(status().isCreated());
+        getAs(ERIK, "/api/approvals/notifications?limit=1").andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].message").value("Ananya Iyer asks for Engineering lab VPN"));
+        // No X-Demo-User header: the signed token is the credential
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("approved"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void vpnTicketBecomesAnApprovalThatErikApproves() throws Exception {
         classifyAs(Fixtures.vpnConnectivity());
         JsonNode analysis = body(postAs(ANANYA, "/api/intake/analyze", Map.of("text", "VPN won't connect from home since this morning"))

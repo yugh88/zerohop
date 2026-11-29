@@ -10,7 +10,8 @@ import java.util.List;
 /** docs/08 section 6 (plus {@code check}). In the control arm only analysisId, decision LEGACY, reason and arm are filled in. */
 public record AnalyzeResponse(String analysisId, DecisionType decision, String reason, Arm arm, boolean inPilot, boolean mlAvailable,
                               Prediction prediction, TeamRef routedTeam, Question question, List<FieldDef> fields, boolean privileged,
-                              PersonRef approver, List<GuidedFix> guidedFixes, List<Duplicate> duplicates, Check check) {
+                              PersonRef approver, List<GuidedFix> guidedFixes, List<Duplicate> duplicates, Check check,
+                              java.util.Map<String, String> prefill) {
 
     public record Prediction(String intent, String intentLabel, double confidence, double threshold, int evidenceTokens, List<Top> top,
                              List<Term> explanation, String modelVersion) {
@@ -28,7 +29,7 @@ public record AnalyzeResponse(String analysisId, DecisionType decision, String r
     public record Question(String prompt, List<Option> options) {
     }
 
-    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged, boolean suggested) {
+    public record Option(String intent, String label, List<FieldDef> fields, boolean privileged) {
     }
 
     /** What the read-only diagnostics found, shown to the employee before they send (treatment arm, AUTO only). */

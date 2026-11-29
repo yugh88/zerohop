@@ -77,3 +77,14 @@ export function statusTone(status: string): Tone {
       return 'accent';
   }
 }
+
+/** "Expected by Tue 14:00" (or the server's plain fallback, e.g. "within 1 working day"). */
+export function etaLabel(etaAt?: string | null, etaText?: string | null): string | null {
+  if (etaAt) {
+    const d = new Date(etaAt);
+    const day = d.toLocaleDateString(undefined, { weekday: 'short' });
+    const time = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', hour12: false });
+    return `Expected by ${day} ${time}`;
+  }
+  return etaText ? `Expected ${etaText}` : null;
+}

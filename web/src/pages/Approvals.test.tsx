@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApprovalCard } from './Approvals';
@@ -78,5 +78,48 @@ describe('Approval card', () => {
     await vi.waitFor(() =>
       expect(onDecided).toHaveBeenCalledWith(expect.stringContaining('Access was set up automatically')),
     );
+  });
+});
+
+describe('Notifications panel', () => {
+  it('approves from the notification action with its token', async () => {
+    const { Approvals } = await import('./Approvals');
+    mockApi([
+      {
+        method: 'GET',
+        path: '/demo/personas',
+        reply: () => ({
+          json: [{ id: 'u-mgr-1', name: 'Erik', title: null, roles: ['approver'], team: null, arm: null }],
+        }),
+      },
+      { method: 'GET', path: '/approvals', reply: () => ({ json: [approval] }) },
+      {
+        method: 'GET',
+        path: '/approvals/notifications',
+        reply: () => ({
+          json: [
+            {
+              approvalId: 7,
+              ref: 'ZH-10012',
+              message: 'Ananya Iyer asks for Engineering lab VPN',
+              approveToken: 'tok-a',
+              denyToken: 'tok-d',
+              expiresAt: new Date().toISOString(),
+            },
+          ],
+        }),
+      },
+      {
+        method: 'POST',
+        path: '/approvals/act',
+        reply: () => ({ json: { ...approval, status: 'approved', ticketStatus: 'resolved' } }),
+      },
+    ]);
+    renderInSession(<Approvals />, erik, '/approvals');
+    expect(await screen.findByText(/Ananya Iyer asks for Engineering lab VPN/)).toBeInTheDocument();
+    const panel = screen.getByRole('heading', { name: /Notifications/ }).parentElement!;
+    await userEvent.click(within(panel).getByRole('button', { name: 'Approve' }));
+    await vi.waitFor(() => expect(calls.find((c) => c.url === '/api/approvals/act')?.body).toEqual({ token: 'tok-a' }));
+    expect(await screen.findByText(/Approved from the notification/)).toBeInTheDocument();
   });
 });

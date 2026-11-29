@@ -7,7 +7,15 @@ import java.util.Optional;
 public interface Directory {
     Optional<Person> find(String id);
 
+    /** One query for many people (list screens). */
+    List<Person> findAll(java.util.Collection<String> ids);
+
     Optional<Person> managerOf(String personId);
+
+    /** The named backup approver of {@code personId}, if any. */
+    default Optional<Person> delegateOf(String personId) {
+        return find(personId).map(Person::getDelegateId).flatMap(this::find);
+    }
 
     /** Agents of a resolver team, ordered by id. */
     List<Person> agentsOf(String team);

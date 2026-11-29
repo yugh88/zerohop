@@ -20,12 +20,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class TicketController {
     private final TicketService service;
     private final TicketQueryService queries;
+    private final QueueService queue;
     private final CurrentUser currentUser;
 
-    public TicketController(TicketService service, TicketQueryService queries, CurrentUser currentUser) {
+    public TicketController(TicketService service, TicketQueryService queries, QueueService queue, CurrentUser currentUser) {
         this.service = service;
         this.queries = queries;
+        this.queue = queue;
         this.currentUser = currentUser;
+    }
+
+    /** Claims the next ticket by the team's dispatch order (size-aware with SLA guard for treatment, FIFO for control). */
+    @PostMapping("/next")
+    @PreAuthorize("hasRole('agent')")
+    public TicketView takeNext() {
+        var agent = currentUser.require();
+        return service.get(queue.takeNext(agent).getId(), agent);
     }
 
     /** 201 for a new ticket; 200 with the original ticket when the Idempotency-Key was already used. */
@@ -40,8 +50,8 @@ public class TicketController {
     @GetMapping
     public PageView<TicketView> list(@RequestParam(defaultValue = "mine") String scope, @RequestParam(required = false) String status,
                                      @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
-                                     @RequestParam(defaultValue = "25") int size) {
-        return queries.list(currentUser.require(), scope, status, q, page, size);
+                                     @RequestParam(defaultValue = "25") int size, @RequestParam(required = false) String after) {
+        return queries.list(currentUser.require(), scope, status, q, page, size, after);
     }
 
     @GetMapping("/{id}")

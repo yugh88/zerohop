@@ -20,6 +20,7 @@ triage:
   database:
     url: jdbc:postgresql://postgres:5432/zerohop?stringtype=unspecified
     existingSecret: zerohop-db       # keys: username, password
+  approvalActionSecret: zerohop-approvals   # key: action-secret (HMAC for approve/deny links in notifications)
 
 ml:
   replicas: 2

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Single source of truth for categories, intents and resolver teams. Read by triage-service (Java) and ml-service (Python). Change it here only.",
+  "description": "Single source of truth for categories, intents and resolver teams. Read by triage-service (Java) and ml-service (Python). Change it here only. expectedWorkH: starting estimate of hands-on work per intent (hours) for size-aware queue order; refreshed weekly from resolved tickets.",
   "pilotCategories": ["vpn_access", "laptop_performance"],
   "routing": {"triageTeam": "service_desk", "securityTeam": "security_ops", "fallbackCategory": "other_unclear", "provisioningFallbackTeam": "iam_access"},
   "teams": [
@@ -26,9 +26,9 @@
     {"key": "other_unclear", "label": "Other / unclear", "legacyTeam": "service_desk"}
   ],
   "intents": [
-    {"key": "password_reset", "label": "Password reset / account locked", "category": "password_reset", "team": "iam_access",
+    {"key": "password_reset", "label": "Password reset / account locked", "category": "password_reset", "team": "iam_access", "expectedWorkH": 0.5,
      "privileged": false, "pilot": false, "question": "I can't sign in, or my password/account is locked", "fields": []},
-    {"key": "vpn_new_access", "label": "New VPN access", "category": "vpn_access", "team": "iam_access",
+    {"key": "vpn_new_access", "label": "New VPN access", "category": "vpn_access", "team": "iam_access", "expectedWorkH": 1.0,
      "privileged": true, "pilot": true, "question": "I need VPN access I don't have yet",
      "approval": {"approver": "manager", "action": "vpn.grant"}, "diagnostics": "identity",
      "fields": [
@@ -36,34 +36,41 @@
        {"key": "business_reason", "label": "Business reason", "kind": "text", "required": true},
        {"key": "needed_until", "label": "Needed until (optional)", "kind": "date", "required": false}
      ]},
-    {"key": "vpn_connectivity", "label": "VPN not connecting", "category": "vpn_access", "team": "network_ops",
+    {"key": "vpn_connectivity", "label": "VPN not connecting", "category": "vpn_access", "team": "network_ops", "expectedWorkH": 2.0,
      "privileged": false, "pilot": true, "question": "I have VPN but it won't connect or keeps dropping", "diagnostics": "identity",
      "diagnosticRules": [{"check": "account_locked", "correctTo": "password_reset"}, {"check": "no_vpn_entitlement", "correctTo": "vpn_new_access"}],
      "fields": [
        {"key": "error_message", "label": "Error message, if any", "kind": "text", "required": false},
        {"key": "network", "label": "Where are you connecting from?", "kind": "select", "options": ["Home Wi-Fi", "Mobile hotspot", "Hotel / public Wi-Fi", "Office"], "required": true}
      ]},
-    {"key": "vpn_mfa", "label": "VPN MFA / token problem", "category": "vpn_access", "team": "iam_access",
+    {"key": "vpn_mfa", "label": "VPN MFA / token problem", "category": "vpn_access", "team": "iam_access", "expectedWorkH": 0.5,
      "privileged": false, "pilot": true, "question": "My authenticator / MFA code for VPN isn't working", "diagnostics": "identity",
      "diagnosticRules": [{"check": "account_locked", "correctTo": "password_reset"}, {"check": "no_mfa_method", "recommend": "mfa_reregistration"}], "fields": []},
-    {"key": "laptop_slow", "label": "Laptop slow / freezing", "category": "laptop_performance", "team": "euc_support",
+    {"key": "laptop_slow", "label": "Laptop slow / freezing", "category": "laptop_performance", "team": "euc_support", "expectedWorkH": 2.0,
      "privileged": false, "pilot": true, "question": "It's slow, freezing or apps hang", "diagnostics": "endpoint",
      "diagnosticRules": [{"check": "hardware_fault_signs", "correctTo": "laptop_hardware"}, {"check": "long_uptime", "recommend": "restart"}, {"check": "low_disk", "recommend": "disk_cleanup"}, {"check": "pending_updates", "recommend": "install_updates"}],
      "fields": [{"key": "since_when", "label": "Since when?", "kind": "select", "options": ["Today", "This week", "Longer"], "required": true}]},
-    {"key": "laptop_hardware", "label": "Laptop hardware fault", "category": "laptop_performance", "team": "hardware_services",
+    {"key": "laptop_hardware", "label": "Laptop hardware fault", "category": "laptop_performance", "team": "hardware_services", "expectedWorkH": 5.0,
      "privileged": false, "pilot": true, "question": "Something physical: battery, screen, keyboard, overheating", "diagnostics": "endpoint",
-     "fields": [{"key": "asset_tag", "label": "Asset tag (sticker under the laptop), optional", "kind": "text", "required": false}]},
-    {"key": "laptop_disk", "label": "Disk full / storage", "category": "laptop_performance", "team": "euc_support",
+     "fields": [{"key": "asset_tag", "label": "Asset tag (sticker under the laptop), optional", "kind": "text", "required": false, "prefillFrom": "assetTag"}]},
+    {"key": "laptop_disk", "label": "Disk full / storage", "category": "laptop_performance", "team": "euc_support", "expectedWorkH": 0.5,
      "privileged": false, "pilot": true, "question": "I'm out of disk space", "diagnostics": "endpoint",
      "diagnosticRules": [{"check": "low_disk", "recommend": "disk_cleanup"}], "fields": []},
-    {"key": "software_install", "label": "Software installation", "category": "software_installation", "team": "software_packaging",
+    {"key": "software_install", "label": "Software installation", "category": "software_installation", "team": "software_packaging", "expectedWorkH": 1.5,
      "privileged": true, "pilot": false, "question": "I need software installed", "fields": []},
-    {"key": "travel_expense", "label": "Travel expense question", "category": "travel_expense", "team": "finance_te",
+    {"key": "travel_expense", "label": "Travel expense question", "category": "travel_expense", "team": "finance_te", "expectedWorkH": 1.5,
      "privileged": false, "pilot": false, "question": "A travel or expense claim question", "fields": []},
-    {"key": "finance_access", "label": "Finance system access", "category": "finance_system_access", "team": "finance_systems",
+    {"key": "finance_access", "label": "Finance system access", "category": "finance_system_access", "team": "finance_systems", "expectedWorkH": 2.0,
      "privileged": true, "pilot": false, "question": "Access to a finance system (SAP, Concur admin, ...)", "fields": []},
-    {"key": "email_issue", "label": "Email problem", "category": "email_issue", "team": "messaging",
+    {"key": "email_issue", "label": "Email problem", "category": "email_issue", "team": "messaging", "expectedWorkH": 1.0,
      "privileged": false, "pilot": false, "question": "Outlook / mailbox / calendar problem", "fields": []}
+  ],
+  "questionRules": [
+    {"requires": ["vpn_new_access"], "anyOf": ["vpn_connectivity", "vpn_mfa"], "source": "identity", "check": "no_vpn_entitlement", "decide": "vpn_new_access"},
+    {"requires": ["vpn_new_access", "vpn_connectivity"], "source": "identity", "check": "vpn_entitled_not_locked", "drop": ["vpn_new_access"]},
+    {"requires": ["vpn_mfa"], "minOptions": 2, "source": "identity", "check": "no_mfa_method", "decide": "vpn_mfa"},
+    {"requires": ["laptop_hardware", "laptop_slow"], "source": "endpoint", "check": "hardware_fault_signs", "decide": "laptop_hardware"},
+    {"requires": ["laptop_disk", "laptop_slow"], "source": "endpoint", "check": "low_disk", "decide": "laptop_disk"}
   ],
   "rerouteReasons": [
     {"key": "wrong_intent", "label": "Ticket is about something else"},

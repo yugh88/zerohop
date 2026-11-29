@@ -35,6 +35,8 @@ public class Approval {
     private Instant remindedAt;
     @Column(name = "decided_at")
     private Instant decidedAt;
+    @Column(name = "delegated_at")
+    private Instant delegatedAt;
     @Column(columnDefinition = "text")
     private String reason;
     @Convert(converter = JsonMapConverter.class)
@@ -79,6 +81,7 @@ public class Approval {
     public Instant getRemindedAt() { return remindedAt; }
     public void setRemindedAt(Instant remindedAt) { this.remindedAt = remindedAt; }
     public Instant getDecidedAt() { return decidedAt; }
+    public Instant getDelegatedAt() { return delegatedAt; }
     public String getReason() { return reason; }
     public Map<String, Object> getChecks() { return checks == null ? Map.of() : checks; }
 }

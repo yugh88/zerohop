@@ -38,8 +38,10 @@ class IntakeFlowIT extends ApiTestBase {
                 .andExpect(jsonPath("$.status").value("queued"))
                 .andExpect(jsonPath("$.team.label").value("Network Operations")));
         long id = created.get("id").asLong();
-        // the analysis' classification was reused: ml-service called once for analyze only
-        org.mockito.Mockito.verify(ml, org.mockito.Mockito.times(1)).classify(org.mockito.ArgumentMatchers.anyString());
+        // one ML round trip for the analysis; creation reused it (no classify call)
+        org.mockito.Mockito.verify(ml, org.mockito.Mockito.times(1)).analyze(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyInt());
+        org.mockito.Mockito.verify(ml, org.mockito.Mockito.never()).classify(org.mockito.ArgumentMatchers.anyString());
 
         // Double submit with the same key -> 200 and the same ticket
         mvc.perform(MockMvcRequestBuilders.post("/api/tickets").header("X-Demo-User", TESSA).header("Idempotency-Key", idem)
@@ -60,8 +62,8 @@ class IntakeFlowIT extends ApiTestBase {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("closed")).andExpect(jsonPath("$.csat").value(5));
 
         List<String> types = jdbc.queryForList("select type from ticket_events where ticket_id = ? order by id", String.class, id);
-        assertThat(types).containsExactly("created", "classified", "routed", "diagnostics_attached", "assigned", "claimed", "resolved",
-                "confirmed");
+        assertThat(types).containsExactly("created", "ticket_status_notified", "classified", "routed", "diagnostics_attached", "assigned",
+                "claimed", "ticket_status_notified", "resolved", "ticket_status_notified", "confirmed", "ticket_status_notified");
         List<String> outbox = jdbc.queryForList("select type from outbox where aggregate_id = ? order by id", String.class, id);
         assertThat(outbox).isEqualTo(types);
 

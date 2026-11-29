@@ -183,17 +183,19 @@ class ApprovalServiceTest extends ServiceTestBase {
     }
 
     @Test
-    void reminderAtEightHoursAndEscalationAtTwentyFourHours() {
+    void reminderAtFourHoursAndEscalationAtTwentyFourHours() {
         TicketView t = requestAccess(ANANYA, "Corporate (standard)");
         long id = approvalOf(t);
-        clock.advance(Duration.ofHours(7).plusMinutes(59));
+        clock.advance(Duration.ofHours(3).plusMinutes(59));
         assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(0, 0));
-        clock.advance(Duration.ofMinutes(1));
+        clock.advance(Duration.ofMinutes(1)); // v1.1: reminder at 4 h
         assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(1, 0));
         assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(0, 0)); // idempotent
         assertThat(repo.findById(id).orElseThrow().getRemindedAt()).isNotNull();
 
-        clock.advance(Duration.ofHours(16));
+        clock.advance(Duration.ofHours(8)); // 12 h: Erik has no named delegate, so nothing changes
+        assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(0, 0));
+        clock.advance(Duration.ofHours(12));
         assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(0, 1));
         assertThat(timers.runOnce()).isEqualTo(new ApprovalTimers.Result(0, 0));
         Approval a = repo.findById(id).orElseThrow();

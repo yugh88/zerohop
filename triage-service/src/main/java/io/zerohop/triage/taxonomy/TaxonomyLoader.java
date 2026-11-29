@@ -22,7 +22,7 @@ public class TaxonomyLoader {
     static final String RESOURCE = "/taxonomy.json";
 
     record Raw(int version, List<String> pilotCategories, RoutingTeams routing, List<Team> teams, List<Category> categories,
-               List<Intent> intents, List<RerouteReason> rerouteReasons) {
+               List<Intent> intents, List<RerouteReason> rerouteReasons, List<QuestionRule> questionRules) {
     }
 
     @Bean
@@ -53,6 +53,6 @@ public class TaxonomyLoader {
         ObjectMapper mapper = new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         Raw raw = mapper.readValue(in, Raw.class);
         return new Taxonomy(raw.version(), raw.pilotCategories(), raw.routing(), raw.teams(), raw.categories(), raw.intents(),
-                raw.rerouteReasons());
+                raw.rerouteReasons(), raw.questionRules());
     }
 }

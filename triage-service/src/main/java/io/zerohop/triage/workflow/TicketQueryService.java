@@ -28,15 +28,23 @@ public class TicketQueryService {
     private final TicketRepository tickets;
     private final TicketViews views;
     private final Taxonomy taxonomy;
+    private final QueueService queue;
 
-    public TicketQueryService(TicketRepository tickets, TicketViews views, Taxonomy taxonomy) {
+    public TicketQueryService(TicketRepository tickets, TicketViews views, Taxonomy taxonomy, QueueService queue) {
         this.tickets = tickets;
         this.views = views;
         this.taxonomy = taxonomy;
+        this.queue = queue;
     }
 
     @Transactional(readOnly = true)
     public PageView<TicketView> list(Person viewer, String scope, String status, String q, int page, int size) {
+        return list(viewer, scope, status, q, page, size, null);
+    }
+
+    /** {@code after} = keyset cursor "createdAtMillis_id" from a previous page's {@code next} (time-ordered scopes only). */
+    @Transactional(readOnly = true)
+    public PageView<TicketView> list(Person viewer, String scope, String status, String q, int page, int size, String after) {
         String s = scope == null ? "mine" : scope;
         List<Specification<Ticket>> specs = new ArrayList<>();
         Sort sort;
@@ -92,11 +100,47 @@ public class TicketQueryService {
                 specs.add((root, query, cb) -> cb.like(cb.lower(root.get("text")), like, '\\'));
             }
         }
+        int pageSize = Math.max(1, Math.min(size, MAX_SIZE));
+        if (after != null && !after.isBlank() && !"team".equals(s) && !"triage".equals(s)) {
+            String[] parts = after.split("_", 2);
+            java.time.Instant at;
+            long afterId;
+            try {
+                at = java.time.Instant.ofEpochMilli(Long.parseLong(parts[0]));
+                afterId = Long.parseLong(parts[1]);
+            } catch (RuntimeException e) {
+                throw ApiException.badRequest("Invalid cursor");
+            }
+            specs.add((root, query, cb) -> cb.or(cb.lessThan(root.get("createdAt"), at),
+                    cb.and(cb.equal(root.get("createdAt"), at), cb.lessThan(root.get("id"), afterId))));
+            Specification<Ticket> keyset = (root, query, cb) -> cb.and(specs.stream()
+                    .map(x -> x.toPredicate(root, query, cb)).toArray(Predicate[]::new));
+            List<Ticket> rows = tickets.findBy(keyset, f -> f.sortBy(Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")))
+                    .limit(pageSize + 1).all());
+            return keysetPage(rows, pageSize, viewer);
+        }
         Specification<Ticket> spec = (root, query, cb) -> cb.and(specs.stream()
                 .map(x -> x.toPredicate(root, query, cb)).toArray(Predicate[]::new));
-        int pageSize = Math.max(1, Math.min(size, MAX_SIZE));
+        if ("team".equals(s)) {
+            // Team queues (open tickets of one team, hundreds at most) are ordered by the dispatch policy in memory.
+            List<Ticket> ordered = queue.order(tickets.findAll(spec));
+            int from = Math.min(Math.max(page, 0) * pageSize, ordered.size());
+            List<TicketView> items = views.rows(ordered.subList(from, Math.min(from + pageSize, ordered.size())), viewer);
+            return new PageView<>(items, Math.max(page, 0), pageSize, ordered.size());
+        }
         Page<Ticket> result = tickets.findAll(spec, PageRequest.of(Math.max(page, 0), pageSize, sort.and(Sort.by("id"))));
-        return new PageView<>(result.getContent().stream().map(t -> views.row(t, viewer)).toList(), result.getNumber(), pageSize,
-                result.getTotalElements());
+        String next = null;
+        if (!"team".equals(s) && !"triage".equals(s) && result.hasNext() && !result.getContent().isEmpty()) {
+            Ticket last = result.getContent().get(result.getContent().size() - 1);
+            next = last.getCreatedAt().toEpochMilli() + "_" + last.getId();
+        }
+        return new PageView<>(views.rows(result.getContent(), viewer), result.getNumber(), pageSize, result.getTotalElements(), next);
+    }
+
+    private PageView<TicketView> keysetPage(List<Ticket> rows, int pageSize, Person viewer) {
+        boolean more = rows.size() > pageSize;
+        List<Ticket> page = more ? rows.subList(0, pageSize) : rows;
+        String next = more ? page.get(page.size() - 1).getCreatedAt().toEpochMilli() + "_" + page.get(page.size() - 1).getId() : null;
+        return new PageView<>(views.rows(page, viewer), 0, pageSize, -1, next);
     }
 }

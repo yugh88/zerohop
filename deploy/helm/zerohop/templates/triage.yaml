@@ -42,6 +42,8 @@ spec:
               valueFrom: { secretKeyRef: { name: {{ .Values.triage.database.existingSecret }}, key: username } }
             - name: SPRING_DATASOURCE_PASSWORD
               valueFrom: { secretKeyRef: { name: {{ .Values.triage.database.existingSecret }}, key: password } }
+            - name: APPROVAL_ACTION_SECRET
+              valueFrom: { secretKeyRef: { name: {{ .Values.triage.approvalActionSecret }}, key: action-secret } }
             - { name: ML_BASE_URL, value: "http://{{ include "zerohop.name" . }}-ml:8000" }
             - { name: ZEROHOP_TAXONOMY_PATH, value: /config/taxonomy.json }
             {{- range $k, $v := .Values.triage.env }}

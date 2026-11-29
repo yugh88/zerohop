@@ -1,10 +1,10 @@
 {
-  "model_version": "tfidf-lr+svm-20261129-s7",
+  "model_version": "tfidf-lr+svm-20261130-s7",
   "train_size": 25200,
   "calibration_size": 5400,
   "test_size": 5400,
   "label_noise_in_training": 0.03,
-  "train_seconds": 19.16,
+  "train_seconds": 19.4,
   "temperature": 0.5369294467676459,
   "accuracy": 0.9462962962962963,
   "macro_f1": 0.9122011599487643,

@@ -21,3 +21,5 @@ export {
   ui,
   useToast,
 } from './legacy';
+export { Avatar, initials } from './Avatar';
+export { Badge } from './Badge';

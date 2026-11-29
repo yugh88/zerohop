@@ -36,7 +36,7 @@ describe('Persona switcher', () => {
     renderApp();
     expect(await screen.findByRole('heading', { name: "What's going on?" })).toBeInTheDocument();
     expect(calls.find((c) => c.url === '/api/me')?.headers['X-Demo-User']).toBe('u-emp-6');
-    expect(screen.getByText('Demo environment: simulated data')).toBeInTheDocument();
+    expect(screen.getByText('Demo · simulated data')).toBeInTheDocument();
     expect(screen.queryByLabelText(/Category/)).not.toBeInTheDocument(); // treatment: free text first
 
     await userEvent.selectOptions(screen.getByLabelText('Viewing as'), 'u-emp-1');

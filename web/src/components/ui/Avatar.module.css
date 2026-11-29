@@ -1,0 +1,46 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff8f2;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 14px rgba(120, 72, 48, 0.18);
+}
+.sm {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+.md {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+.lg {
+  width: 52px;
+  height: 52px;
+  font-size: 17px;
+}
+.terracotta {
+  background: linear-gradient(150deg, #c56a42, #93391f);
+}
+.indigo {
+  background: linear-gradient(150deg, #6f73d6, #3c3fb5);
+}
+.rose {
+  background: linear-gradient(150deg, #c97a8e, #8f3f58);
+}
+.sage {
+  background: linear-gradient(150deg, #6f9c7d, #3f7a55);
+}
+.amber {
+  background: linear-gradient(150deg, #c99236, #8a5300);
+}
+.plum {
+  background: linear-gradient(150deg, #9a72b8, #5f3d7d);
+}

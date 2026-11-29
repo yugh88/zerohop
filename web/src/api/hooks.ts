@@ -43,8 +43,9 @@ export const usePersonas = () =>
     retry: false,
   });
 
-export const useTickets = (scope: string, opts: { status?: string; poll?: boolean } = {}) =>
+export const useTickets = (scope: string, opts: { status?: string; poll?: boolean; enabled?: boolean } = {}) =>
   useQuery({
+    enabled: opts.enabled ?? true,
     queryKey: keys.tickets(scope, opts.status),
     queryFn: () =>
       api<Page<Ticket>>(

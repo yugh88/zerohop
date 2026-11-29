@@ -231,7 +231,7 @@ function TreatmentForm() {
             <h1>Added to {followedUp}</h1>
             <p className={s.ref}>The team working on it can see your update. No new request was created.</p>
             <div className={s.actions}>
-              <Button variant="ghost" onClick={reset}>
+              <Button variant="link" onClick={reset}>
                 Ask about something else
               </Button>
             </div>
@@ -320,7 +320,7 @@ function TreatmentForm() {
                     : ''}
               </span>
               {a.prediction && a.decision === 'AUTO' && (
-                <Button variant="ghost" size="small" aria-expanded={showWhy} onClick={() => setShowWhy((x) => !x)}>
+                <Button variant="link" size="small" aria-expanded={showWhy} onClick={() => setShowWhy((x) => !x)}>
                   Why?
                 </Button>
               )}
@@ -483,7 +483,7 @@ function FixCard({
         ))}
       </ol>
       {fix.steps.length > 3 && !all && (
-        <Button variant="ghost" size="small" onClick={() => setAll(true)}>
+        <Button variant="link" size="small" onClick={() => setAll(true)}>
           Show all {fix.steps.length} steps
         </Button>
       )}
@@ -496,7 +496,7 @@ function FixCard({
         <Button variant="primary" disabled={busy} onClick={onFixed}>
           That fixed it
         </Button>
-        <Button variant="ghost" onClick={onDismiss}>
+        <Button variant="link" onClick={onDismiss}>
           I still need help
         </Button>
       </div>

@@ -94,7 +94,7 @@ export function Ops() {
         <Modal title="Turn on the kill switch?" onClose={() => setConfirmKill(false)}>
           <p>All pilot routing returns to today's process immediately.</p>
           <ModalActions>
-            <Button variant="ghost" onClick={() => setConfirmKill(false)}>
+            <Button variant="link" onClick={() => setConfirmKill(false)}>
               Cancel
             </Button>
             <Button

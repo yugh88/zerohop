@@ -1,27 +1,74 @@
-/* docs/09 section 2 */
+/* v1.2 "warm glass" design tokens (REDESIGN_PROMPT section 1; mockups in docs/design/mockups.pdf). */
 :root {
-  --bg: #f7f7f5;
-  --surface: #ffffff;
-  --surface-2: #fbfbfa;
-  --border: #e6e4df;
-  --border-strong: #d6d3cc;
-  --text: #1d1c1a;
-  --text-2: #5f5b55;
-  --text-3: #8b867e;
-  --accent: #2459d6;
-  --accent-weak: #eaf0fd;
-  --focus: #2459d6;
-  --ok: #1d7a46;
-  --ok-weak: #e7f4ec;
-  --warn: #9a5b00;
-  --warn-weak: #fbf1e1;
-  --bad: #b3261e;
-  --bad-weak: #fbeceb;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(20, 18, 15, 0.04), 0 1px 1px rgba(20, 18, 15, 0.03);
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* ground */
+  --bg-1: #f7e9df;
+  --bg-2: #f2dccd;
+  --bg-3: #eed6cb;
+  --bg: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+  --orb-apricot: #f4b99a;
+  --orb-rose: #e9b8c2;
+  --orb-lilac: #d9cdee;
+  /* glass */
+  --glass: rgba(255, 251, 248, 0.62);
+  --glass-strong: rgba(255, 251, 248, 0.92);
+  --glass-opaque: rgba(255, 251, 248, 0.94);
+  --glass-edge: rgba(255, 255, 255, 0.8);
+  --glass-blur: blur(18px) saturate(150%);
+  --shadow-glass: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 34px rgba(120, 72, 48, 0.1),
+    0 2px 6px rgba(120, 72, 48, 0.05);
+  --shadow-pop: 0 24px 60px rgba(120, 72, 48, 0.18);
+  --row-fill: rgba(255, 255, 255, 0.55);
+  --row-fill-hover: rgba(255, 255, 255, 0.78);
+  --field: rgba(255, 255, 255, 0.82);
+  /* ink */
+  --ink: #2a1e18;
+  --ink-2: #3e2d24;
+  --ink-3: #5c463a;
+  --ink-4: #735a4d; /* 4.6:1 on the darkest ground, 5.5:1 on glass */
+  --ink-faint: #b9a193; /* decorative only, never text */
+  --line: rgba(42, 30, 24, 0.09);
+  --line-soft: rgba(42, 30, 24, 0.06);
+  --line-strong: rgba(42, 30, 24, 0.14);
+  /* roles. The light end of the terracotta is darkened from #c8653a (3.6:1) to #b0532d so cream text keeps 4.5:1
+     across the whole gradient; --accent from #b4532a (4.3:1 on glass) to #a34a25 (D79). */
+  --primary-a: #b0532d;
+  --primary-b: #93391f;
+  --primary: linear-gradient(150deg, var(--primary-a), var(--primary-b));
+  --primary-glow: 0 10px 24px rgba(169, 72, 42, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --primary-text: #fff6ef;
+  --accent: #a34a25;
+  --accent-strong: #8e3e1d;
+  --accent-weak: rgba(180, 83, 42, 0.1);
+  --cocoa: linear-gradient(150deg, #3a2a22, #1e1511);
+  --cream: #fbe3d2;
+  --cream-2: #e6cfc1;
+  --dark-card: rgba(42, 30, 24, 0.86);
+  --ok: #3f7a55;
+  --ok-text: #245238;
+  --ok-weak: rgba(214, 236, 221, 0.85);
+  --warn: #a3660b;
+  --warn-text: #6e3f0a;
+  --warn-weak: rgba(250, 226, 190, 0.85);
+  --bad: #a8322a;
+  --bad-text: #8c1d17;
+  --bad-weak: rgba(250, 215, 210, 0.9);
+  /* data viz */
+  --viz-baseline: #9a8e80;
+  --viz-comparison: #c27c0e;
+  --viz-pilot: #3c3fb5;
+  --viz-comparison-text: #8a5300;
+  --viz-pilot-weak: rgba(60, 63, 181, 0.14);
+  --viz-pilot-2: #8f91e0;
+  /* shape */
+  --r-xl: 24px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 11px;
+  --r-pill: 999px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-accent: 'Instrument Serif', Georgia, serif; /* italic; exactly two places (styles.serif.test.ts) */
   --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -29,9 +76,21 @@
   --s5: 24px;
   --s6: 32px;
   --s7: 48px;
-  /* chart series (docs/09 section 5) */
-  --series-baseline: #9a958c;
-  --series-control: #c27c0e;
-  --series-treatment: #2459d6;
-  --motion: 120ms ease-out;
+
+  /* v1.1 names, kept as aliases of the new palette so every screen renders during the restyle */
+  --surface: var(--glass-strong);
+  --surface-2: var(--row-fill);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --text: var(--ink);
+  --text-2: var(--ink-3);
+  --text-3: var(--ink-4);
+  --focus: var(--accent);
+  --radius: var(--r-lg);
+  --radius-sm: var(--r-sm);
+  --shadow: var(--shadow-glass);
+  --series-baseline: var(--viz-baseline);
+  --series-control: var(--viz-comparison);
+  --series-treatment: var(--viz-pilot);
+  --motion: 160ms var(--ease);
 }

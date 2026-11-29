@@ -352,7 +352,7 @@ export function RerouteModal({ ticket, onClose }: { ticket: Ticket; onClose: () 
         {(id) => <TextArea id={id} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />}
       </Field>
       <ModalActions>
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="link" onClick={onClose}>
           Cancel
         </Button>
         <Button
@@ -384,7 +384,7 @@ function ResolveModal({ ticket, onClose }: { ticket: Ticket; onClose: () => void
         {(id) => <TextArea id={id} rows={3} value={resolution} onChange={(e) => setResolution(e.target.value)} />}
       </Field>
       <ModalActions>
-        <Button variant="ghost" onClick={onClose}>
+        <Button variant="link" onClick={onClose}>
           Cancel
         </Button>
         <Button

@@ -74,7 +74,7 @@ function RequestDrawer({ id, onClose }: { id: number; onClose: () => void }) {
             </p>
           )}
         </div>
-        <Button variant="ghost" onClick={onClose} aria-label="Close details">
+        <Button variant="link" onClick={onClose} aria-label="Close details">
           Close
         </Button>
       </div>
@@ -155,7 +155,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
         </div>
       )}
       {can('reopen') && !can('confirm') && !reopening && (
-        <Button variant="ghost" onClick={() => setReopening(true)}>
+        <Button variant="link" onClick={() => setReopening(true)}>
           Not fixed after all? Reopen
         </Button>
       )}
@@ -174,7 +174,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
                 >
                   Reopen request
                 </Button>
-                <Button variant="ghost" onClick={() => setReopening(false)}>
+                <Button variant="link" onClick={() => setReopening(false)}>
                   Never mind
                 </Button>
               </div>
@@ -183,7 +183,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
         </Field>
       )}
       {can('cancel') && (
-        <Button variant="ghost" className="" onClick={() => act.mutate({ action: 'cancel' })}>
+        <Button variant="link" className="" onClick={() => act.mutate({ action: 'cancel' })}>
           Cancel this request
         </Button>
       )}

@@ -80,7 +80,7 @@ function NotificationsPanel({ onDecided }: { onDecided: (approvalId: number, rec
                       >
                         Deny
                       </Button>
-                      <Button variant="ghost" onClick={() => setDenying(null)}>
+                      <Button variant="link" onClick={() => setDenying(null)}>
                         Back
                       </Button>
                     </div>
@@ -194,7 +194,7 @@ export function ApprovalCard({ approval: a, onDecided }: { approval: Approval; o
                   >
                     Deny request
                   </Button>
-                  <Button variant="ghost" onClick={() => setDenying(false)}>
+                  <Button variant="link" onClick={() => setDenying(false)}>
                     Back
                   </Button>
                 </div>

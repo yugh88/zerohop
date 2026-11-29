@@ -1,53 +1,9 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ButtonHTMLAttributes,
-  type ReactNode,
-} from 'react';
-import type { TimelineEntry } from '../api/types';
-import { relativeTime, statusTone, STATUS_LABEL, type Tone } from '../lib/format';
-import s from './ui.module.css';
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import type { TimelineEntry } from '../../api/types';
+import { relativeTime, statusTone, STATUS_LABEL, type Tone } from '../../lib/format';
+import s from './legacy.module.css';
 
-const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
-
-export function Button({
-  variant = 'secondary',
-  size,
-  className,
-  ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'small';
-}) {
-  return (
-    <button
-      type="button"
-      className={cx(
-        s.button,
-        variant === 'primary' && s.primary,
-        variant === 'ghost' && s.ghost,
-        variant === 'danger' && s.danger,
-        size === 'small' && s.small,
-        className,
-      )}
-      {...rest}
-    />
-  );
-}
-
-export function Card({ title, children, className }: { title?: ReactNode; children: ReactNode; className?: string }) {
-  return (
-    <section className={cx(s.card, className)}>
-      {title && <h2 className={s.cardTitle}>{title}</h2>}
-      {children}
-    </section>
-  );
-}
+import { cx } from './cx';
 
 export function Pill({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return <span className={cx(s.pill, s[tone])}>{children}</span>;
@@ -228,7 +184,6 @@ export function timelineItems(entries: TimelineEntry[], sentence: (e: TimelineEn
 }
 
 export const ui = s;
-export { cx };
 
 // ---------------------------------------------------------------- toasts
 

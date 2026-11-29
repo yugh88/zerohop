@@ -28,7 +28,7 @@ export function Confirmation({ ticket, onAnother }: { ticket: Ticket; onAnother:
         <Timeline items={items} />
         <div className={s.actions}>
           <Link to="/requests">See my requests</Link>
-          <Button variant="ghost" onClick={onAnother}>
+          <Button variant="link" onClick={onAnother}>
             Ask about something else
           </Button>
         </div>

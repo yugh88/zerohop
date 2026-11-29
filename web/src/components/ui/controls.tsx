@@ -109,7 +109,7 @@ export function ProgressRing({
   const v = Math.max(0, Math.min(1, value));
   return (
     <span
-      className={cx(s.ring, s[`ring_${tone}`])}
+      className={cx(s.ring, s[`ring${tone[0]!.toUpperCase()}${tone.slice(1)}`])}
       role="img"
       aria-label={label}
       style={{ '--v': `${v * 360}deg`, '--size': `${size}px`, '--t': `${thickness}px` } as CSSProperties}

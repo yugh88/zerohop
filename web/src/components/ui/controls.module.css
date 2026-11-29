@@ -102,16 +102,16 @@
   border-radius: 50%;
   background: #fdf6f1;
 }
-.ring_accent {
+.ringAccent {
   --ring: var(--primary-a);
 }
-.ring_ok {
+.ringOk {
   --ring: var(--ok);
 }
-.ring_warn {
+.ringWarn {
   --ring: var(--warn);
 }
-.ring_pilot {
+.ringPilot {
   --ring: var(--viz-pilot);
 }
 .ringCenter {

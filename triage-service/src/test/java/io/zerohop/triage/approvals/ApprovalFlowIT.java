@@ -103,4 +103,12 @@ class ApprovalFlowIT extends ApiTestBase {
         assertThat(relay.relayOnce()).isEqualTo(outbox.size());
         getAs(ERIK, "/api/approvals?status=pending").andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void meNamesTheBackupApprover() throws Exception {
+        getAs(ERIK, "/api/me").andExpect(status().isOk()).andExpect(jsonPath("$.delegate").doesNotExist());
+        jdbc.update("update people set delegate_id = ? where id = ?", ANANYA, ERIK);
+        getAs(ERIK, "/api/me").andExpect(jsonPath("$.delegate.id").value(ANANYA))
+                .andExpect(jsonPath("$.delegate.name").value("Ananya Iyer"));
+    }
 }

@@ -1,7 +1,7 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ApprovalCard } from './Approvals';
+import { ApprovalCard, UNDO_MS } from './Approvals';
 import type { Approval } from '../api/types';
 import { ananya, calls, mockApi, renderInSession } from '../test/utils';
 
@@ -39,7 +39,8 @@ describe('Approval card', () => {
     expect(checks).toHaveTextContent('✓ Profile allowed for role');
   });
 
-  it("deny can't be submitted without a reason", async () => {
+  it("decline can't be submitted without a reason, and is sent after the undo window", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     mockApi([
       {
         method: 'POST',
@@ -49,22 +50,27 @@ describe('Approval card', () => {
     ]);
     const onDecided = vi.fn();
     renderInSession(<ApprovalCard approval={approval} onDecided={onDecided} />, erik);
-    await userEvent.click(screen.getByRole('button', { name: 'Deny' }));
-    const deny = screen.getByRole('button', { name: 'Deny request' });
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+    const deny = screen.getByRole('button', { name: 'Decline request' });
     expect(deny).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Reason for denying/), '   ');
+    await userEvent.type(screen.getByLabelText(/Reason for declining/), '   ');
     expect(deny).toBeDisabled();
-    await userEvent.type(screen.getByLabelText(/Reason for denying/), 'Not needed');
+    await userEvent.type(screen.getByLabelText(/Reason for declining/), 'Not needed');
     expect(deny).toBeEnabled();
     await userEvent.click(deny);
+    expect(screen.getByText("Ananya Iyer's request will be declined")).toBeInTheDocument();
+    expect(calls.some((c) => c.url === '/api/approvals/7/decision')).toBe(false); // not yet: Undo is still possible
+    act(() => vi.advanceTimersByTime(UNDO_MS));
+    await vi.waitFor(() => expect(onDecided).toHaveBeenCalled());
     expect(calls.find((c) => c.url === '/api/approvals/7/decision')?.body).toEqual({
       decision: 'deny',
       reason: '   Not needed',
     });
-    await vi.waitFor(() => expect(onDecided).toHaveBeenCalled());
+    vi.useRealTimers();
   });
 
-  it('approve sends the decision and collapses to a receipt', async () => {
+  it('approve sends the decision after the undo window and collapses to a receipt', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     mockApi([
       {
         method: 'POST',
@@ -75,9 +81,26 @@ describe('Approval card', () => {
     const onDecided = vi.fn();
     renderInSession(<ApprovalCard approval={approval} onDecided={onDecided} />, erik);
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(screen.getByText("Ananya Iyer's Engineering lab VPN will be approved")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(UNDO_MS));
     await vi.waitFor(() =>
       expect(onDecided).toHaveBeenCalledWith(expect.stringContaining('Access was set up automatically')),
     );
+    vi.useRealTimers();
+  });
+
+  it('Undo within the window sends nothing and brings the card back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    mockApi([]);
+    const onDecided = vi.fn();
+    renderInSession(<ApprovalCard approval={approval} onDecided={onDecided} />, erik);
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    act(() => vi.advanceTimersByTime(UNDO_MS * 2));
+    expect(calls.some((c) => c.url === '/api/approvals/7/decision')).toBe(false);
+    expect(onDecided).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });
 

@@ -34,6 +34,8 @@ export interface Me {
   team: string | null;
   arm: Arm;
   manager?: { id: string; name: string } | null;
+  /** Backup approver who takes over pending approvals after 12 h. */
+  delegate?: { id: string; name: string } | null;
 }
 
 export interface FieldDef {

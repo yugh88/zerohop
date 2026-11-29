@@ -9,11 +9,11 @@
   overflow: visible;
 }
 .grid {
-  stroke: var(--border);
+  stroke: var(--line);
   stroke-width: 1;
 }
 .axis {
-  fill: var(--text-3);
+  fill: var(--ink-4);
   font-size: 11px;
 }
 .endLabel {
@@ -26,7 +26,7 @@
   stroke-width: 1;
 }
 .targetLabel {
-  fill: var(--text-3);
+  fill: var(--ink-4);
   font-size: 11px;
 }
 .guide {
@@ -89,4 +89,66 @@
   text-align: left;
   font-weight: 600;
   margin-bottom: var(--s2);
+}
+.band {
+  fill: rgba(255, 255, 255, 0.5);
+  stroke: rgba(255, 255, 255, 0.85);
+}
+.bandLabel {
+  fill: var(--ink-3);
+  font-size: 11px;
+  font-weight: 500;
+}
+.line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: draw 1.2s var(--ease) both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.area {
+  opacity: 0.12;
+  animation: zh-fade 1.2s var(--ease) both;
+}
+.grow {
+  transform-origin: left center;
+  animation: grow 0.8s var(--ease) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.mixRows {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+.mixRows li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 14.5px;
+}
+.mixRows li:last-child {
+  border-bottom: 0;
+}
+.mixLabel {
+  flex: 1;
+  color: var(--ink-2);
+}
+.mixCount {
+  color: var(--ink-4);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.mixShare {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

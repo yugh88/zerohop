@@ -51,6 +51,8 @@ public class DriftService {
         this.clock = clock;
     }
 
+    /** Cached with the other KPIs (60 s, evicted by ticket events): reads a week of predictions. */
+    @org.springframework.cache.annotation.Cacheable(cacheNames = KpiCacheEvictor.CACHE, key = "'drift'")
     public Drift current() {
         return compute(ml.model());
     }

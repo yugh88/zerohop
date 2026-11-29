@@ -1,0 +1,26 @@
+name: load-test
+# Manual or nightly: the k6 intake load test against the docker-compose stack (budgets in deploy/perf/intake.js).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 2 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: docker compose -f deploy/docker-compose.yml up --build -d --wait --wait-timeout 600
+      - name: Run k6 (2 minutes, 50 + 10 RPS)
+        run: docker run --rm -i --network zerohop_default -e BASE_URL=http://web:8080 grafana/k6:0.54.0 run - < deploy/perf/intake.js
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f deploy/docker-compose.yml logs --tail 200
+      - name: Stop
+        if: always()
+        run: docker compose -f deploy/docker-compose.yml down -v

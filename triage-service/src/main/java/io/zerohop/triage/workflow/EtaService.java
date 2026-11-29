@@ -3,8 +3,6 @@ package io.zerohop.triage.workflow;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.EnumSet;
-import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,8 +45,7 @@ public class EtaService {
         double work = queue.expectedWorkH(t.getIntent());
         return switch (t.getStatus()) {
             case QUEUED, TRIAGE -> {
-                List<Ticket> line = queue.order(tickets.findByTeamAndStatusIn(t.getTeam(), EnumSet.of(t.getStatus())));
-                int position = Math.max(0, indexOf(line, t.getId()));
+                int position = queue.positionOf(t);
                 double throughput = tickets.countByTeamAndResolvedAtAfter(t.getTeam(), now.minus(THROUGHPUT_WINDOW))
                         / (double) THROUGHPUT_WINDOW.toHours();
                 Instant at = etaAt(now, position, throughput, work);
@@ -60,14 +57,5 @@ public class EtaService {
             case AWAITING_EMPLOYEE -> Optional.of(new Eta(null, "after you reply"));
             default -> Optional.empty();
         };
-    }
-
-    private static int indexOf(List<Ticket> line, Long id) {
-        for (int i = 0; i < line.size(); i++) {
-            if (line.get(i).getId().equals(id)) {
-                return i;
-            }
-        }
-        return -1;
     }
 }

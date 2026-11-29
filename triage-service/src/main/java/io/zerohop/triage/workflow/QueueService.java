@@ -33,17 +33,20 @@ public class QueueService {
     private final Taxonomy taxonomy;
     private final EventRecorder events;
     private final TransactionTemplate newTx;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final Clock clock;
     private final Duration guard;
 
     public QueueService(TicketRepository tickets, AuditedSettingsService settings, Taxonomy taxonomy, EventRecorder events,
-                        PlatformTransactionManager txManager, Clock clock, @Value("${zerohop.queue.guard:PT8H}") Duration guard) {
+                        PlatformTransactionManager txManager, org.springframework.jdbc.core.JdbcTemplate jdbc, Clock clock,
+                        @Value("${zerohop.queue.guard:PT8H}") Duration guard) {
         this.tickets = tickets;
         this.settings = settings;
         this.taxonomy = taxonomy;
         this.events = events;
         this.newTx = new TransactionTemplate(txManager);
         this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.jdbc = jdbc;
         this.clock = clock;
         this.guard = guard;
     }
@@ -75,6 +78,26 @@ public class QueueService {
         List<Ticket> rest = list.stream().filter(t -> t.getStatus() != TicketStatus.QUEUED)
                 .sorted(Comparator.comparingInt(Ticket::getPriority).thenComparing(Ticket::getCreatedAt)).toList();
         return java.util.stream.Stream.concat(head.stream(), rest.stream()).toList();
+    }
+
+    /**
+     * Position (0-based) of a ticket in its team's line under the active order, from a five-column query (no entity
+     * loading): used for the ETA on every status change and every employee view.
+     */
+    public int positionOf(Ticket t) {
+        Map<String, Double> learned = settings.expectedWork();
+        List<QueueOrder.Item> items = jdbc.query("select id, arm, priority, created_at, intent from tickets where team = ? and status = ?",
+                (rs, i) -> new QueueOrder.Item(rs.getLong(1), io.zerohop.triage.routing.Arm.fromDb(rs.getString(2)), rs.getInt(3),
+                        rs.getObject(4, java.time.OffsetDateTime.class).toInstant(), work(rs.getString(5), learned)),
+                t.getTeam(), t.getStatus().db());
+        QueueOrder.Policy policy = t.getStatus() == TicketStatus.QUEUED ? policy() : QueueOrder.Policy.FIFO;
+        List<QueueOrder.Item> line = QueueOrder.dispatch(items, policy, guard, clock.instant());
+        for (int i = 0; i < line.size(); i++) {
+            if (line.get(i).id() == t.getId()) {
+                return i;
+            }
+        }
+        return line.size();
     }
 
     /** Claims the top ticket the agent may take (unassigned or already theirs). Two agents never get the same ticket. */

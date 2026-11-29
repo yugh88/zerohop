@@ -30,37 +30,29 @@ public final class QueueOrder {
         if (policy == Policy.FIFO) {
             return fifo;
         }
-        // Slot owners are fixed by FIFO; control slots are filled in FIFO order, treatment slots by the size-aware pick.
-        List<Item> treatment = new ArrayList<>(fifo.stream().filter(i -> i.arm() == Arm.TREATMENT).toList());
-        List<Item> out = new ArrayList<>(fifo.size());
-        for (Item slot : fifo) {
-            if (slot.arm() == Arm.TREATMENT) {
-                Item pick = pickSizeAware(treatment, slot.priority(), guard, now);
-                treatment.remove(pick);
-                out.add(pick);
-            } else {
-                out.add(slot);
-            }
-        }
-        return out;
-    }
-
-    private static Item pickSizeAware(List<Item> treatment, int priority, Duration guard, Instant now) {
-        Item overGuard = null;
-        Item smallest = null;
-        for (Item i : treatment) {
-            if (i.priority() != priority) {
+        // Treatment pool per priority: over the guard (oldest first) and within it (smallest work, then oldest).
+        // Each slot pick is O(log n), so ordering a queue of n tickets is O(n log n).
+        java.util.Map<Integer, java.util.TreeSet<Item>> overGuard = new java.util.HashMap<>();
+        java.util.Map<Integer, java.util.TreeSet<Item>> bySize = new java.util.HashMap<>();
+        Comparator<Item> sizeOrder = Comparator.comparingDouble(Item::expectedWorkH).thenComparing(FIFO_ORDER);
+        for (Item i : fifo) {
+            if (i.arm() != Arm.TREATMENT) {
                 continue;
             }
-            if (Duration.between(i.createdAt(), now).compareTo(guard) > 0) {
-                if (overGuard == null || FIFO_ORDER.compare(i, overGuard) < 0) {
-                    overGuard = i;
-                }
-            } else if (smallest == null || i.expectedWorkH() < smallest.expectedWorkH()
-                    || (i.expectedWorkH() == smallest.expectedWorkH() && FIFO_ORDER.compare(i, smallest) < 0)) {
-                smallest = i;
-            }
+            boolean over = Duration.between(i.createdAt(), now).compareTo(guard) > 0;
+            (over ? overGuard.computeIfAbsent(i.priority(), k -> new java.util.TreeSet<>(FIFO_ORDER))
+                    : bySize.computeIfAbsent(i.priority(), k -> new java.util.TreeSet<>(sizeOrder))).add(i);
         }
-        return overGuard != null ? overGuard : smallest;
+        List<Item> out = new ArrayList<>(fifo.size());
+        for (Item slot : fifo) {
+            if (slot.arm() != Arm.TREATMENT) {
+                out.add(slot);
+                continue;
+            }
+            java.util.TreeSet<Item> over = overGuard.get(slot.priority());
+            Item pick = over != null && !over.isEmpty() ? over.pollFirst() : bySize.get(slot.priority()).pollFirst();
+            out.add(pick);
+        }
+        return out;
     }
 }

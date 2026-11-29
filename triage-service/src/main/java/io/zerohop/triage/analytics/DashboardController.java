@@ -52,7 +52,7 @@ public class DashboardController {
     public Map<String, Object> model(@RequestParam(required = false) String category) {
         Optional<ModelInfo> info = ml.model();
         Map<String, Object> out = new LinkedHashMap<>(kpis.routingHealth(category));
-        out.put("drift", drift.compute(info));
+        out.put("drift", drift.current());
         out.put("mlAvailable", info.isPresent() && ml.available());
         out.put("modelVersion", info.map(ModelInfo::modelVersion).orElse(null));
         out.put("evaluation", info.map(ModelInfo::evaluation).orElse(Map.of()));

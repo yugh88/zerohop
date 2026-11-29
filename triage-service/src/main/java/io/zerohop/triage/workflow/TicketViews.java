@@ -75,6 +75,7 @@ public class TicketViews {
     private TicketView build(Ticket t, Person viewer, List<TicketView.TimelineEntry> timeline, TicketView.ApprovalSummary approval,
                              java.util.function.Function<String, TicketView.PersonRef> person, java.util.function.Function<String, Double> work) {
         Intent intent = taxonomy.findIntent(t.getIntent()).orElse(null);
+        java.util.Optional<EtaService.Eta> eta = etaFor(t, viewer); // computed once per view
         // Shadow predictions on legacy tickets stay server-side: showing them would leak treatment into the control arm.
         boolean showPrediction = t.getArm() == Arm.TREATMENT && !"legacy".equals(t.getRoutingDecision());
         return new TicketView(t.getId(), t.getRef(), t.getText(), t.getSelectedCategory(), categoryLabel(t.getSelectedCategory()),
@@ -87,7 +88,7 @@ public class TicketViews {
                 t.getCreatedAt(), t.getUpdatedAt(), t.getFirstAssignedAt(), t.getResolvedAt(), t.getClosedAt(), t.getSlaDueAt(),
                 t.getVersion(), permissions.allowedActions(t, viewer), timeline, approval,
                 t.getIntent() == null ? null : work.apply(t.getIntent()),
-                etaFor(t, viewer).map(EtaService.Eta::at).orElse(null), etaFor(t, viewer).map(EtaService.Eta::text).orElse(null));
+                eta.map(EtaService.Eta::at).orElse(null), eta.map(EtaService.Eta::text).orElse(null));
     }
 
     /** ETA is for the employee who raised the ticket (agents see SLA chips instead). */

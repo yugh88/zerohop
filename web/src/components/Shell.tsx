@@ -154,7 +154,7 @@ function PilotCard() {
 
 function Logo({ compact }: { compact?: boolean }) {
   return (
-    <NavLink to="/" className={s.logo} aria-label="ZeroHop home">
+    <NavLink to="/" className={s.logo} aria-label={compact ? 'ZeroHop' : undefined}>
       <span className={s.logoTile} aria-hidden="true">
         Z
       </span>

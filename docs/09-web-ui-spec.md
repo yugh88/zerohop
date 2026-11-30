@@ -5,29 +5,28 @@
 ## 1. Stack
 React 18 + TypeScript (strict) + Vite, React Router 6, TanStack Query 5 (server state, polling every 10 s on queues), no UI kit: small hand-written components with CSS Modules and CSS variables (keeps the bundle < 200 kB gzip). Charts are hand-written SVG components (see 5). Tests: Vitest + Testing Library. Lint: ESLint + Prettier. API base `/api`, proxied by Vite in dev to `http://localhost:8080`.
 
-## 2. Design tokens (`src/styles/tokens.css`)
+## 2. Design tokens (`src/styles/tokens.css`), v1.2 "warm glass"
+The visual reference is `docs/design/mockups.pdf` (nine screens). Key tokens:
 ```css
 :root {
-  --bg: #f7f7f5;        --surface: #ffffff;   --surface-2: #fbfbfa;
-  --border: #e6e4df;    --border-strong: #d6d3cc;
-  --text: #1d1c1a;      --text-2: #5f5b55;    --text-3: #8b867e;
-  --accent: #2459d6;    --accent-weak: #eaf0fd;  --focus: #2459d6;
-  --ok: #1d7a46;  --ok-weak: #e7f4ec;
-  --warn: #9a5b00; --warn-weak: #fbf1e1;
-  --bad: #b3261e;  --bad-weak: #fbeceb;
-  --radius: 10px; --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(20,18,15,.04), 0 1px 1px rgba(20,18,15,.03);
-  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  --bg: linear-gradient(160deg, #F7E9DF 0%, #F2DCCD 55%, #EED6CB 100%);   /* + 3 blurred orbs, one floating */
+  --glass: rgba(255,251,248,.62); --glass-strong: rgba(255,251,248,.92); --glass-edge: rgba(255,255,255,.80);
+  --glass-blur: blur(18px) saturate(150%);
+  --ink: #2A1E18; --ink-2: #3E2D24; --ink-3: #5C463A; --ink-4: #735A4D;      /* --ink-faint is decorative only */
+  --line: rgba(42,30,24,.09); --line-soft: rgba(42,30,24,.06); --line-strong: rgba(42,30,24,.14);
+  --primary: linear-gradient(150deg, #B0532D, #93391F); --primary-text: #FFF6EF;  /* terracotta: main action */
+  --accent: #A34A25; --cocoa: linear-gradient(150deg, #3A2A22, #1E1511);         /* dark button, selected chip */
+  --ok: #3F7A55 / --ok-text #245238; --warn: #A3660B / #6E3F0A; --bad: #A8322A / #8C1D17 (+ *-weak tints);
+  --viz-baseline: #9A8E80; --viz-comparison: #C27C0E; --viz-pilot: #3C3FB5;       /* charts use these only */
+  --r-xl: 24px; --r-lg: 20px; --r-md: 14px; --r-sm: 11px;
+  --font: "Inter"; --font-accent: "Instrument Serif" (italic, exactly two lines);
+  --ease: cubic-bezier(.2,.7,.2,1);
 }
 ```
-Type: 14 px base, 1.5 line height; headings 600 weight, sizes 20/16/14. Content max width 760 px for employee pages, full width for agent and dashboard pages. Status pills use the weak tints with the strong colour text. Motion: 120 ms ease-out for hover/expand only. Must pass WCAG 2.1 AA (contrast, focus rings, labels, keyboard only, `aria-live="polite"` on the live analysis area). Respect `prefers-reduced-motion`.
+Fonts are self-hosted (`@fontsource`, latin subset, `font-display: swap`). Glass cards have a header row on a 1 px `--line` divider; each screen has one dark contrast card. Fallbacks: no `backdrop-filter` or `prefers-reduced-transparency` → opaque `rgba(255,251,248,.94)` and no orbs; `prefers-reduced-motion` → no animation. Never blur scrolling list rows. Text contrast ≥ 4.5:1 on the real surface is enforced by `tokens.contrast.test.ts` (two specified tokens were darkened for it, D79); the serif limit by `styles.serif.test.ts`. Focus ring 2 px `--accent`, offset 2; targets ≥ 44 px; status never by colour alone. Motion: enter 300–450 ms rise, KPI tiles staggered 70 ms, dialog 280 ms, sheet 400 ms, drawer 450 ms, switch 240 ms, chart lines 1.2 s; only the one orb loops.
 
 ## 3. App shell
-Top bar (56 px, white, bottom border): product mark "ZeroHop" (text only, no logos), role-based nav, and on the right the **persona switcher** (`demo` profile only): a dropdown of demo personas showing name · role · arm. It stores the chosen id in `localStorage` (wrapped in try/catch, falling back to memory) and sends it as the `X-Demo-User` header. A thin amber strip under the bar in demo mode: "Demo environment: simulated data".
-
-Nav by role: Employee → *Get help*, *My requests* · Agent → *Queue* · Approver → *Approvals* (with pending count badge) · Admin/Analyst → *Pilot dashboard*, *Ops*.
+≥ 1200 px: 248 px glass **sidebar** with grouped nav (Employee: *Get help*, *My requests* · Resolve: *Queue*, *Approvals* · Pilot: *Dashboard*, *Ops*), shown per role; active item is a raised pill with `aria-current="page"`; count badges; a "Pilot week N of 12" card for admin/analyst; the persona row at the bottom opens the demo **persona switcher** (a native select labelled "Viewing as", stored in `localStorage` with a memory fallback, sent as `X-Demo-User`). 768–1199 px: 76 px icon rail (labels hidden, names kept). < 768 px: floating glass header and a glass bottom tab bar. Top bar: breadcrumb, the "Demo · simulated data" chip (demo only), ticket search on the queue. The approve-from-notification page (`/approvals/act?token=…`) renders outside the shell.
 
 ## 4. Screens
 

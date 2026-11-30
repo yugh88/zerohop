@@ -95,6 +95,23 @@ above its 13 h target and M3 just above 10% at this scale, so both tiles read "N
 mechanics only; the v1.1 flow levers (queue order, approvals v2, diagnostics before the question) are in the projection
 (section 2), not in the seed.
 
+## 3.3 v1.2 UI ("warm glass") gates
+Lighthouse 12.2 on the production build (`vite preview`), right persona per page, Chrome headless:
+
+| Page | Form | Performance | Accessibility | Best practices | LCP | CLS | TBT |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Get help | desktop | 100 | 100 | 100 | 0.3 s | 0.004 | 0 ms |
+| Get help | mobile | 100 | 100 | 100 | 1.4 s | 0 | 0 ms |
+| Queue | desktop | 100 | 100 | 100 | 0.4 s | 0 | 0 ms |
+| Queue | mobile | 100 | 100 | 100 | 1.2 s | 0 | 0 ms |
+| Dashboard | desktop | 100 | 100 | 100 | 0.4 s | 0.037 | 0 ms |
+| Dashboard | mobile | 93 | 100 | 100 | 1.5 s | 0.165 | 10 ms |
+
+The first Dashboard run scored 76 on mobile (CLS 0.77): tiles, routing mix and model health appeared from nothing.
+Same-size skeletons and reserved heights fixed it. Bundle (gzip): JS 85.7 → 101.2 kB (main 79.1 → 90.7, Dashboard
+4.1 → 5.3, Ops 2.5 → 3.0, new approve-from-link page 2.2), CSS 4.9 → 14.3 kB; fonts 92 KB woff2 (latin only, four
+files, cached). Budget: JS ≤ 200 kB.
+
 ## 4. Dashboard correctness fixes (both were test-data or metric-definition artefacts)
 - **M3 "Not yet":** the seed drew requesters from only 240 employees, which made ~17% of tickets look like
   repeats by chance. With 2,400 employees chance repeats are 1–3%; M3 reads control 21% vs pilot 7% (target ≤ 10%).

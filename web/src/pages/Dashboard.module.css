@@ -156,3 +156,14 @@
 .hTile > span:last-child:not(.hValue):not(.hSmall) {
   align-self: flex-start;
 }
+/* Reserved space while data loads, so nothing shifts when it arrives (CLS). */
+.skeleton {
+  min-height: 228px;
+  opacity: 0.7;
+}
+.mixCard {
+  min-height: 340px;
+}
+.healthCard {
+  min-height: 560px;
+}

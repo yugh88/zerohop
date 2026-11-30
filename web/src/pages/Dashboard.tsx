@@ -186,7 +186,11 @@ export function Dashboard() {
       </div>
 
       {summary.isLoading ? (
-        <Empty>Loading…</Empty>
+        <section className={s.tiles} aria-label="Loading success measures" aria-busy="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={`glass ${s.skeleton}`} />
+          ))}
+        </section>
       ) : summary.data ? (
         <section className={s.tiles} aria-label="Success measures">
           {summary.data.kpis.map((k, i) => (
@@ -234,7 +238,7 @@ export function Dashboard() {
           </Card>
         </div>
         <div className={s.side}>
-          <Card title="How pilot tickets were routed">
+          <Card title="How pilot tickets were routed" className={s.mixCard}>
             {model.data && (
               <StackedBar
                 title="Routing decisions in the treatment arm"
@@ -245,7 +249,7 @@ export function Dashboard() {
               />
             )}
           </Card>
-          <Card title="Model health" tone="dark">
+          <Card title="Model health" tone="dark" className={s.healthCard}>
             {model.data && (
               <>
                 <div className={s.health}>

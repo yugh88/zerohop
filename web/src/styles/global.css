@@ -3,25 +3,38 @@
 *::after {
   box-sizing: border-box;
 }
-html,
+html {
+  min-height: 100%;
+  background: var(--bg-2);
+}
 body {
   margin: 0;
+  min-height: 100vh;
   background: var(--bg);
-  color: var(--text);
+  background-attachment: fixed;
+  color: var(--ink);
   font-family: var(--font);
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+}
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
 }
 h1,
 h2,
 h3 {
   font-weight: 600;
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.2;
+  color: var(--ink);
 }
 h1 {
-  font-size: 20px;
+  font-size: 30px;
+  letter-spacing: -0.8px;
 }
 h2 {
   font-size: 16px;
@@ -34,6 +47,10 @@ p {
 }
 a {
   color: var(--accent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  color: var(--accent-strong);
 }
 button,
 input,
@@ -43,7 +60,7 @@ textarea {
   color: inherit;
 }
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 .visually-hidden {
@@ -57,6 +74,54 @@ textarea {
   white-space: nowrap;
   border: 0;
 }
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Glass surface: the one recipe every card uses. Never on scrolling list rows (those use --row-fill). */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-glass);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background: var(--glass-opaque);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--glass-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@keyframes zh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes zh-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rise {
+  animation: zh-rise 380ms var(--ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

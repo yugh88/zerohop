@@ -1,0 +1,78 @@
+.card {
+  padding: 26px 28px;
+  animation: zh-rise 420ms var(--ease) both;
+}
+.done {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.check,
+.checkOk {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: var(--primary);
+  box-shadow: var(--primary-glow);
+}
+.checkOk {
+  background: linear-gradient(150deg, #6aa37d, var(--ok));
+  box-shadow: 0 10px 24px rgba(63, 122, 85, 0.3);
+  animation: pop 520ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.title {
+  font-size: 26px;
+  letter-spacing: -0.6px;
+}
+/* Serif use 2 of 2 (styles.serif.test.ts). */
+.serif {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 34px;
+  letter-spacing: -0.2px;
+}
+.meta {
+  margin-top: 6px;
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ref {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.sub {
+  color: var(--ink-3);
+}
+.actions {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}

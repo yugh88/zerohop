@@ -2,11 +2,36 @@ import { useEffect, useRef, useState } from 'react';
 import { useTicket, useTickets } from '../api/hooks';
 import { useTicketAction } from '../api/useTicketAction';
 import type { Ticket } from '../api/types';
-import { Button, Empty, Field, StatusPill, TextArea, Timeline, cx, timelineItems, useToast } from '../components/ui';
+import {
+  Button,
+  Card,
+  Drawer,
+  Empty,
+  Field,
+  ProgressRing,
+  StatusPill,
+  TextArea,
+  Timeline,
+  cx,
+  timelineItems,
+  useToast,
+} from '../components/ui';
+import { Icon } from '../components/Icon';
 import { eventSentence } from '../lib/copy';
 import { STATUS_LABEL, etaLabel, relativeTime } from '../lib/format';
 import { useSession } from '../session';
 import s from './MyRequests.module.css';
+
+const DONE = new Set(['resolved', 'closed', 'self_resolved']);
+const PROGRESS: Record<string, number> = {
+  triage: 0.15,
+  queued: 0.3,
+  awaiting_approval: 0.45,
+  in_progress: 0.6,
+  awaiting_employee: 0.6,
+  fulfilling: 0.8,
+  cancelled: 0,
+};
 
 export function MyRequests() {
   const { me } = useSession();
@@ -30,64 +55,87 @@ export function MyRequests() {
   }, [list.data, mine, toast]);
   return (
     <div className={s.layout}>
-      <h1>My requests</h1>
+      <header className={s.head}>
+        <h1 className={s.h1}>My requests</h1>
+        <p className={s.sub}>Everything you've asked for, and where it is now.</p>
+      </header>
       {list.isLoading ? (
         <Empty>Loading…</Empty>
       ) : mine.length === 0 ? (
-        <Empty>You haven't raised any requests yet.</Empty>
+        <Card>
+          <Empty>You haven't raised any requests yet.</Empty>
+        </Card>
       ) : (
-        <ul className={s.list}>
-          {mine.map((t) => (
-            <li key={t.id} className={s.item}>
-              <button type="button" className={s.rowButton} onClick={() => setOpen(t.id)}>
-                <span className={s.ref}>{t.ref}</span>
-                <span>
-                  <span className={s.title}>{t.text.split('\n')[0]}</span>
-                  <span className={s.meta}> · {t.team.label}</span>
-                </span>
-                <span className={s.right}>
-                  <StatusPill status={t.status} />
-                  <span className={s.meta}>{etaLabel(t.etaAt, t.etaText) ?? relativeTime(t.createdAt)}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Card className={s.listCard}>
+          <ul className={s.list}>
+            {mine.map((t) => {
+              const done = DONE.has(t.status);
+              const p = PROGRESS[t.status] ?? (done ? 1 : 0.2);
+              return (
+                <li key={t.id} className={s.item}>
+                  <button type="button" className={s.rowButton} onClick={() => setOpen(t.id)}>
+                    <ProgressRing
+                      value={p}
+                      size={44}
+                      thickness={4}
+                      tone={done ? 'ok' : 'accent'}
+                      label={`${STATUS_LABEL[t.status] ?? t.status}, ${Math.round(p * 100)}% along`}
+                      center={done ? <Icon name="check" size={15} /> : undefined}
+                    />
+                    <span className={s.rowText}>
+                      <span className={s.title}>{t.text.split('\n')[0]}</span>
+                      <span className={s.meta}>
+                        <span className={s.ref}>{t.ref}</span> · {t.team.label}
+                      </span>
+                    </span>
+                    <span className={s.right}>
+                      <StatusPill status={t.status} />
+                      <span className={s.meta}>{etaLabel(t.etaAt, t.etaText) ?? relativeTime(t.createdAt)}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       )}
       {open !== null && <RequestDrawer id={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
+/** Request detail: a Drawer from the right on tablet and desktop, full screen on a phone. */
 function RequestDrawer({ id, onClose }: { id: number; onClose: () => void }) {
   const { me, labels } = useSession();
   const q = useTicket(id);
   const t = q.data;
   return (
-    <aside className={s.drawer} aria-label="Request details">
-      <div className={s.drawerHead}>
-        <div>
-          <h2>{t ? t.ref : 'Loading…'}</h2>
+    <Drawer
+      title={t ? `Request ${t.ref}` : 'Request details'}
+      onClose={onClose}
+      header={
+        <div className={s.drawerHead}>
+          <h2 className={s.drawerTitle}>{t ? t.ref : 'Loading…'}</h2>
           {t && (
             <p className={s.meta}>
               {t.team.label} · raised {relativeTime(t.createdAt)}
             </p>
           )}
         </div>
-        <Button variant="ghost" onClick={onClose} aria-label="Close details">
-          Close
-        </Button>
-      </div>
+      }
+    >
       {t && (
         <>
-          <StatusPill status={t.status} />
-          {etaLabel(t.etaAt, t.etaText) && <p className={s.meta}>{etaLabel(t.etaAt, t.etaText)}</p>}
-          <p>{t.text}</p>
+          <div className={s.statusRow}>
+            <StatusPill status={t.status} />
+            {etaLabel(t.etaAt, t.etaText) && <span className={s.meta}>{etaLabel(t.etaAt, t.etaText)}</span>}
+          </div>
+          <blockquote className={s.quote}>{t.text}</blockquote>
           <Timeline items={timelineItems(t.timeline, (e) => eventSentence(e, labels, me.id, 'employee'))} />
           <EmployeeActions ticket={t} />
         </>
       )}
-    </aside>
+    </Drawer>
   );
 }
 
@@ -155,7 +203,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
         </div>
       )}
       {can('reopen') && !can('confirm') && !reopening && (
-        <Button variant="ghost" onClick={() => setReopening(true)}>
+        <Button variant="link" onClick={() => setReopening(true)}>
           Not fixed after all? Reopen
         </Button>
       )}
@@ -174,7 +222,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
                 >
                   Reopen request
                 </Button>
-                <Button variant="ghost" onClick={() => setReopening(false)}>
+                <Button variant="link" onClick={() => setReopening(false)}>
                   Never mind
                 </Button>
               </div>
@@ -183,7 +231,7 @@ function EmployeeActions({ ticket }: { ticket: Ticket }) {
         </Field>
       )}
       {can('cancel') && (
-        <Button variant="ghost" className="" onClick={() => act.mutate({ action: 'cancel' })}>
+        <Button variant="link" className="" onClick={() => act.mutate({ action: 'cancel' })}>
           Cancel this request
         </Button>
       )}

@@ -26,13 +26,13 @@ Ericsson-aligned: Java/Spring Boot core, Python for ML, Kubernetes/Helm, Kafka, 
 
 **Measured** (k6, 50 analyze + 10 create requests/s on the compose stack): analyze p99 **35.6 → 20.0 ms** versus v1.0.0, 0 errors. At full case volume (**144,049 tickets**, 12,000 a week for 12 weeks) the seed loads in 23 s, queues and dashboards answer in under 10 ms once cached (the full dashboard takes 0.9 s cold), and the same load test stays inside budget (create p99 76 ms against 300 ms).
 
-## Status (v1.1.0)
+## Status (v1.2.0)
 | Part | Status |
 |---|---|
 | `analysis/`: selection, robustness, projection, A/B sizing | Done, reproducible |
 | `ml-service/`: classifier, calibration, abstention, KB search, similarity, single-call `/v1/analyze`, demo seed | Done · 22 tests · ruff clean |
-| `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 263 unit + 35 integration tests · line coverage routing 97.7%, workflow 93.1%, approvals 93.7% (gate 80%), 92.0% overall |
-| `web/`: React + TypeScript UI (intake, queue, approvals, pilot dashboard, ops) | Done · 29 tests · 81 kB gzip initial chunk (dashboard and ops load on demand) |
+| `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 264 unit + 36 integration tests · line coverage routing 97.7%, workflow 93.1%, approvals 93.9% (gate 80%), 92.0% overall |
+| `web/`: React + TypeScript UI, v1.2 "warm glass" design (sidebar shell, intake, queue, approvals, approve-from-link, pilot dashboard, ops) | Done · 77 tests · JS 101 kB gzip (dashboard, ops and the link page load on demand) · Lighthouse accessibility 100 and performance ≥ 93 on Get help, Queue and Dashboard, desktop and mobile |
 | `deploy/`: Dockerfiles, docker-compose, Helm chart, Prometheus/Grafana, Jenkinsfile, GitHub Actions, k6 load test | Done · compose stack healthy (7 services) · `helm lint` clean · k6 inside budget at demo and full volume |
 | `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets; `--sample 1.0` generates the full 144k) | Done |
 | `docs/`: case answers, architecture, specs, delivery plan, ADRs, decisions log | Done |
@@ -54,17 +54,26 @@ Requirements: JDK 21, Node 20+, Python 3.11+; Docker for the compose stack; Helm
 
 | # | Persona | What happens | Screenshot |
 |---|---|---|---|
-| 1 | Ananya (pilot arm) | "VPN won't connect from home since this morning" → before she sends, diagnostics find no VPN entitlement: *Will go to Identity & Access · New VPN access*, with the access fields and Erik named as approver | [routing line](docs/screenshots/01-routing-line.jpg) · [sent for approval](docs/screenshots/02-awaiting-approval.jpg) · [ETA in My requests](docs/screenshots/15-my-requests-eta.jpg) |
-| 2 | Priya (pilot arm, has VPN) | "vpn issue" → one question, already narrowed to two options (her entitlement rules out "new access") | [narrowed question](docs/screenshots/03-one-question.jpg) |
+| 1 | Ananya (pilot arm) | "VPN won't connect from home since this morning" → before she sends, diagnostics find no VPN entitlement: *Will go to Identity & Access · New VPN access*, with the access fields and Erik named as approver | [routing line](docs/screenshots/v1.2/get-help-1440.jpg) · [phone](docs/screenshots/v1.2/get-help-390.jpg) · [My requests](docs/screenshots/v1.2/my-requests-1440.jpg) · [request drawer](docs/screenshots/v1.2/my-requests-drawer-1024.jpg) |
+| 2 | Priya (pilot arm, has VPN) | "vpn issue" → one question, already narrowed to two options (her entitlement rules out "new access") | [narrowed question](docs/screenshots/v1.2/get-help-question-1440.jpg) · [phone](docs/screenshots/v1.2/get-help-question-390.jpg) |
 | 2b | Ananya | "vpn issue" → no question at all: her account already answers it, so it goes straight to an access request | [decided by diagnostics](docs/screenshots/14-decided-by-diagnostics.jpg) |
-| 3 | Ananya | "my laptop is really slow and the fan is loud" → guided fix plus her laptop's findings (21 days without restart, 3 pending updates) → *That fixed it* → self-resolved | [guided fix](docs/screenshots/04-guided-fix.jpg) · [done](docs/screenshots/05-self-resolved.jpg) |
-| 4 | Lars (comparison arm) | Today's category form only | [control arm](docs/screenshots/06-control-arm.jpg) |
-| 5 | Erik (approver) | Ananya's request is at the top of his notification feed (as sent to Teams / e-mail) → Approve from the notification with a signed single-use token, no sign-in → access provisioned, ticket resolved | [notification](docs/screenshots/07-approval-inbox.jpg) · [approved](docs/screenshots/08-approved.jpg) |
-| 6 | Rahul (Network agent) | *Take next* claims the top of the size-aware queue (smallest job first, anything over 8 h goes first); Re-route stays disabled until a reason is chosen | [take next](docs/screenshots/16-take-next.jpg) · [re-route](docs/screenshots/09-reroute-needs-reason.jpg) |
-| 7 | Yugh (admin) | Treatment vs control with 95% CIs for both categories; drift against training and against weeks 1–2, both under 0.2; Ops kill switch sends Ananya back to LEGACY, and off again | [dashboard](docs/screenshots/10-pilot-dashboard.jpg) · [model health](docs/screenshots/17-model-health.jpg) · [ops](docs/screenshots/11-ops.jpg) |
+| 3 | Ananya | "my laptop is really slow and the fan is loud" → guided fix plus her laptop's findings (21 days without restart, 3 pending updates) → *That fixed it* → self-resolved | [guided fix](docs/screenshots/v1.2/get-help-fix-1440.jpg) · [done (v1.1)](docs/screenshots/05-self-resolved.jpg) |
+| 4 | Lars (comparison arm) | Today's category form only | [control arm](docs/screenshots/v1.2/get-help-control-1440.jpg) |
+| 5 | Erik (approver) | Ananya's request is at the top of his notification feed (as sent to Teams / e-mail) → Approve from the notification with a signed single-use token, no sign-in → access provisioned, ticket resolved | [approvals](docs/screenshots/v1.2/approvals-1440.jpg) · [link on a phone](docs/screenshots/v1.2/approve-from-link-390.jpg) · [confirm sheet](docs/screenshots/v1.2/approve-from-link-sheet-390.jpg) |
+| 6 | Rahul (Network agent) | *Take next* claims the top of the size-aware queue (smallest job first, anything over 8 h goes first); Re-route stays disabled until a reason is chosen | [queue](docs/screenshots/v1.2/queue-1440.jpg) · [tablet drawer](docs/screenshots/v1.2/queue-drawer-1024.jpg) · [re-route (v1.1)](docs/screenshots/09-reroute-needs-reason.jpg) |
+| 7 | Yugh (admin) | Treatment vs control with 95% CIs for both categories; drift against training and against weeks 1–2, both under 0.2; Ops kill switch sends Ananya back to LEGACY, and off again | [dashboard](docs/screenshots/v1.2/dashboard-1440.jpg) · [phone](docs/screenshots/v1.2/dashboard-390.jpg) · [ops](docs/screenshots/v1.2/ops-1440.jpg) · [kill-switch dialog](docs/screenshots/v1.2/ops-kill-switch-dialog-1440.jpg) |
 | 8 | Ananya | ml-service stopped → the category select appears quietly, the request is still accepted (LEGACY), no error | [fallback](docs/screenshots/12-ml-down-fallback.jpg) · [submitted](docs/screenshots/13-ml-down-submitted.jpg) |
 
 On the demo seed the dashboard reads: misrouting 32.7% → 1.5%, repeat contacts 21.0% → 6.9%, zero-hand-off 98.4%, CSAT +0.89, all *On target*. Mean resolution 22.4 h → 11.5 h; per category VPN 10.2 h (target ≤ 11 h, on target) and Laptop **13.0 h** (target ≤ 13 h, *Not yet* by 0.03 h). The seed simulates the v1.0 mechanics only; the v1.1 flow levers are in the projection, not in the seed.
+
+## Screens (v1.2 "warm glass")
+Every screen at 1440, 1024 and 390 px is in [`docs/screenshots/v1.2/`](docs/screenshots/v1.2/); the approved mockups are in [`docs/design/mockups.pdf`](docs/design/mockups.pdf).
+
+| Get help | Queue | Dashboard |
+|---|---|---|
+| ![Get help](docs/screenshots/v1.2/get-help-1440.jpg) | ![Queue](docs/screenshots/v1.2/queue-1440.jpg) | ![Dashboard](docs/screenshots/v1.2/dashboard-1440.jpg) |
+| **Approvals** | **Approve from a notification (phone)** | **Ops** |
+| ![Approvals](docs/screenshots/v1.2/approvals-1440.jpg) | ![Approve from link](docs/screenshots/v1.2/approve-from-link-sheet-390.jpg) | ![Ops](docs/screenshots/v1.2/ops-1440.jpg) |
 
 ## Docs
 `01` data & selection · `02` root-cause discovery · `03` solution design · `04` automation boundary · `05` success measures · `06` risks & fallbacks · `07` architecture · `08` triage-service spec · `09` web UI spec · `10` delivery & operating model · `11` performance review (v1.1: projection, latency, full-volume test) · `adr/` decisions

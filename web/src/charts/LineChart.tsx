@@ -16,6 +16,10 @@ interface Props {
   xLabel: (x: number) => string;
   target?: number | null;
   height?: number;
+  /** Shade the pilot period: from this x to the right edge, with a small label. */
+  band?: { from: number; label: string };
+  /** Fill the area under this series (the pilot arm). */
+  areaKey?: string;
 }
 
 const W = 640;
@@ -34,7 +38,7 @@ export function niceTicks(max: number, count = 4): number[] {
 }
 
 /** Hand-written SVG line chart: direct labels at line ends, muted grid, dashed target, hover tooltip, hidden data table. */
-export function LineChart({ title, desc, series, format, xLabel, target, height = 220 }: Props) {
+export function LineChart({ title, desc, series, format, xLabel, target, height = 220, band, areaKey }: Props) {
   const titleId = useId();
   const descId = useId();
   const [hover, setHover] = useState<number | null>(null);
@@ -53,6 +57,21 @@ export function LineChart({ title, desc, series, format, xLabel, target, height 
       <svg className={s.svg} viewBox={`0 0 ${W} ${height}`} role="img" aria-labelledby={`${titleId} ${descId}`}>
         <title id={titleId}>{title}</title>
         <desc id={descId}>{desc}</desc>
+        {band && xs.includes(band.from) && (
+          <g>
+            <rect
+              className={s.band}
+              x={xPos(band.from) - step / 2}
+              y={PAD.top}
+              width={W - PAD.right - (xPos(band.from) - step / 2)}
+              height={innerH}
+              rx={8}
+            />
+            <text className={s.bandLabel} x={xPos(band.from) - step / 2 + 8} y={PAD.top + 14}>
+              {band.label}
+            </text>
+          </g>
+        )}
         {ticks.map((t) => (
           <g key={t}>
             <line className={s.grid} x1={PAD.left} x2={W - PAD.right} y1={yPos(t)} y2={yPos(t)} />
@@ -86,9 +105,23 @@ export function LineChart({ title, desc, series, format, xLabel, target, height 
           const last = pts[pts.length - 1]!;
           // A series that stops before the right edge (baseline) is labelled above its last point, not over the next series.
           const atEnd = last.x === xs[xs.length - 1];
+          const area =
+            se.key === areaKey
+              ? `${d} L${xPos(last.x).toFixed(1)},${yPos(0).toFixed(1)} L${xPos(pts[0]!.x).toFixed(1)},${yPos(0).toFixed(1)} Z`
+              : null;
           return (
             <g key={se.key}>
-              <path d={d} fill="none" stroke={se.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              {area && <path d={area} fill={se.color} className={s.area} />}
+              <path
+                d={d}
+                fill="none"
+                stroke={se.color}
+                strokeWidth={2.4}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                pathLength={1}
+                className={s.line}
+              />
               {pts.map((p) => (
                 <circle key={p.x} cx={xPos(p.x)} cy={yPos(p.y)} r={hover === p.x ? 4 : 2.5} fill={se.color} />
               ))}

@@ -18,28 +18,46 @@ export function StackedBar({ title, segments }: { title: string; segments: Segme
     <figure className={s.figure}>
       <svg
         className={s.svg}
-        viewBox="0 0 600 28"
+        viewBox="0 0 600 16"
         preserveAspectRatio="none"
         role="img"
         aria-labelledby={titleId}
-        height={28}
+        height={16}
       >
+        <defs>
+          <clipPath id={`${titleId}-clip`}>
+            <rect x={0} y={0} width={600} height={16} rx={8} />
+          </clipPath>
+        </defs>
         <title
           id={titleId}
         >{`${title}: ${shown.map((g) => `${g.label} ${Math.round(g.value * 100)}%`).join(', ')}`}</title>
-        {shown.map((g) => {
-          const w = g.value * 600;
-          const rect = <rect key={g.key} x={x} y={0} width={Math.max(w, 0)} height={28} fill={g.color} />;
-          x += w;
-          return rect;
-        })}
+        <g className={s.grow}>
+          {shown.map((g) => {
+            const w = g.value * 600;
+            const rect = (
+              <rect
+                key={g.key}
+                x={x}
+                y={0}
+                width={Math.max(w - 2, 0)}
+                height={16}
+                fill={g.color}
+                clipPath={`url(#${titleId}-clip)`}
+              />
+            );
+            x += w;
+            return rect;
+          })}
+        </g>
       </svg>
-      <ul className={s.legend}>
+      <ul className={s.mixRows}>
         {shown.map((g) => (
           <li key={g.key}>
-            <span className={s.swatch} style={{ background: g.color }} />
-            {g.label} <strong>{Math.round(g.value * 100)}%</strong>{' '}
-            <span style={{ color: 'var(--text-3)' }}>({g.count})</span>
+            <span className={s.swatch} style={{ background: g.color }} aria-hidden="true" />
+            <span className={s.mixLabel}>{g.label}</span>
+            <span className={s.mixCount}>{g.count}</span>
+            <strong className={s.mixShare}>{Math.round(g.value * 100)}%</strong>
           </li>
         ))}
       </ul>

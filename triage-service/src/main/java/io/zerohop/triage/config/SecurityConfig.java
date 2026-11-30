@@ -28,7 +28,7 @@ import org.springframework.security.web.authentication.preauth.AbstractPreAuthen
 @EnableMethodSecurity
 public class SecurityConfig {
     static final String[] PUBLIC = {"/actuator/health/**", "/actuator/info", "/actuator/prometheus", "/v3/api-docs/**",
-            "/swagger-ui/**", "/swagger-ui.html", "/error", "/api/approvals/act"};
+            "/swagger-ui/**", "/swagger-ui.html", "/error", "/api/approvals/act", "/api/approvals/act/preview"};
 
     private static HttpSecurity base(HttpSecurity http) throws Exception {
         return http.csrf(c -> c.disable())

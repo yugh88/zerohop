@@ -27,7 +27,9 @@ deactivate
 
 cd "$ROOT/triage-service"
 [ -f target/triage-service-1.0.0.jar ] || ./mvnw -q -B -DskipTests package
-java -jar target/triage-service-1.0.0.jar --spring.profiles.active=demo,plainlog --server.port="$API_PORT" \
+# Run a copy, so rebuilding target/ (mvnw verify) while the demo is up cannot pull classes out from under the JVM.
+cp target/triage-service-1.0.0.jar "$LOGS/triage-service.jar"
+java -jar "$LOGS/triage-service.jar" --spring.profiles.active=demo,plainlog --server.port="$API_PORT" \
   --zerohop.ml.base-url="http://localhost:$ML_PORT" --zerohop.cors-origins="http://localhost:$WEB_PORT" >"$LOGS/triage-service.log" 2>&1 &
 pids+=($!)
 

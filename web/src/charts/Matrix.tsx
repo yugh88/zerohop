@@ -21,7 +21,7 @@ export function MatrixTable({
   const cols = [...new Set(cells.map((c) => c.to))];
   const value = (r: string, c: string) => cells.find((x) => x.from === r && x.to === c)?.count ?? 0;
   if (cells.length === 0) {
-    return <p style={{ color: 'var(--text-3)' }}>{caption}: no hand-offs.</p>;
+    return <p style={{ color: 'var(--ink-4)' }}>{caption}: no hand-offs.</p>;
   }
   return (
     <table className={s.matrix}>
@@ -47,7 +47,7 @@ export function MatrixTable({
                 <td
                   key={c}
                   style={{
-                    background: v ? `rgba(36, 89, 214, ${0.08 + a * 0.72})` : 'var(--surface-2)',
+                    background: v ? `rgba(60, 63, 181, ${0.08 + a * 0.72})` : 'rgba(255, 255, 255, 0.45)',
                     color: a > 0.55 ? '#fff' : 'var(--text)',
                   }}
                 >

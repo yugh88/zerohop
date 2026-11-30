@@ -1,0 +1,168 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.neutral {
+  background: rgba(42, 30, 24, 0.07);
+  color: var(--ink-3);
+}
+.accent {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ok {
+  background: var(--ok-weak);
+  color: var(--ok-text);
+}
+.warn {
+  background: var(--warn-weak);
+  color: var(--warn-text);
+}
+.bad {
+  background: var(--bad-weak);
+  color: var(--bad-text);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.hint {
+  color: var(--ink-4);
+  font-weight: 400;
+  font-size: 13px;
+}
+.error {
+  color: var(--bad-text);
+  font-size: 13px;
+}
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--field);
+  padding: 10px 14px;
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px rgba(42, 30, 24, 0.04);
+  transition:
+    border-color 160ms var(--ease),
+    box-shadow 160ms var(--ease),
+    background 160ms var(--ease);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-4);
+}
+.input,
+.select {
+  min-height: 44px;
+}
+.select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 19px) 52%,
+    calc(100% - 14px) 52%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+}
+.textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: rgba(163, 74, 37, 0.55);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(180, 83, 42, 0.14);
+}
+.input:focus-visible,
+.select:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.invalid {
+  border-color: var(--bad);
+}
+.radioList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.radioRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 12px 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r-md);
+  background: var(--row-fill);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition:
+    background 160ms var(--ease),
+    box-shadow 160ms var(--ease);
+}
+.radioRow input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.radioRow:hover {
+  background: var(--row-fill-hover);
+}
+.radioRowChecked {
+  background: #fff;
+  box-shadow:
+    0 0 0 2px rgba(163, 74, 37, 0.45),
+    0 8px 18px rgba(120, 72, 48, 0.1);
+}
+.empty {
+  color: var(--ink-4);
+  padding: var(--s6) var(--s4);
+  text-align: center;
+}
+.row {
+  display: flex;
+  gap: var(--s2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+.muted {
+  color: var(--ink-3);
+}
+.faint {
+  color: var(--ink-4);
+}

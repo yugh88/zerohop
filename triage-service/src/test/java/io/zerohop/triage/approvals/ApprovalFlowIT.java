@@ -44,6 +44,12 @@ class ApprovalFlowIT extends ApiTestBase {
         getAs(ERIK, "/api/approvals/notifications?limit=1").andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].message").value("Ananya Iyer asks for Engineering lab VPN"));
+        // The link page previews without signing in and without using the link
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act/preview")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("token", note.get("approveToken").asText()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.decision").value("approve"))
+                .andExpect(jsonPath("$.approval.requester.name").value("Ananya Iyer"));
         // No X-Demo-User header: the signed token is the credential
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/approvals/act")
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
@@ -96,5 +102,13 @@ class ApprovalFlowIT extends ApiTestBase {
         assertThat(outbox).containsSubsequence("intent_corrected", "approval_requested", "approval_decided", "provisioned", "resolved");
         assertThat(relay.relayOnce()).isEqualTo(outbox.size());
         getAs(ERIK, "/api/approvals?status=pending").andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void meNamesTheBackupApprover() throws Exception {
+        getAs(ERIK, "/api/me").andExpect(status().isOk()).andExpect(jsonPath("$.delegate").doesNotExist());
+        jdbc.update("update people set delegate_id = ? where id = ?", ANANYA, ERIK);
+        getAs(ERIK, "/api/me").andExpect(jsonPath("$.delegate.id").value(ANANYA))
+                .andExpect(jsonPath("$.delegate.name").value("Ananya Iyer"));
     }
 }

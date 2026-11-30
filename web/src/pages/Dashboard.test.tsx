@@ -127,8 +127,8 @@ describe('Pilot dashboard', () => {
     const tiles = within(await screen.findByRole('region', { name: 'Success measures' })).getAllByRole('article');
     expect(tiles).toHaveLength(6);
     expect(tiles[0]).toHaveTextContent('9.6 h');
-    expect(tiles[0]).toHaveTextContent('Control 19.5 h');
-    expect(tiles[0]).toHaveTextContent('−9.9 h, CI −10.9 to −8.9');
+    expect(tiles[0]).toHaveTextContent('vs comparison 19.5 h');
+    expect(tiles[0]).toHaveTextContent('−9.9 h (−10.9 to −8.9)');
     expect(tiles[0]).toHaveTextContent('On target');
     expect(tiles[2]).toHaveTextContent('Not yet');
     // charts: SVG with title + desc, and a visually hidden data table per chart

@@ -1,0 +1,31 @@
+.toasts {
+  position: fixed;
+  bottom: var(--s5);
+  right: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  z-index: 60;
+}
+.toast {
+  background: var(--dark-card);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--cream);
+  padding: 13px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow-pop);
+  max-width: 380px;
+  animation: zh-rise 300ms var(--ease) both;
+}
+@media (max-width: 767px) {
+  .toasts {
+    left: 16px;
+    right: 16px;
+    bottom: 88px;
+  }
+  .toast {
+    max-width: none;
+  }
+}

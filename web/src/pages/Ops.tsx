@@ -3,7 +3,19 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ApiError, api } from '../api/client';
 import { keys, useSettings } from '../api/hooks';
 import type { AdminSettings, Mode } from '../api/types';
-import { Button, Card, Empty, Modal, ModalActions, Pill, Segmented, TextInput, cx } from '../components/ui';
+import { Icon } from '../components/Icon';
+import {
+  Button,
+  Card,
+  Chip,
+  Dialog,
+  DialogActions,
+  Empty,
+  SegmentedControl,
+  Switch,
+  TextInput,
+  cx,
+} from '../components/ui';
 import { MODE_TEXT } from '../lib/copy';
 import { relativeTime } from '../lib/format';
 import { useSession } from '../session';
@@ -15,6 +27,12 @@ const MODES: { value: Mode; label: string }[] = [
   { value: 'ASSIST', label: 'Assist' },
   { value: 'AUTO', label: 'Auto' },
 ];
+const MODE_SHORT: Record<Mode, string> = {
+  LEGACY: "today's process",
+  SHADOW: 'predicts, logs only',
+  ASSIST: 'suggests, a person routes',
+  AUTO: 'routes on its own',
+};
 
 export function Ops() {
   const { taxonomy } = useSession();
@@ -67,56 +85,65 @@ export function Ops() {
 
   return (
     <div className={s.page}>
-      <h1>Ops</h1>
+      <header className={s.head}>
+        <h1 className={s.h1}>Pilot controls</h1>
+        <p className={s.sub}>Every change applies at once and is audited.</p>
+      </header>
 
-      <Card>
+      <Card className={s.killCard}>
         <div className={s.switchRow}>
-          <div>
-            <h2>Kill switch</h2>
+          <span className={cx(s.killTile, d.killSwitch && s.killOn)} aria-hidden="true">
+            <Icon name="power" size={22} />
+          </span>
+          <div className={s.killText}>
+            <h2 className={s.killTitle}>Kill switch</h2>
             <p className={s.desc}>
               {d.killSwitch
-                ? 'ON: all pilot routing is using today’s process.'
-                : 'Off: pilot routing follows the modes below.'}
+                ? 'On · all pilot routing is using today’s process.'
+                : 'Off · pilot routing follows the modes below.'}
             </p>
             {savedNote('killSwitch')}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={d.killSwitch}
-            aria-label="Kill switch"
-            className={cx(s.switch, d.killSwitch && s.on)}
-            onClick={() => (d.killSwitch ? save.mutate({ killSwitch: false }) : setConfirmKill(true))}
+          <Switch
+            checked={d.killSwitch}
+            danger
+            label="Kill switch"
+            onChange={(on) => (on ? setConfirmKill(true) : save.mutate({ killSwitch: false }))}
           />
         </div>
       </Card>
       {confirmKill && (
-        <Modal title="Turn on the kill switch?" onClose={() => setConfirmKill(false)}>
-          <p>All pilot routing returns to today's process immediately.</p>
-          <ModalActions>
-            <Button variant="ghost" onClick={() => setConfirmKill(false)}>
+        <Dialog title="Turn on the kill switch?" onClose={() => setConfirmKill(false)}>
+          <p>
+            All pilot routing returns to today's process immediately. Turning it off again restores the modes below.
+          </p>
+          <DialogActions>
+            <Button variant="link" onClick={() => setConfirmKill(false)}>
               Cancel
             </Button>
             <Button
-              variant="primary"
+              variant="danger"
               onClick={() => save.mutate({ killSwitch: true }, { onSuccess: () => setConfirmKill(false) })}
             >
               Turn on
             </Button>
-          </ModalActions>
-        </Modal>
+          </DialogActions>
+        </Dialog>
       )}
 
-      <Card title="Mode per pilot category">
+      <Card title="Routing mode" action={savedNote('modes')}>
         {d.pilotCategories.map((c) => {
           const mode = d.modes[c] ?? 'LEGACY';
           return (
             <div key={c} className={s.modeRow}>
-              <div>
+              <div className={s.modeHead}>
                 <strong>{catLabel(c)}</strong>
-                <p className={s.desc}>{MODE_TEXT[mode]}</p>
+                <span className={s.desc} title={MODE_TEXT[mode]}>
+                  {MODE_SHORT[mode]}
+                </span>
               </div>
-              <Segmented
+              <SegmentedControl
+                block
                 label={`Mode for ${catLabel(c)}`}
                 options={MODES}
                 value={mode}
@@ -125,43 +152,21 @@ export function Ops() {
             </div>
           );
         })}
-        {savedNote('modes')}
       </Card>
 
-      <Card title="Queue order">
-        <div className={s.modeRow}>
-          <div>
-            <strong>Treatment arm</strong>
-            <p className={s.desc}>
-              {d.queuePolicy === 'fifo'
-                ? 'Oldest first.'
-                : 'Smallest expected job first; anything waiting over 8 h goes first. The control arm always stays first-in, first-out.'}
-            </p>
-          </div>
-          <Segmented
-            label="Queue order for the treatment arm"
-            options={[
-              { value: 'size-aware', label: 'Size-aware' },
-              { value: 'fifo', label: 'FIFO' },
-            ]}
-            value={d.queuePolicy}
-            onChange={(v) => save.mutate({ queuePolicy: v })}
-          />
-        </div>
-        {savedNote('queuePolicy')}
-      </Card>
-
-      <Card title="Thresholds">
-        <p className={s.desc} style={{ marginBottom: 12 }}>
-          An override can only raise the fitted threshold. Higher means fewer automatic routes and more questions.
-        </p>
+      <Card title="Auto-route thresholds" action={<span>overrides can only raise</span>}>
         <table className={s.table}>
+          <caption className="visually-hidden">Auto-route thresholds per request type</caption>
           <thead>
             <tr>
-              <th scope="col">Intent</th>
+              <th scope="col">Request type</th>
               <th scope="col">Fitted</th>
-              <th scope="col">Override</th>
-              <th scope="col">In use</th>
+              <th scope="col" className={s.right}>
+                Override
+              </th>
+              <th scope="col" className={s.right}>
+                In use
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -170,11 +175,18 @@ export function Ops() {
               const err = overrideError(r.intent, r.fitted, raw);
               return (
                 <tr key={r.intent}>
+                  <th scope="row">
+                    {r.label} {r.pilot && <Chip tone="accent">pilot</Chip>}
+                  </th>
                   <td>
-                    {r.label} {r.pilot && <Pill tone="accent">pilot</Pill>}
+                    <span className={s.fitted}>
+                      <span className={s.bar} aria-hidden="true">
+                        <span style={{ width: `${(r.fitted ?? 0) * 100}%` }} />
+                      </span>
+                      <span className="num">{r.fitted?.toFixed(2) ?? '–'}</span>
+                    </span>
                   </td>
-                  <td className={s.num}>{r.fitted?.toFixed(3) ?? '–'}</td>
-                  <td>
+                  <td className={s.right}>
                     <label className="visually-hidden" htmlFor={`ov-${r.intent}`}>
                       Override for {r.label}
                     </label>
@@ -182,19 +194,20 @@ export function Ops() {
                       id={`ov-${r.intent}`}
                       className={s.override}
                       inputMode="decimal"
+                      placeholder="—"
                       value={raw}
                       invalid={!!err}
                       onChange={(e) => setDrafts((x) => ({ ...x, [r.intent]: e.target.value }))}
                     />
                     {err && <div className={s.error}>{err}</div>}
                   </td>
-                  <td className={s.num}>{r.effective?.toFixed(3) ?? '–'}</td>
+                  <td className={cx(s.right, 'num')}>{r.effective?.toFixed(2) ?? '–'}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 12 }}>
+        <div className={s.saveRow}>
           <Button
             variant="primary"
             disabled={!dirty || draftInvalid || save.isPending || !d.mlAvailable}
@@ -207,33 +220,57 @@ export function Ops() {
         </div>
       </Card>
 
-      <Card title="Services">
-        <p>
-          ml-service: {d.mlAvailable ? <Pill tone="ok">UP</Pill> : <Pill tone="warn">Fallback: legacy routing</Pill>}{' '}
+      <div className={s.tiles}>
+        <Card className={s.status}>
+          <span className={s.statusLabel}>ml-service</span>
+          <span className={s.statusValue}>
+            <span className={cx(s.dot, d.mlAvailable ? s.dotOk : s.dotWarn)} aria-hidden="true" />
+            {d.mlAvailable ? 'Up' : 'Down · legacy routing'}
+          </span>
           <span className={s.desc}>{d.modelVersion ?? ''}</span>
-        </p>
-        {d.mlAvailable && (
-          <p className={s.desc} style={{ marginTop: 8 }}>
-            Accuracy {pct(d.evaluation.accuracy)} · auto-route coverage {pct(d.evaluation.auto_route_coverage)} ·
-            auto-route team precision {pct(d.evaluation.auto_route_team_precision)}
-          </p>
-        )}
-      </Card>
+          {d.mlAvailable && (
+            <span className={s.desc}>
+              Accuracy {pct(d.evaluation.accuracy)} · auto-route coverage {pct(d.evaluation.auto_route_coverage)} · team
+              precision {pct(d.evaluation.auto_route_team_precision)}
+            </span>
+          )}
+        </Card>
+        <Card className={s.status}>
+          <span className={s.statusLabel}>Queue order · pilot arm</span>
+          <span className={s.statusValue}>{d.queuePolicy === 'fifo' ? 'Oldest first' : 'Quickest first'}</span>
+          <span className={s.desc}>
+            {d.queuePolicy === 'fifo' ? 'First in, first out' : '8 h guard'} · comparison stays FIFO
+          </span>
+          <SegmentedControl
+            label="Queue order for the treatment arm"
+            options={[
+              { value: 'size-aware', label: 'Size-aware' },
+              { value: 'fifo', label: 'FIFO' },
+            ]}
+            value={d.queuePolicy}
+            onChange={(v) => save.mutate({ queuePolicy: v })}
+          />
+          {savedNote('queuePolicy')}
+        </Card>
+      </div>
 
-      <Card title="Audit">
+      <section className={s.audit} aria-labelledby="audit-title">
+        <h2 id="audit-title" className={s.auditTitle}>
+          Audit
+        </h2>
         {d.audit.length === 0 ? (
           <Empty>No changes yet.</Empty>
         ) : (
-          <ul className={s.audit}>
+          <ul>
             {d.audit.map((a) => (
               <li key={a.id}>
-                <strong>{a.actorName}</strong> changed <code>{a.key}</code> from <code>{a.oldValue ?? '–'}</code> to{' '}
-                <code>{a.newValue}</code> · <span className={s.desc}>{relativeTime(a.at)}</span>
+                <span className={s.desc}>{relativeTime(a.at)}</span> · <strong>{a.actorName}</strong> changed{' '}
+                <code>{a.key}</code> from <code>{a.oldValue ?? '–'}</code> to <code>{a.newValue}</code>
               </li>
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </div>
   );
 }

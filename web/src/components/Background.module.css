@@ -1,0 +1,66 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+}
+.apricot {
+  width: 520px;
+  height: 520px;
+  top: -140px;
+  left: 18%;
+  background: var(--orb-apricot);
+  opacity: 0.5;
+  animation: float 9s ease-in-out infinite;
+}
+.rose {
+  width: 460px;
+  height: 460px;
+  bottom: -120px;
+  right: -60px;
+  background: var(--orb-rose);
+  opacity: 0.48;
+}
+.lilac {
+  width: 380px;
+  height: 380px;
+  bottom: 12%;
+  left: 38%;
+  background: var(--orb-lilac);
+  opacity: 0.45;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(-14px);
+  }
+  50% {
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .layer {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .apricot {
+    width: 380px;
+    height: 380px;
+    left: -80px;
+  }
+  .rose {
+    width: 380px;
+    height: 380px;
+  }
+  .lilac {
+    width: 320px;
+    height: 320px;
+  }
+}

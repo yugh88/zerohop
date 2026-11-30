@@ -31,8 +31,7 @@ import javax.sql.DataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
@@ -50,7 +49,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Component
 @Profile("demo")
 @ConditionalOnProperty(name = "zerohop.seed.enabled", havingValue = "true")
-public class DemoDataSeeder implements ApplicationRunner {
+public class DemoDataSeeder implements SmartInitializingSingleton {
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);
     static final String RESOURCE = "demo-seed.json";
     static final Set<String> WORKED = Set.of("in_progress", "awaiting_employee");
@@ -79,8 +78,12 @@ public class DemoDataSeeder implements ApplicationRunner {
         this.seedPath = seedPath;
     }
 
+    /**
+     * Seeds after every bean (and the Flyway migration) is ready but before the web server starts accepting requests,
+     * so on a cold start (scale-to-zero hosting) no request can arrive before the personas exist.
+     */
     @Override
-    public void run(ApplicationArguments args) {
+    public void afterSingletonsInstantiated() {
         Integer existing = jdbc.queryForObject("select count(*) from tickets", Integer.class);
         if (existing != null && existing > 0) {
             log.info("Demo seed skipped: {} tickets already present", existing);

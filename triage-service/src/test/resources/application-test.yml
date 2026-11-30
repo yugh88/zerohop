@@ -12,6 +12,7 @@ zerohop:
     enabled: false
   ml:
     base-url: http://localhost:1
+    warmup-attempts: 0 # no background calls into the strict mock servers
 logging:
   level:
     root: WARN

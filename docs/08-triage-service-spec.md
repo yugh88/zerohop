@@ -71,6 +71,7 @@ create table tickets (
   sla_due_at timestamp with time zone,
   idempotency_key varchar(64) unique,
   seeded boolean not null default false,
+  showcase boolean not null default false,   -- V7: hand-written persona requests; ignored by KPIs, drift, expected work
   version int not null default 0
 );
 create index ix_tickets_team_status on tickets(team, status);
@@ -270,7 +271,7 @@ management.endpoints.web.exposure.include: health,info,prometheus
 Profiles: `demo` (H2 file DB `./data/zerohop`, demo auth header, seeder on), `pg` (PostgreSQL via `SPRING_DATASOURCE_*`, Flyway locations incl. `db/migration-pg`), `prod` (OIDC resource server; refuses to start with `demo`), `kafka` (sets `zerohop.kafka.enabled=true`).
 
 ## 9. Demo seeder (`DemoDataSeeder`, profile `demo`, runs if `tickets` is empty)
-Read `classpath:demo-seed.json` (Jackson streaming or a plain tree; 3.6 MB is fine). Insert people, tickets (mark `seeded=true`, keep the seed's `id`s and reset the sequence after: `ALTER TABLE tickets ALTER COLUMN id RESTART WITH max+1` on H2, `setval` on PG), events, approvals. Set settings `pilotStart` = seed `pilotStart`, `modes` = `{vpn_access: AUTO, laptop_performance: AUTO}`, `killSwitch` = false. Must finish in < 15 s (batch inserts; `hibernate.jdbc.batch_size=500`).
+Read `classpath:demo-seed.json` (Jackson streaming or a plain tree; 3.6 MB is fine). Insert people, tickets (mark `seeded=true`, keep the seed's `id`s and reset the sequence after: `ALTER TABLE tickets ALTER COLUMN id RESTART WITH max+1` on H2, `setval` on PG), events, approvals. Set settings `pilotStart` = seed `pilotStart`, `modes` = `{vpn_access: AUTO, laptop_performance: AUTO}`, `killSwitch` = false. Must finish in < 15 s (batch inserts; `hibernate.jdbc.batch_size=500`). Then `PersonaShowcase` adds three hand-written requests (`showcase=true`, off with `zerohop.seed.showcase=false`) so personas open to work in progress: Ananya's Engineering lab VPN waiting for Erik's approval, Ananya's account lock-out resolved and waiting for her confirmation (outside the pilot), and Priya's VPN drops with a question from Rahul. Measurement ignores them.
 
 ## 10. Tests (minimum set; all must pass with `./mvnw verify`)
 - `ExperimentAssignerTest`: known ids → arms; distribution of 10k ids within 50% ± 2%.
@@ -287,4 +288,5 @@ Read `classpath:demo-seed.json` (Jackson streaming or a plain tree; 3.6 MB is fi
 - `SecurityIT`: employee can't read another employee's ticket (403); agent can't act on another team's ticket; demo header rejected without the `demo` profile.
 - `ArchitectureTest` (ArchUnit) rules from section 2.
 - `OutboxRelayIT`: unpublished rows are published once and marked; Kafka disabled → in-process listener receives them.
-- `DemoSeederIT`: seed loads, counts match file, KPI summary returns treatment mean < control mean for both pilot categories.
+- `DemoSeederIT`: seed loads, counts match file (plus the showcase), KPI summary returns treatment mean < control mean for both pilot categories.
+- `PersonaShowcaseIT`: each showcase request can be acted on through the API (Erik approves → provisioned, Ananya confirms → closed, Priya replies → back to Rahul), and the dashboard is identical with the showcase rows moved out of the pilot.

@@ -331,6 +331,14 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.tourLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .search {
   display: flex;
   align-items: center;

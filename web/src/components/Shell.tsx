@@ -1,4 +1,4 @@
-import { NavLink, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useApprovalCount, useSummary, useTickets } from '../api/hooks';
 import { useLayout, type Layout } from '../lib/useMediaQuery';
@@ -286,6 +286,16 @@ function DemoChip() {
   return demo ? <span className={s.demo}>Demo · simulated data</span> : null;
 }
 
+/** Back to the guided tour (demo only). */
+function TourLink() {
+  const { demo } = usePersona();
+  return demo ? (
+    <Link to="/tour" className={s.tourLink}>
+      How it works
+    </Link>
+  ) : null;
+}
+
 function TopBar() {
   const { pathname } = useLocation();
   const [group, page] = CRUMBS[pathname] ?? ['ZeroHop', ''];
@@ -302,6 +312,7 @@ function TopBar() {
       </nav>
       <div className={s.topRight}>
         {pathname === '/queue' && <QueueSearch />}
+        <TourLink />
         <DemoChip />
       </div>
     </header>

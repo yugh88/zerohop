@@ -13,6 +13,10 @@ import { App } from './App';
 import { PersonaProvider } from './persona/PersonaContext';
 import { ToastProvider } from './components/ui';
 import { Background } from './components/Background';
+import { shouldLandOnTour } from './tour/firstVisit';
+
+// A first-time visitor to the demo opens on the guided tour (decided before render, without waiting for the API).
+if (shouldLandOnTour(window.location.pathname)) window.history.replaceState(null, '', '/tour');
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1, staleTime: 5_000 } },

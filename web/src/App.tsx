@@ -13,6 +13,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default:
 const Ops = lazy(() => import('./pages/Ops').then((m) => ({ default: m.Ops })));
 // The page a signed approval link opens: no sign-in, outside the shell.
 const ApproveFromLink = lazy(() => import('./pages/ApproveFromLink').then((m) => ({ default: m.ApproveFromLink })));
+// The guided tour for reviewers: outside the shell, needs no backend, loads on demand.
+const Tour = lazy(() => import('./tour/Tour').then((m) => ({ default: m.Tour })));
 
 function RequireRole({ roles, children }: { roles: string[]; children: ReactNode }) {
   const { me } = useSession();
@@ -83,6 +85,13 @@ export function App() {
     return (
       <Suspense fallback={<p className={shell.center}>Loading…</p>}>
         <ApproveFromLink />
+      </Suspense>
+    );
+  }
+  if (pathname === '/tour') {
+    return (
+      <Suspense fallback={<p className={shell.center}>Loading…</p>}>
+        <Tour />
       </Suspense>
     );
   }

@@ -1,0 +1,256 @@
+{
+  "dataset": {
+    "name": "IT Service Ticket Classification (Kaggle: adisongoh), public GitHub mirror",
+    "url": "https://raw.githubusercontent.com/cibhibaskar/IT-service-ticket-classification/HEAD/all_tickets_processed_improved_v3.csv",
+    "sha256": "044fdace33fa564e1e60453f2941dafc95539c99878b0d32746950394b9dd4d4",
+    "tickets": 47837,
+    "labels": {
+      "Access": 7125,
+      "Administrative rights": 1760,
+      "HR Support": 10915,
+      "Hardware": 13617,
+      "Internal Project": 2119,
+      "Miscellaneous": 7060,
+      "Purchase": 2464,
+      "Storage": 2777
+    },
+    "majority_class_accuracy": 0.28465413801032674,
+    "note": "Real tickets, 8 topic groups; not ZeroHop's 11-intent taxonomy. Text pre-cleaned by the publisher."
+  },
+  "pipeline": "zerohop_ml.ml.model.IntentClassifier, production hyper-parameters, target precision 0.95 (Wilson lower bound), min evidence 3 words",
+  "protocol": "stratified 80/20 holdout and 5-fold stratified CV; inner 85/15 fit/calibration split; seed 7",
+  "holdout_80_20": {
+    "train": 32528,
+    "calibration": 5741,
+    "test": 9568,
+    "fit_seconds": 45.7,
+    "accuracy": 0.8673704013377926,
+    "macro_f1": 0.8673452819225367,
+    "ece_before_temperature": 0.17781291379954212,
+    "ece_after_temperature": 0.015892969685959053,
+    "auto_route_share": 0.6918896321070234,
+    "auto_route_precision": 0.9637462235649547,
+    "not_auto_routed_accuracy": 0.6509497964721845,
+    "thresholds": {
+      "Access": 0.7344,
+      "Administrative rights": 0.99,
+      "HR Support": 0.774,
+      "Hardware": 0.8581,
+      "Internal Project": 0.8905,
+      "Miscellaneous": 0.8797,
+      "Purchase": 0.9703,
+      "Storage": 0.8666
+    },
+    "per_class_f1": {
+      "Access": 0.9,
+      "Administrative rights": 0.7909,
+      "HR Support": 0.8736,
+      "Hardware": 0.8583,
+      "Internal Project": 0.8598,
+      "Miscellaneous": 0.8333,
+      "Purchase": 0.9245,
+      "Storage": 0.8984
+    }
+  },
+  "cv_5fold": {
+    "folds": [
+      {
+        "train": 32528,
+        "calibration": 5741,
+        "test": 9568,
+        "fit_seconds": 41.3,
+        "accuracy": 0.867997491638796,
+        "macro_f1": 0.8707634171720422,
+        "ece_before_temperature": 0.16995247053364593,
+        "ece_after_temperature": 0.017130965857580355,
+        "auto_route_share": 0.6794523411371237,
+        "auto_route_precision": 0.9636978926319028,
+        "not_auto_routed_accuracy": 0.665145092924682,
+        "thresholds": {
+          "Access": 0.8192,
+          "Administrative rights": 0.99,
+          "HR Support": 0.7623,
+          "Hardware": 0.8917,
+          "Internal Project": 0.9256,
+          "Miscellaneous": 0.8379,
+          "Purchase": 0.9133,
+          "Storage": 0.8999
+        },
+        "per_class_f1": {
+          "Access": 0.8958,
+          "Administrative rights": 0.8166,
+          "HR Support": 0.8709,
+          "Hardware": 0.8579,
+          "Internal Project": 0.8717,
+          "Miscellaneous": 0.8394,
+          "Purchase": 0.9198,
+          "Storage": 0.894
+        }
+      },
+      {
+        "train": 32528,
+        "calibration": 5741,
+        "test": 9568,
+        "fit_seconds": 38.0,
+        "accuracy": 0.8646530100334449,
+        "macro_f1": 0.8671197901409176,
+        "ece_before_temperature": 0.1715454948406075,
+        "ece_after_temperature": 0.023590898512464768,
+        "auto_route_share": 0.6725543478260869,
+        "auto_route_precision": 0.9623931623931624,
+        "not_auto_routed_accuracy": 0.6639004149377593,
+        "thresholds": {
+          "Access": 0.7688,
+          "Administrative rights": 0.99,
+          "HR Support": 0.8251,
+          "Hardware": 0.8355,
+          "Internal Project": 0.84,
+          "Miscellaneous": 0.9376,
+          "Purchase": 0.8043,
+          "Storage": 0.9475
+        },
+        "per_class_f1": {
+          "Access": 0.8963,
+          "Administrative rights": 0.7966,
+          "HR Support": 0.8661,
+          "Hardware": 0.8493,
+          "Internal Project": 0.8654,
+          "Miscellaneous": 0.845,
+          "Purchase": 0.9189,
+          "Storage": 0.8994
+        }
+      },
+      {
+        "train": 32529,
+        "calibration": 5741,
+        "test": 9567,
+        "fit_seconds": 38.5,
+        "accuracy": 0.867252012125013,
+        "macro_f1": 0.8680203144054003,
+        "ece_before_temperature": 0.17225473773132824,
+        "ece_after_temperature": 0.020818086802797817,
+        "auto_route_share": 0.6821365109229643,
+        "auto_route_precision": 0.9646031259577076,
+        "not_auto_routed_accuracy": 0.6583360736599803,
+        "thresholds": {
+          "Access": 0.8099,
+          "Administrative rights": 0.9951,
+          "HR Support": 0.8435,
+          "Hardware": 0.8019,
+          "Internal Project": 0.9939,
+          "Miscellaneous": 0.9051,
+          "Purchase": 0.7437,
+          "Storage": 0.9247
+        },
+        "per_class_f1": {
+          "Access": 0.9037,
+          "Administrative rights": 0.7776,
+          "HR Support": 0.8635,
+          "Hardware": 0.8556,
+          "Internal Project": 0.8672,
+          "Miscellaneous": 0.8479,
+          "Purchase": 0.9204,
+          "Storage": 0.9083
+        }
+      },
+      {
+        "train": 32529,
+        "calibration": 5741,
+        "test": 9567,
+        "fit_seconds": 38.8,
+        "accuracy": 0.864011706909167,
+        "macro_f1": 0.8684031870146512,
+        "ece_before_temperature": 0.17613853726624332,
+        "ece_after_temperature": 0.016854816909303197,
+        "auto_route_share": 0.6200480819483641,
+        "auto_route_precision": 0.9738705327039784,
+        "not_auto_routed_accuracy": 0.6847317744154058,
+        "thresholds": {
+          "Access": 0.8518,
+          "Administrative rights": 0.99,
+          "HR Support": 0.8133,
+          "Hardware": 0.8738,
+          "Internal Project": 0.9977,
+          "Miscellaneous": 0.9301,
+          "Purchase": 0.9552,
+          "Storage": 0.93
+        },
+        "per_class_f1": {
+          "Access": 0.9008,
+          "Administrative rights": 0.8216,
+          "HR Support": 0.8615,
+          "Hardware": 0.8533,
+          "Internal Project": 0.8611,
+          "Miscellaneous": 0.8306,
+          "Purchase": 0.9256,
+          "Storage": 0.8928
+        }
+      },
+      {
+        "train": 32529,
+        "calibration": 5741,
+        "test": 9567,
+        "fit_seconds": 40.1,
+        "accuracy": 0.8601442458450925,
+        "macro_f1": 0.8629535983088512,
+        "ece_before_temperature": 0.1715543971536747,
+        "ece_after_temperature": 0.017306247909260816,
+        "auto_route_share": 0.6210933416954113,
+        "auto_route_precision": 0.9692022887916526,
+        "not_auto_routed_accuracy": 0.6813793103448276,
+        "thresholds": {
+          "Access": 0.8735,
+          "Administrative rights": 0.9815,
+          "HR Support": 0.7581,
+          "Hardware": 0.8936,
+          "Internal Project": 0.987,
+          "Miscellaneous": 0.947,
+          "Purchase": 0.7365,
+          "Storage": 0.9741
+        },
+        "per_class_f1": {
+          "Access": 0.8957,
+          "Administrative rights": 0.7906,
+          "HR Support": 0.8657,
+          "Hardware": 0.8454,
+          "Internal Project": 0.8627,
+          "Miscellaneous": 0.8264,
+          "Purchase": 0.913,
+          "Storage": 0.9041
+        }
+      }
+    ],
+    "summary": {
+      "accuracy": {
+        "mean": 0.8648116933103026,
+        "std": 0.0031046212076561524
+      },
+      "macro_f1": {
+        "mean": 0.8674520614083725,
+        "std": 0.0028521572026305587
+      },
+      "ece_before_temperature": {
+        "mean": 0.17228912750509992,
+        "std": 0.002311488816595064
+      },
+      "ece_after_temperature": {
+        "mean": 0.019140203198281393,
+        "std": 0.0029684760127564754
+      },
+      "auto_route_share": {
+        "mean": 0.6550569247059901,
+        "std": 0.031677058696000016
+      },
+      "auto_route_precision": {
+        "mean": 0.9667534004956808,
+        "std": 0.004733447738209779
+      }
+    }
+  },
+  "synthetic_reference": {
+    "accuracy": 0.946,
+    "auto_route_share": 0.866,
+    "auto_route_team_precision": 0.992,
+    "ece_after": 0.014
+  }
+}

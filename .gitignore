@@ -21,3 +21,4 @@ deploy/helm/zerohop/files/
 .demo/
 .vercel
 .env*
+ml-service/.cache/

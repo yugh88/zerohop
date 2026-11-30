@@ -45,6 +45,8 @@ public class HttpMlClient implements MlClient {
         HttpClient jdk = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(props.connectTimeout()).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
         factory.setReadTimeout(props.readTimeout());
+        org.slf4j.LoggerFactory.getLogger(HttpMlClient.class).info("ml-service at {} (connect {}, read {})", props.baseUrl(),
+                props.connectTimeout(), props.readTimeout());
         return builder.baseUrl(props.baseUrl()).requestFactory(factory).build();
     }
 
@@ -109,7 +111,11 @@ public class HttpMlClient implements MlClient {
             return Optional.ofNullable(guarded.get());
         } catch (RuntimeException e) {
             meters.counter("zerohop.ml.fallback", "endpoint", endpoint).increment();
-            log.warn("ml-service {} unavailable ({}): falling back", endpoint, e.getClass().getSimpleName());
+            Throwable root = e;
+            while (root.getCause() != null && root.getCause() != root) {
+                root = root.getCause();
+            }
+            log.warn("ml-service {} unavailable ({}: {}): falling back", endpoint, e.getClass().getSimpleName(), root.getMessage());
             return Optional.empty();
         }
     }

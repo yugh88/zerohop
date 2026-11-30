@@ -75,7 +75,7 @@ public class DriftService {
 
     /** Predicted pilot intents of treatment tickets created in [from, to). */
     private List<String> predicted(Instant from, Instant to, List<String> keys) {
-        return jdbc.query("select prediction from tickets where arm = 'treatment' and created_at >= ? and created_at < ? "
+        return jdbc.query("select prediction from tickets where arm = 'treatment' and showcase = false and created_at >= ? and created_at < ? "
                         + "and prediction is not null", (rs, i) -> rs.getString(1),
                         OffsetDateTime.ofInstant(from, ZoneOffset.UTC), OffsetDateTime.ofInstant(to, ZoneOffset.UTC)).stream()
                 .map(Json::readMap).map(m -> m.get("intent")).filter(i -> i instanceof String).map(String.class::cast)

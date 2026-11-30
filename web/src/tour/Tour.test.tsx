@@ -113,7 +113,7 @@ describe('Tour', () => {
     await userEvent.click(open);
     expect(loadPersona()).toBe('u-emp-6');
     expect(await screen.findByRole('heading', { name: "What's going on?" })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'How it works' })).toHaveAttribute('href', '/tour');
+    expect(screen.getByRole('link', { name: /How it works/ })).toHaveAttribute('href', '/tour');
   });
 
   it('says the demo is waking up instead of showing nothing while personas load', async () => {

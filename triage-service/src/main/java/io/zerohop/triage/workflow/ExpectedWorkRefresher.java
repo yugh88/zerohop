@@ -46,7 +46,7 @@ public class ExpectedWorkRefresher {
         jdbc.query("select t.intent, c.at, r.at from tickets t "
                         + "join ticket_events c on c.ticket_id = t.id and c.type = 'claimed' "
                         + "join ticket_events r on r.ticket_id = t.id and r.type = 'resolved' "
-                        + "where t.intent is not null and r.at >= ? and r.at > c.at", rs -> {
+                        + "where t.intent is not null and t.showcase = false and r.at >= ? and r.at > c.at", rs -> {
                     double h = Duration.between(rs.getObject(2, OffsetDateTime.class), rs.getObject(3, OffsetDateTime.class)).toMinutes() / 60.0;
                     hours.computeIfAbsent(rs.getString(1), k -> new ArrayList<>()).add(h);
                 }, since);

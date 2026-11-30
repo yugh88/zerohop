@@ -31,5 +31,7 @@ Benchmark (`artifacts/benchmark.json`): all 9 linear candidates land within ~2 p
 96.6% Bayes ceiling (9% of tickets are genuinely ambiguous). The remaining errors are irreducible from text alone,
 which is why the system asks the employee instead of guessing. The model choice is re-run on real data in pilot week 2.
 
+Real-data check (`python -m zerohop_ml.ml.real_eval`, results in `results/real_eval.json`): the same pipeline and thresholds on 47,837 real, public IT helpdesk tickets (Kaggle "IT Service Ticket Classification", 8 topic groups, not our 11 intents). Stratified 80/20 holdout: accuracy 86.7%, macro-F1 86.7%, ECE 17.7% -> 1.5% after temperature scaling, 69.1% auto-routed at 96.3% precision; 5-fold CV accuracy 86.4% ± 0.3% (majority class 28.4%). Lower than the synthetic result because the labels are broad, overlapping topic groups; the Wilson-bound thresholds still keep auto-route precision above 95% by routing fewer tickets. The dataset is downloaded and SHA-256-checked on first run, not committed.
+
 The data is synthetic (calibrated to the case table). Real numbers come from retraining on historical
 ticket text + final resolving team in pilot weeks 1-2.

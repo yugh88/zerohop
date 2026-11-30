@@ -105,6 +105,36 @@ describe('App shell', () => {
     expect(screen.queryByTestId('sidebar')).not.toBeInTheDocument();
   });
 
+  it('offers the guided tour in the demo on every layout: sidebar card, rail tile, phone header button', async () => {
+    for (const width of [1440, 1199, 767]) {
+      viewport(width);
+      api();
+      const { unmount } = renderInSession(<Shell>page</Shell>, ananya, '/');
+      const tour = await screen.findByRole('link', { name: /How it works/ });
+      expect(tour).toHaveAttribute('href', '/tour');
+      if (width === 1440) expect(tour).toHaveTextContent('2-min scroll tour');
+      else expect(tour).toHaveAttribute('title', 'How it works');
+      expect(screen.getByTestId('switch-hint')).toBeInTheDocument(); // the persona row says it opens a switcher
+      if (width < 768) expect(screen.queryByTestId('sidebar')).not.toBeInTheDocument();
+      else expect(within(screen.getByTestId('sidebar')).getByRole('link', { name: /How it works/ })).toBe(tour);
+      unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('hides the tour entry outside the demo', async () => {
+    viewport(1440);
+    mockApi([
+      { method: 'GET', path: '/demo/personas', reply: () => ({ status: 404, json: { title: 'Not found' } }) },
+      { method: 'GET', path: '/tickets', reply: () => ({ json: { items: [], page: 0, size: 50, total: 0 } }) },
+    ]);
+    renderInSession(<Shell>page</Shell>, ananya, '/');
+    expect(await screen.findByText('Ananya Iyer')).toBeInTheDocument();
+    await act(() => new Promise((r) => setTimeout(r, 20)));
+    expect(screen.queryByRole('link', { name: /How it works/ })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('switch-hint')).not.toBeInTheDocument();
+  });
+
   it('shows the pilot progress card to admins only, with the current week', async () => {
     viewport(1440);
     api();

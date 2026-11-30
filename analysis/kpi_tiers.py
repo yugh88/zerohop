@@ -31,9 +31,10 @@ PILOT = ["vpn_access", "laptop_performance"]
 # when the request type is clear (Password reset). High end 15%: between Email (12%) and Travel (18%),
 # deliberately well above 8% because these are exactly the ambiguous tickets the model declined.
 HUMAN_MISROUTE = (0.08, 0.15)
-# Synthetic evidence (benchmark run quoted in ml-service/README.md and the Evidence sheet):
-# pilot-scope auto-routed share and wrong-team rate of auto-routed tickets; 2.8% on an independent sample.
-SYNTH_AUTO, SYNTH_WRONG, SYNTH_WRONG_INDEP = 0.8427, 0.0159, 0.028
+# Synthetic evidence: pilot-scope auto-routed share and wrong-team rate of auto-routed tickets, read from
+# ml-service's report.json (deterministic training run); 2.8% wrong team on an independent sample (docs/11).
+_SYNTH = json.loads((Path(__file__).resolve().parents[1] / "ml-service/zerohop_ml/ml/artifacts/report.json").read_text())["pilot_scope"]
+SYNTH_AUTO, SYNTH_WRONG, SYNTH_WRONG_INDEP = _SYNTH["auto_coverage"], 1 - _SYNTH["auto_team_precision"], 0.028
 # M6: survey assumptions for the minimum detectable effect.
 SURVEY_RESPONSE, CSAT_SD, AB_WEEKS = 0.20, 1.0, 6
 Z_ALPHA, Z_POWER = 1.959964, 0.841621

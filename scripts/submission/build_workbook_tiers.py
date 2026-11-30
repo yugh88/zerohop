@@ -298,7 +298,7 @@ def kpi_sheet(wb) -> None:
     rp = KPI["resolution_path"]
     put(ws, "A77", "Company mean vs the stated 18 h · analysis/plan_18h.py", "title")
     for r, lab, v in [
-        (78, "Committed: plan C, month 6, P50", rp["committed_plan_c_m6"]["p50"]),
+        (78, "Plan C, month 6: likely value (P50); the commitment is below 10 h", rp["committed_plan_c_m6"]["p50"]),
         (79, "Expected: month 9, P50 (plans C and D)", rp["expected_m9"]["p50"]),
         (80, "Stretch: month 9, P10", rp["expected_m9"]["p10"]),
         (81, "Plan D at month 6, P50 (three months earlier)", rp["plan_d_m6"]["p50"]),
@@ -318,7 +318,7 @@ def kpi_sheet(wb) -> None:
     put(ws, "C86", 13, "input", "0")
 
     # ---------------- the tier table (rows 4-10), all text formulas ----------------
-    for col, h in zip("ABCDE", ["Measure (VPN · Laptop, treatment arm)", "Today", "Committed", "Expected", "Stretch"]):
+    for col, h in zip("ABCDE", ["Measure (VPN · Laptop, treatment arm)", "Today", "Committed", "Likely (expected)", "Best realistic (stretch)"]):
         put(ws, f"{col}4", h, "head")
     pct = lambda ref, f="0%": f'TEXT({ref},"{f}")'
     table = [
@@ -330,28 +330,28 @@ def kpi_sheet(wb) -> None:
         ("M2 Sent to the wrong team",
          f'={pct("Case_Data!C6")}&" · "&{pct("Case_Data!C7")}',
          f'="≤ "&{pct("B27")}&" · ≤ "&{pct("C27")}',
-         f'={pct("B28", "0.0%")}', f'={pct("B29", "0.0%")}'),
+         f'={pct("B28", "0.0%")}&" both"', f'={pct("B29", "0.0%")}&" both"'),
         ("M3 Repeat contacts · clarifying questions",
          f'={pct("Case_Data!E6")}&" · "&{pct("Case_Data!E7")}',
-         f'="≤ "&{pct("B42")}&" · ≤ 1 question"',
+         f'="≤ "&{pct("B42")}&" repeats; ≤ 1 question"',
          f'={pct("B40", "0.0%")}&" · "&{pct("C40", "0.0%")}',
          f'={pct("B41", "0.0%")}&" · "&{pct("C41", "0.0%")}'),
         ("M4 Open > 48 h and reopens (guardrail)",
-         f'="≈ "&{pct("B53", "0.0%")}&" (model)"', '="no worse than control"',
+         f'="≈ "&{pct("B53", "0.0%")}&" (model estimate)"', '="no worse than control"',
          f'="−"&{pct("C54")}', f'="−"&{pct("D54")}'),
         ("M5 First useful response · fixed with no agent",
-         '="≈ "&TEXT(B61,"0.0")&" h (model)"',
-         f'="−"&{pct("B63")}&" · ≥ "&{pct("B66")}',
-         f'="−"&{pct("C62")}&" · "&{pct("C65", "0.0%")}',
-         f'="−"&{pct("D62")}&" · "&{pct("D65", "0.0%")}'),
-        ("M6 Satisfaction (1–5)", '="weeks 1–4"', '="+"&TEXT(B74,"0.0")&" vs control"', '="not modelled"', '="—"'),
+         '="≈ "&TEXT(B61,"0.0")&" h (model estimate)"',
+         f'="first answer −"&{pct("B63")}&"; self-fix ≥ "&{pct("B66")}',
+         f'="−"&{pct("C62")}&"; self-fix "&{pct("C65", "0.0%")}',
+         f'="−"&{pct("D62")}&"; self-fix "&{pct("D65", "0.0%")}'),
+        ("M6 Satisfaction (1–5)", '="baseline survey, wk 1–4"', '="+"&TEXT(B74,"0.0")&" vs control"', '="not modelled"', '="—"'),
     ]
     for i, (lab, *cells) in enumerate(table):
         r = 5 + i
         put(ws, f"A{r}", lab, "title")
         for col, f in zip("BCDE", cells):
             put(ws, f"{col}{r}", f, "key")
-    put(ws, "A11", ("M2 scale-up floor: at least halved (B30:C30). M4 and M5 'today' values are model estimates until week 1 measures them."), "note")
+    put(ws, "A11", ("M2: we scale only if misrouting at least halves (B30:C30). M4 and M5 'today' values are model estimates until week 1 measures them."), "note")
 
 
 def readme(wb) -> None:

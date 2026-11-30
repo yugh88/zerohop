@@ -22,9 +22,9 @@ Results on synthetic history (5,400 held-out tickets; see `zerohop_ml/ml/artifac
 | intent accuracy / Bayes ceiling of this data | 94.6% / 96.6% |
 | team-routing accuracy | 95.5% |
 | calibration error (ECE) before -> after temperature scaling | 6.7% -> 1.4% |
-| auto-routed share / team precision of auto-routed | 86.6% / 99.2% |
-| pilot scope: legacy misroute -> wrong-team rate of auto-routed (coverage) | 32.3% -> 1.6% (84.3% auto-routed) |
-| pilot tickets hidden in "Other / unclear" caught automatically | 87.3% |
+| auto-routed share / team precision of auto-routed | 86.7% / 99.2% |
+| pilot scope: legacy misroute -> wrong-team rate of auto-routed (coverage) | 32.3% -> 1.6% (84.6% auto-routed) |
+| pilot tickets hidden in "Other / unclear" caught automatically | 87.8% |
 | inference latency | ~1-3 ms CPU |
 
 Benchmark (`artifacts/benchmark.json`): all 9 linear candidates land within ~2 points of each other and of the

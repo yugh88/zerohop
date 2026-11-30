@@ -29,8 +29,36 @@ TESTS_PASSING = 416  # Java 271 unit + 37 integration, Python 22, web 86 (run 20
 
 STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility", "~1 ms ", "PptxGenJS",
          "260 automated tests", "Month 3 · pilot", "Month 3 (pilot)", "The pilot alone removes",
-         "Original plan, core levers only", "Recommended plan", "645 formulas"]
+         "Original plan, core levers only", "Recommended plan", "645 formulas", "Two analysts", "agent-confirmed",
+         "Committed path", "We commit to 8.8", "plan B", "Plan B"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
+JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
+          "Dirichlet", "min-max", "Min-max"]
+US_SPELLING = re.compile(r"\b(?:[a-z]+iz(?:e|ed|es|ing|ation|ations)|color|behavior|center|analyze|analyzed|program)\b")
+US_ALLOWED = {"size", "sized", "sizes", "sizing", "prize", "seize"}
+BODY_WORD_BUDGET = {2: 65, 3: 65, 4: 90, 5: 65, 6: 72, 7: 70}  # 6 carries the tier definition and the scale rule  # slide 4 carries two tasks (2 and 3)
+
+
+def slide_structure(xml: str) -> tuple[str, str, int, int]:
+    """(kicker, title, body words excluding title/kicker/tables/slide number, big numbers outside the title)."""
+    xml = re.sub(r"<p:graphicFrame>.*?</p:graphicFrame>", "", xml, flags=re.DOTALL)
+    kicker = title = ""
+    words = big = 0
+    for m in re.finditer(r"<p:sp>.*?</p:sp>", xml, re.DOTALL):
+        sp = m.group(0)
+        text = " ".join(re.findall(r"<a:t>([^<]*)</a:t>", sp)).replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+        if 'name="Kicker"' in sp:
+            kicker = text
+        elif 'type="title"' in sp:
+            title = text
+        elif 'type="sldNum"' in sp or "Slide Number" in sp:
+            continue
+        else:
+            words += len(re.findall(r"[A-Za-z0-9][^\s]*", text))
+            for run in re.finditer(r'<a:rPr[^>]*sz="(\d+)"[^>]*>.*?<a:t>([^<]*)</a:t>', sp, re.DOTALL):
+                if int(run.group(1)) >= 2800 and re.search(r"\d", run.group(2)):
+                    big += 1
+    return kicker, title, words, big
 
 
 def floor1(x: float) -> str:
@@ -48,7 +76,7 @@ def _texts(path: Path, part_rx: str) -> dict[str, str]:
                 if n.startswith("ppt/charts/"):  # chart values and categories live in the number/string cache
                     runs += re.findall(r"<c:v>([^<]*)</c:v>", xml)
                 out[n] = "".join(runs) if n.startswith("word/") else " ".join(runs)
-                out[n] = out[n].replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">")
+                out[n] = out[n].replace("\u00a0", " ").replace("&amp;", "&").replace("&apos;", "'").replace("&quot;", '"').replace("&lt;", "<").replace("&gt;", ">")
         return out
 
 
@@ -106,8 +134,8 @@ def main() -> int:
         ("A/B n per arm (halving, VPN · Laptop)", "AB_Sizing!B15:C15", f"{g('AB_Sizing', 'B15')} and {g('AB_Sizing', 'C15')}", "R"),
         ("M2 pilot target", "AB_Sizing!B19:C19", f"≤ {pct(g('AB_Sizing', 'B19'))} · ≤ {pct(g('AB_Sizing', 'C19'))}", "DR"),
         ("M2 scale-up floor", "AB_Sizing!B20:C20", f"{pct(g('AB_Sizing', 'B20'))} · {pct(g('AB_Sizing', 'C20'))}", "D"),
-        ("Synthetic auto-routed share", "Evidence!B12", pct(g("Evidence", "B12")), "DR"),
-        ("Synthetic 'Other' caught", "Evidence!B14", pct(g("Evidence", "B14")), "DR"),
+        ("Synthetic auto-routed share", "Evidence!B12 (report.json)", pct(g("Evidence", "B12"), 1), "DR"),
+        ("Synthetic 'Other' caught", "Evidence!B14 (report.json)", pct(g("Evidence", "B14"), 1), "DR"),
         ("Wave 2: person-weeks per category", "Rollout!B76", f"{g('Rollout', 'B76'):.1f} person-weeks", "DR"),
         ("Wave 2: calendar weeks per category", "Rollout!B77", f"{g('Rollout', 'B77'):.0f} weeks per category", "D"),
         ("Wave 2: calendar weeks per category", "Rollout!B77", f"{g('Rollout', 'B77'):.0f} calendar weeks", "R"),
@@ -124,7 +152,9 @@ def main() -> int:
         ("Automated tests passing", "mvn verify + pytest + vitest", f"{TESTS_PASSING} automated tests", "DR"),
         ("Workbook formulas", "workbook", f"{n_formulas} formulas", "R"),
         # three tiers for the company mean, plan D, floor
-        ("Committed: plan C, month 6", "KPI_Tiers!B78", f"{g('KPI_Tiers', 'B78'):.1f} h by month 6", "DR"),
+        ("Commitment: under 10 h by month 6", "brief target", "under 10 h by month 6", "D"),
+        ("Commitment in the report", "brief target", "below 10 h by month 6", "R"),
+        ("Plan C month 6, likely", "KPI_Tiers!B78", f"likely {g('KPI_Tiers', 'B78'):.1f} h", "DR"),
         ("Expected: month 9, P50", "KPI_Tiers!B79", f"{g('KPI_Tiers', 'B79'):.1f} h", "DR"),
         ("Stretch: month 9, P10", "KPI_Tiers!B80", f"{g('KPI_Tiers', 'B80'):.1f} h", "DR"),
         ("Plan D, month 6", "Rollout!J102", g("Rollout", "J102"), "R"),
@@ -141,9 +171,11 @@ def main() -> int:
         # other KPI evidence
         ("M3 repeat fit", "KPI_Tiers!B36:B37", f"{pct(g('KPI_Tiers', 'B37'), 1)} + {g('KPI_Tiers', 'B36'):.2f} × misroute", "R"),
         ("M3 questions, at most", "KPI_Tiers!B43", f"{pct(g('KPI_Tiers', 'B43'))} of tickets", "R"),
-        ("M4 reduction P10", "KPI_Tiers!B54", f"P10 −{pct(g('KPI_Tiers', 'B54'))}", "R"),
+        ("M4 tiers (appendix)", "KPI_Tiers!B54:D54",
+         f"Likely −{pct(g('KPI_Tiers', 'C54'))}, best realistic −{pct(g('KPI_Tiers', 'D54'))}, low end −{pct(g('KPI_Tiers', 'B54'))}", "R"),
+        ("M4 on slide 6 and report table", "plain words", "large drop expected (model; measured week 1)", "S6R"),
         ("M5 model today", "KPI_Tiers!B61", f"≈ {g('KPI_Tiers', 'B61'):.1f} h", "DR"),
-        ("M5 reduction P10", "KPI_Tiers!B62", f"P10 (−{pct(g('KPI_Tiers', 'B62'))})", "R"),
+        ("M5 reduction, low end", "KPI_Tiers!B62", f"low end (−{pct(g('KPI_Tiers', 'B62'))})", "R"),
         ("M5 P(no-agent ≥ 20%)", "KPI_Tiers!C66", f"{pct(g('KPI_Tiers', 'C66'))} of simulations", "R"),
         ("M6 minimum detectable effect", "KPI_Tiers!B72:B73", f"{g('KPI_Tiers', 'B73'):.2f} with {g('KPI_Tiers', 'B72'):,.0f} responses", "R"),
     ]
@@ -151,6 +183,8 @@ def main() -> int:
     slide6 = slides["ppt/slides/slide6.xml"]
     for r in range(5, 11):
         for col in "BCDE":
+            if r == 8 and col in "DE":  # M4 likely / best realistic: plain words on slides and in the body
+                continue
             v = g("KPI_Tiers", f"{col}{r}")
             label = f"KPI table {g('KPI_Tiers', f'A{r}').split()[0]} {g('KPI_Tiers', f'{col}4')}"
             checks.append((label, f"KPI_Tiers!{col}{r}", v, "S6R"))
@@ -168,7 +202,7 @@ def main() -> int:
     chart = charts["ppt/charts/chart2.xml"]
     d11 = plans["D"]["v1_1"]
     series = [f"{c11[0]['p50']:.1f}", f"{c11[1]['p50']:.1f}", f"{c11[2]['p50']:.1f}", f"{c11[0]['p10']:.1f}",
-              f"{d11[1]['p10']:.1f}", f"{floor['p50']:.1f}", "Committed · plan C (P50)", "Stretch · plan D (P10)"]
+              f"{d11[1]['p10']:.1f}", f"{floor['p50']:.1f}", "Plan C, likely", "Plan D, best realistic case"]
     missing = [v for v in series if v not in chart]
     print(f"{'Chart series (committed, stretch, floor)':<40} {'plan_18h.json':<26} {'all values':<26} {'yes' if not missing else 'NO'}")
     bad += bool(missing)
@@ -176,6 +210,32 @@ def main() -> int:
         if s in deck or s in report:
             bad += 1
             print(f"STALE TEXT: {s!r}")
+
+    # structure and plain language
+    with zipfile.ZipFile(DECK) as z:
+        raw = {i: z.read(f"ppt/slides/slide{i}.xml").decode("utf-8") for i in range(2, 10)}
+    print(f"\n{'Slide':<6} {'Kicker':<46} {'Title (words)':<64} Body  Big#")
+    for i in range(2, 10):
+        kicker, title, words, big = slide_structure(raw[i])
+        problems = []
+        if not kicker:
+            problems.append("no kicker")
+        if len(title.split()) > 12:
+            problems.append("title > 12 words")
+        if i in BODY_WORD_BUDGET and words > BODY_WORD_BUDGET[i]:
+            problems.append(f"body > {BODY_WORD_BUDGET[i]} words")
+        if i <= 7 and big > 1:
+            problems.append("more than one hero number")
+        bad += bool(problems)
+        print(f"{i:<6} {kicker[:45]:<46} {title[:56] + f' ({len(title.split())})':<64} {words:<5} {big:<4} {'; '.join(problems)}")
+    main_text = " ".join([slides[f"ppt/slides/slide{i}.xml"] for i in range(2, 8)] + [notes[f"ppt/notesSlides/notesSlide{i}.xml"] for i in range(1, 8)])
+    body = report[: report.find("Appendix A · How the numbers")]
+    found = sorted({t for t in JARGON if t in main_text or t in body})
+    print(f"jargon on main slides, notes 1–7 and report body: {found or 'none'}")
+    bad += bool(found)
+    us = sorted({w for w in US_SPELLING.findall(deck + " " + report) if w.lower() not in US_ALLOWED})
+    print(f"American spellings: {us or 'none'}")
+    bad += bool(us)
 
     print(f"\nworkbook: {n_formulas} formulas, {n_errors} cached errors")
     bad += n_errors > 0

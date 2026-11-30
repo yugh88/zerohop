@@ -108,6 +108,11 @@ function PersonaRow({ compact }: { compact?: boolean }) {
           <span className={s.personaSub}>{sub}</span>
         </span>
       )}
+      {demo && (
+        <span className={cx(s.switchHint, compact && s.switchHintCompact)} aria-hidden="true" data-testid="switch-hint">
+          <Icon name="chevrons" size={compact ? 11 : 15} />
+        </span>
+      )}
       {demo && <PersonaSwitcher overlay />}
     </div>
   );
@@ -213,6 +218,7 @@ function Sidebar({ compact }: { compact: boolean }) {
         ))}
       </nav>
       <div className={s.bottom}>
+        <TourCard variant={compact ? 'rail' : 'card'} />
         {!compact && (has('admin') || has('analyst')) && <PilotCard />}
         <PersonaRow compact={compact} />
       </div>
@@ -286,14 +292,43 @@ function DemoChip() {
   return demo ? <span className={s.demo}>Demo · simulated data</span> : null;
 }
 
-/** Back to the guided tour (demo only). */
-function TourLink() {
+/**
+ * The way back to the guided tour (demo only): a raised card in the sidebar, an icon tile on the rail, a round
+ * button in the phone header. Always at least 44 px to touch.
+ */
+function TourCard({ variant }: { variant: 'card' | 'rail' | 'header' }) {
   const { demo } = usePersona();
-  return demo ? (
-    <Link to="/tour" className={s.tourLink}>
-      How it works
+  if (!demo) return null;
+  if (variant !== 'card') {
+    return (
+      <Link
+        to="/tour"
+        className={variant === 'rail' ? s.tourRail : s.tourButton}
+        aria-label="How it works"
+        title="How it works"
+      >
+        <Icon name="sparkle" size={variant === 'rail' ? 20 : 18} />
+      </Link>
+    );
+  }
+  return (
+    <Link to="/tour" className={s.tourCard}>
+      <span className={s.tourStack} aria-hidden="true">
+        <span />
+        <span />
+        <span>
+          <Icon name="sparkle" size={16} />
+        </span>
+      </span>
+      <span className={s.tourText}>
+        <span className={s.tourTitle}>How it works</span>
+        <span className={s.tourSub}>2-min scroll tour</span>
+      </span>
+      <span className={s.tourArrow} aria-hidden="true">
+        <Icon name="arrow" size={16} />
+      </span>
     </Link>
-  ) : null;
+  );
 }
 
 function TopBar() {
@@ -312,7 +347,6 @@ function TopBar() {
       </nav>
       <div className={s.topRight}>
         {pathname === '/queue' && <QueueSearch />}
-        <TourLink />
         <DemoChip />
       </div>
     </header>
@@ -325,6 +359,7 @@ function MobileHeader() {
       <Logo />
       <div className={s.topRight}>
         <DemoChip />
+        <TourCard variant="header" />
         <PersonaRow compact />
       </div>
     </header>

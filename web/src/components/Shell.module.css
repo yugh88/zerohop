@@ -186,6 +186,157 @@
   gap: 12px;
   width: 100%;
 }
+/* The guided-tour card: the sidebar's one dark element, raised, with a layered 3D tile that fans out on hover. */
+.tourCard {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 12px 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--cocoa);
+  color: var(--cream);
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow:
+    0 12px 26px rgba(30, 21, 17, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 240ms var(--ease),
+    box-shadow 240ms var(--ease);
+}
+.tourCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 0% 0%, rgba(240, 140, 100, 0.38), transparent 60%);
+  pointer-events: none;
+}
+.tourCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.tourCard:hover,
+.tourCard:focus-visible {
+  color: var(--cream);
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 34px rgba(30, 21, 17, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.tourCard:active {
+  transform: translateY(0) scale(0.985);
+}
+.tourStack {
+  position: relative;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  perspective: 300px;
+}
+.tourStack span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  transition: transform 320ms var(--ease);
+}
+.tourStack span:nth-child(1) {
+  background: rgba(251, 227, 210, 0.16);
+  transform: translate(5px, -5px) rotate(8deg);
+}
+.tourStack span:nth-child(2) {
+  background: rgba(251, 227, 210, 0.28);
+  transform: translate(2.5px, -2.5px) rotate(4deg);
+}
+.tourStack span:nth-child(3) {
+  background: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--primary-glow);
+}
+.tourCard:hover .tourStack span:nth-child(1) {
+  transform: translate(9px, -8px) rotate(14deg);
+}
+.tourCard:hover .tourStack span:nth-child(2) {
+  transform: translate(4.5px, -4px) rotate(7deg);
+}
+.tourCard:hover .tourStack span:nth-child(3) {
+  transform: rotateX(12deg) rotateY(-14deg);
+}
+.tourText {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tourTitle {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--cream);
+}
+.tourSub {
+  font-size: 12px;
+  color: var(--cream-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tourArrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(251, 227, 210, 0.12);
+  transition:
+    transform 240ms var(--ease),
+    background 240ms var(--ease);
+}
+.tourCard:hover .tourArrow {
+  transform: translateX(3px);
+  background: rgba(251, 227, 210, 0.22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tourCard:hover::after {
+    left: 120%;
+    transition: left 900ms var(--ease);
+  }
+}
+.tourRail,
+.tourButton {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-md);
+  background: var(--cocoa);
+  color: var(--cream);
+  box-shadow: 0 10px 22px rgba(30, 21, 17, 0.24);
+  transition: transform 200ms var(--ease);
+}
+.tourButton {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.tourRail:hover,
+.tourButton:hover,
+.tourRail:focus-visible,
+.tourButton:focus-visible {
+  color: var(--cream);
+  transform: translateY(-2px);
+}
 .pilot {
   padding: 13px 14px;
   border-radius: var(--r-md);
@@ -282,6 +433,42 @@
 .personaRow:hover {
   background: rgba(255, 255, 255, 0.35);
 }
+/* Up-down chevrons: the row opens the persona switcher. On the rail and phone header, a small badge on the avatar. */
+.switchHint {
+  flex-shrink: 0;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink-3);
+  transition:
+    background 160ms var(--ease),
+    color 160ms var(--ease);
+}
+.personaRow:hover .switchHint {
+  background: #fff;
+  color: var(--ink);
+}
+.switchHintCompact {
+  position: absolute;
+  left: calc(50% + 7px);
+  bottom: 0;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border-radius: 50%;
+  border-color: rgba(255, 255, 255, 0.9);
+  background: var(--cocoa);
+  color: var(--cream);
+}
+.personaRow:hover .switchHintCompact {
+  background: var(--cocoa);
+  color: var(--cream);
+}
 
 /* ---------------------------------------------------------------- top bar */
 .top {
@@ -328,14 +515,6 @@
   border: 1px solid rgba(163, 102, 11, 0.18);
   color: var(--warn-text);
   font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.tourLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -403,6 +582,12 @@
 }
 .mobileTop .tagline {
   display: none;
+}
+/* Narrow phones: logo tile, demo chip, tour button and avatar must all fit, so the wordmark goes. */
+@media (max-width: 430px) {
+  .mobileTop .logoText {
+    display: none;
+  }
 }
 .mobileTop .logoTile {
   width: 34px;

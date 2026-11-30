@@ -360,8 +360,8 @@ public class KpiService {
         List<Object> args = new ArrayList<>(pilotCats);
         args.addAll(pilotCats);
         List<Row> rows = jdbc.query("select id, requester_id, selected_category, category, intent, team, status, arm, routing_decision, reroute_count, "
-                        + "reopen_count, duplicate_count, csat, created_at, resolved_at from tickets where category in (" + in
-                        + ") or selected_category in (" + in + ")",
+                        + "reopen_count, duplicate_count, csat, created_at, resolved_at from tickets where showcase = false and (category in ("
+                        + in + ") or selected_category in (" + in + "))",
                 (rs, i) -> {
                     String cat = rs.getString("category");
                     String sel = rs.getString("selected_category");

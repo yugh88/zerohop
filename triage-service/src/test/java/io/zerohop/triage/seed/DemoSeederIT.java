@@ -85,9 +85,9 @@ class DemoSeederIT {
         }
         // Loaded at startup by the ApplicationRunner
         assertThat(count("people")).isEqualTo(file.get("people").size());
-        assertThat(count("tickets")).isEqualTo(file.get("tickets").size());
-        assertThat(count("ticket_events")).isEqualTo(events);
-        assertThat(count("approvals")).isEqualTo(approvals);
+        assertThat(count("tickets")).isEqualTo(file.get("tickets").size() + PersonaShowcase.TICKETS);
+        assertThat(count("ticket_events")).isEqualTo(events + PersonaShowcase.EVENTS);
+        assertThat(count("approvals")).isEqualTo(approvals + PersonaShowcase.APPROVALS);
         assertThat(jdbc.queryForObject("select count(*) from tickets where seeded = false", Integer.class)).isZero();
         assertThat(settings.current().pilotStart()).isEqualTo(OffsetDateTime.parse(file.get("pilotStart").asText()).toInstant());
         assertThat(settings.current().modes()).containsValue(io.zerohop.triage.routing.Mode.AUTO);
@@ -124,6 +124,6 @@ class DemoSeederIT {
         jdbc.update("delete from people");
         DemoDataSeeder.SeedResult r = seeder.seed();
         assertThat(r.millis()).isLessThan(15_000);
-        assertThat(r.tickets()).isEqualTo(file.get("tickets").size());
+        assertThat(r.tickets()).isEqualTo(file.get("tickets").size() + PersonaShowcase.TICKETS);
     }
 }

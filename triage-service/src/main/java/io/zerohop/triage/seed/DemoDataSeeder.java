@@ -44,7 +44,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * the file in {@code zerohop.seed.path} (e.g. the full-volume scale-test seed), when the tickets table is empty. The file
  * is streamed and inserted in batches of {@value #BATCH} tickets, so a 144k-ticket seed loads without holding it in
  * memory. Timestamps are shifted so the seed's "now" is the real now, which keeps open tickets, SLA chips and the pilot
- * weeks current whenever the demo is started.
+ * weeks current whenever the demo is started. Then {@link PersonaShowcase} adds a few hand-written requests for the demo
+ * personas (switch off with {@code zerohop.seed.showcase=false}).
  */
 @Component
 @Profile("demo")
@@ -66,9 +67,11 @@ public class DemoDataSeeder implements SmartInitializingSingleton {
     private final Clock clock;
     private final DataSource dataSource;
     private final String seedPath;
+    private final boolean showcase;
 
     public DemoDataSeeder(JdbcTemplate jdbc, TransactionTemplate tx, AuditedSettingsService settings, Taxonomy taxonomy, Clock clock,
-                          DataSource dataSource, @Value("${zerohop.seed.path:}") String seedPath) {
+                          DataSource dataSource, @Value("${zerohop.seed.path:}") String seedPath,
+                          @Value("${zerohop.seed.showcase:true}") boolean showcase) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.settings = settings;
@@ -76,6 +79,7 @@ public class DemoDataSeeder implements SmartInitializingSingleton {
         this.clock = clock;
         this.dataSource = dataSource;
         this.seedPath = seedPath;
+        this.showcase = showcase;
     }
 
     /**
@@ -98,7 +102,15 @@ public class DemoDataSeeder implements SmartInitializingSingleton {
         long t0 = System.nanoTime();
         Loader loader = new Loader();
         try (InputStream in = open(); JsonParser p = Json.MAPPER.getFactory().createParser(in)) {
-            tx.executeWithoutResult(status -> loader.load(p));
+            tx.executeWithoutResult(status -> {
+                loader.load(p);
+                PersonaShowcase.Result extra = showcase ? new PersonaShowcase(jdbc).insert(loader.maxId + 1, clock.instant())
+                        : new PersonaShowcase.Result(0, 0, 0, loader.maxId + 1);
+                loader.tickets += extra.tickets();
+                loader.events += extra.events();
+                loader.approvals += extra.approvals();
+                restartTicketIds(extra.nextId());
+            });
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + source(), e);
         }
@@ -145,7 +157,6 @@ public class DemoDataSeeder implements SmartInitializingSingleton {
                     }
                 }
                 flush();
-                restartTicketIds(maxId + 1);
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

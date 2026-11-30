@@ -13,7 +13,8 @@ public class WebConfig {
     @Bean
     CorsConfigurationSource corsConfigurationSource(@Value("${zerohop.cors-origins}") List<String> origins) {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(origins);
+        // Patterns, so a hosted demo can allow its preview URLs (e.g. https://*.vercel.app); exact origins still match exactly.
+        cors.setAllowedOriginPatterns(origins);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Content-Type", "Authorization", "X-Demo-User", "Idempotency-Key"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

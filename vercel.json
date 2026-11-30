@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "web",
+      "framework": "vite",
+      "installCommand": "npm ci --no-audit --no-fund",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist",
+      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+    },
+    "api": {
+      "runtime": "container",
+      "root": ".",
+      "entrypoint": "triage-service/Dockerfile.vercel",
+      "bindings": [{ "type": "service", "service": "ml", "format": "url", "env": "ML_BASE_URL" }]
+    },
+    "ml": {
+      "runtime": "container",
+      "root": ".",
+      "entrypoint": "ml-service/Dockerfile.vercel"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

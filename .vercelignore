@@ -1,0 +1,19 @@
+# Keep the upload to what the three services build from.
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+web/dist
+web/coverage
+triage-service/target
+triage-service/data
+ml-service/zerohop_ml/ml/artifacts/*.joblib
+.demo
+docs/screenshots
+docs/design
+analysis/results
+deploy
+*.log
+.DS_Store
+.env

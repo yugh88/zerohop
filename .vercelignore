@@ -16,4 +16,5 @@ analysis/results
 deploy
 *.log
 .DS_Store
-.env
+.env*
+.vercel

@@ -19,3 +19,5 @@ web/coverage/
 *.egg-info/
 deploy/helm/zerohop/files/
 .demo/
+.vercel
+.env*

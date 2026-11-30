@@ -28,7 +28,9 @@ WPM = 140
 TESTS_PASSING = 416  # Java 271 unit + 37 integration, Python 22, web 86 (run 2026-12-01)
 
 STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility", "~1 ms ", "PptxGenJS",
-         "260 automated tests", "Month 3 · pilot", "Month 3 (pilot)", "The pilot alone removes"]
+         "260 automated tests", "Month 3 · pilot", "Month 3 (pilot)", "The pilot alone removes",
+         "Original plan, core levers only", "Recommended plan", "645 formulas"]
+NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 
 
 def floor1(x: float) -> str:
@@ -68,7 +70,8 @@ def main() -> int:
     plans = json.loads((ROOT / "analysis/results/plan_18h.json").read_text())["plans"]
     real = json.loads((ROOT / "ml-service/results/real_eval.json").read_text())
     ho, cv = real["holdout_80_20"], real["cv_5fold"]["summary"]
-    c11, c2, a11, b11, a1 = (plans["C"]["v1_1"], plans["C2"]["v1_1"], plans["A"]["v1_1"], plans["B"]["v1_1"], plans["A"]["v1"])
+    c11, c2, a11, b11 = (plans["C"]["v1_1"], plans["C2"]["v1_1"], plans["A"]["v1_1"], plans["B"]["v1_1"])
+    floor = json.loads((ROOT / "analysis/results/plan_18h.json").read_text())["floor"]
     pct = lambda v, d=0: f"{v:.{d}%}"
 
     checks: list[tuple[str, str, str, str]] = [  # (what, source, formatted value, where: D/R/DR)
@@ -92,11 +95,10 @@ def main() -> int:
         ("Month 3 company mean (h)", "plan_18h.json C", f"{c11[0]['p50']:.1f}", "DR"),
         ("Month 6 plan C (h)", "plan_18h.json C", f"{c11[1]['p50']:.1f}", "DR"),
         ("P(< 10 h) month 6, plan C", "plan_18h.json C", pct(c11[1]["prob_below_target"], 1), "DR"),
-        ("P(< 10 h) month 6, Finance slips", "plan_18h.json C2", pct(c2[1]["prob_below_target"]), "DR"),
+        ("P(< 10 h) month 6, Finance slips", "plan_18h.json C2", pct(c2[1]["prob_below_target"]), "R"),
         ("Plan A month 6", "plan_18h.json A", f"{a11[1]['p50']:.1f} h · {pct(a11[1]['prob_below_target'])}", "R"),
         ("Plan B month 6", "plan_18h.json B", f"{b11[1]['p50']:.1f} h · {pct(b11[1]['prob_below_target'])}", "R"),
         ("Month 9 (h)", "plan_18h.json C", f"{c11[2]['p50']:.1f}", "DR"),
-        ("Core levers only, M3/M6/M9", "plan_18h.json A v1", "/".join(f"{w['p50']:.1f}" for w in a1), "-"),
         ("Waiting hours removed / week", "Value!B6", f"{round(g('Value', 'B6'), -2):,.0f}", "DR"),
         ("Waiting hours P10–P90", "Value!A7 (plan_18h.json)", "30,500–36,900", "R"),
         ("Hand-offs avoided / week", "Value!B9", f"{g('Value', 'B9'):.0f}", "DR"),
@@ -121,21 +123,55 @@ def main() -> int:
         ("Real data: auto-route precision", "real_eval.json", floor1(ho["auto_route_precision"]), "DR"),
         ("Automated tests passing", "mvn verify + pytest + vitest", f"{TESTS_PASSING} automated tests", "DR"),
         ("Workbook formulas", "workbook", f"{n_formulas} formulas", "R"),
+        # three tiers for the company mean, plan D, floor
+        ("Committed: plan C, month 6", "KPI_Tiers!B78", f"{g('KPI_Tiers', 'B78'):.1f} h by month 6", "DR"),
+        ("Expected: month 9, P50", "KPI_Tiers!B79", f"{g('KPI_Tiers', 'B79'):.1f} h", "DR"),
+        ("Stretch: month 9, P10", "KPI_Tiers!B80", f"{g('KPI_Tiers', 'B80'):.1f} h", "DR"),
+        ("Plan D, month 6", "Rollout!J102", g("Rollout", "J102"), "R"),
+        ("Floor, P50", "KPI_Tiers!B82", f"{g('KPI_Tiers', 'B82'):.1f} h", "DR"),
+        ("Floor, P10–P90", "plan_18h.json floor", f"{floor['p10']:.1f}–{floor['p90']:.1f}", "R"),
+        ("Floor at midpoints", "Rollout!I122", f"midpoints {g('Rollout', 'I122'):.1f} h", "R"),
+        ("Plan D staffing", "Rollout!B107:B108", f"{g('Rollout', 'B107'):.0f} of 13 weeks, {pct(g('Rollout', 'B108'))} of capacity", "R"),
+        # misrouting
+        ("Company misroute, month 6, plan C", "KPI_Tiers!B33", pct(g("KPI_Tiers", "B33"), 1), "R"),
+        ("M2 expected arithmetic", "KPI_Tiers!B17:B18 (truncated)",
+         (f"{floor1(g('KPI_Tiers', 'B17'))} × {100 - float(floor1(g('KPI_Tiers', 'B18'))[:-1]):.1f}% + "
+         f"{100 - float(floor1(g('KPI_Tiers', 'B17'))[:-1]):.1f}% × {pct(g('KPI_Tiers', 'B16'), 1)}"), "R"),
+        ("M2 real-data high case", "KPI_Tiers!D25", pct(g("KPI_Tiers", "D25"), 1), "R"),
+        # other KPI evidence
+        ("M3 repeat fit", "KPI_Tiers!B36:B37", f"{pct(g('KPI_Tiers', 'B37'), 1)} + {g('KPI_Tiers', 'B36'):.2f} × misroute", "R"),
+        ("M3 questions, at most", "KPI_Tiers!B43", f"{pct(g('KPI_Tiers', 'B43'))} of tickets", "R"),
+        ("M4 reduction P10", "KPI_Tiers!B54", f"P10 −{pct(g('KPI_Tiers', 'B54'))}", "R"),
+        ("M5 model today", "KPI_Tiers!B61", f"≈ {g('KPI_Tiers', 'B61'):.1f} h", "DR"),
+        ("M5 reduction P10", "KPI_Tiers!B62", f"P10 (−{pct(g('KPI_Tiers', 'B62'))})", "R"),
+        ("M5 P(no-agent ≥ 20%)", "KPI_Tiers!C66", f"{pct(g('KPI_Tiers', 'C66'))} of simulations", "R"),
+        ("M6 minimum detectable effect", "KPI_Tiers!B72:B73", f"{g('KPI_Tiers', 'B73'):.2f} with {g('KPI_Tiers', 'B72'):,.0f} responses", "R"),
     ]
+    # KPI table: every cell of KPI_Tiers!B5:E10 must appear on slide 6 and in the report
+    slide6 = slides["ppt/slides/slide6.xml"]
+    for r in range(5, 11):
+        for col in "BCDE":
+            v = g("KPI_Tiers", f"{col}{r}")
+            label = f"KPI table {g('KPI_Tiers', f'A{r}').split()[0]} {g('KPI_Tiers', f'{col}4')}"
+            checks.append((label, f"KPI_Tiers!{col}{r}", v, "S6R"))
 
     bad = 0
     print(f"{'Check':<40} {'Source':<26} {'Value':<26} Deck Report")
     for what, src, val, where in checks:
-        in_d = val in deck if "D" in where else None
+        in_d = (val in slide6 if where.startswith("S6") else val in deck) if ("D" in where or "S6" in where) else None
         in_r = val in report if "R" in where else None
         ok = in_d is not False and in_r is not False
         bad += not ok
         mark = lambda v: "-" if v is None else ("yes" if v else "NO")
         print(f"{what:<40} {src:<26} {val:<26} {mark(in_d):<4} {mark(in_r):<6}{'' if ok else '  <-- MISMATCH'}")
-    # core-levers series is plotted in the deck chart
-    if not all(s in deck for s in ("15.1", "11.6", "9.3")):
-        bad += 1
-        print("chart series 15.1 / 11.6 / 9.3 missing from deck")
+    # chart series: committed path, stretch path (plan D P10) and the floor, from plan_18h.json
+    chart = charts["ppt/charts/chart2.xml"]
+    d11 = plans["D"]["v1_1"]
+    series = [f"{c11[0]['p50']:.1f}", f"{c11[1]['p50']:.1f}", f"{c11[2]['p50']:.1f}", f"{c11[0]['p10']:.1f}",
+              f"{d11[1]['p10']:.1f}", f"{floor['p50']:.1f}", "Committed · plan C (P50)", "Stretch · plan D (P10)"]
+    missing = [v for v in series if v not in chart]
+    print(f"{'Chart series (committed, stretch, floor)':<40} {'plan_18h.json':<26} {'all values':<26} {'yes' if not missing else 'NO'}")
+    bad += bool(missing)
     for s in STALE:
         if s in deck or s in report:
             bad += 1
@@ -154,7 +190,10 @@ def main() -> int:
             total += w
         print(f"  slide {i}: {w:>4} words  {w / WPM * 60:>4.0f} s{'  (appendix)' if i > 7 else ''}")
     m, s = divmod(round(total / WPM * 60), 60)
-    print(f"  main slides 1–7: {total} words = {m}:{s:02d}")
+    secs = round(total / WPM * 60)
+    in_window = NOTES_WINDOW_S[0] <= secs <= NOTES_WINDOW_S[1]
+    print(f"  main slides 1–7: {total} words = {m}:{s:02d} (target 10:30–11:00: {'ok' if in_window else 'OUT OF RANGE'})")
+    bad += not in_window
     print(f"\nmismatches: {bad}")
     return 1 if bad else 0
 

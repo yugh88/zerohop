@@ -42,9 +42,16 @@ public class HttpMlClient implements MlClient {
 
     public static RestClient restClient(RestClient.Builder builder, MlProperties props) {
         // HTTP/1.1: the default h2c upgrade is rejected by uvicorn ("Invalid HTTP request"), which silently forced LEGACY.
-        HttpClient jdk = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(props.connectTimeout()).build();
+        HttpClient.Builder client = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(props.connectTimeout());
+        // Internal TLS with a platform CA (e.g. Vercel service bindings): trust the bundle Node/Python would trust.
+        if (props.baseUrl().startsWith("https:")) {
+            ExtraCaTrust.fromEnvironment().ifPresent(client::sslContext);
+        }
+        HttpClient jdk = client.build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(jdk);
         factory.setReadTimeout(props.readTimeout());
+        org.slf4j.LoggerFactory.getLogger(HttpMlClient.class).info("ml-service at {} (connect {}, read {})", props.baseUrl(),
+                props.connectTimeout(), props.readTimeout());
         return builder.baseUrl(props.baseUrl()).requestFactory(factory).build();
     }
 
@@ -109,7 +116,11 @@ public class HttpMlClient implements MlClient {
             return Optional.ofNullable(guarded.get());
         } catch (RuntimeException e) {
             meters.counter("zerohop.ml.fallback", "endpoint", endpoint).increment();
-            log.warn("ml-service {} unavailable ({}): falling back", endpoint, e.getClass().getSimpleName());
+            Throwable root = e;
+            while (root.getCause() != null && root.getCause() != root) {
+                root = root.getCause();
+            }
+            log.warn("ml-service {} unavailable ({}: {}): falling back", endpoint, e.getClass().getSimpleName(), root.getMessage());
             return Optional.empty();
         }
     }

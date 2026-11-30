@@ -16,6 +16,10 @@ A 3-month pilot design and build for a central employee support desk (case study
 
 **Model** (synthetic history calibrated to the case table): in the pilot categories, **84%** of tickets are auto-routed with a **1.6–2.8%** wrong-team rate (point estimate and upper bound), against **32%** misrouting today. 87% of pilot-type tickets hidden in "Other / unclear" are caught. Accuracy is 94.6% against a 96.6% ceiling, because the remaining tickets are genuinely ambiguous, and for those the system asks instead of guessing.
 
+## Live demo
+**https://zerohop-zeta.vercel.app** (simulated data; switch personas at the bottom of the sidebar, or the avatar on a phone).
+Hosted on Vercel as one project with three services: the static web app, triage-service and ml-service as containers, with triage reaching ml over a private binding (`vercel.json`). It is stateless by design: in-memory H2 seeded on every cold start, so the demo resets after a few idle minutes and the first request after a pause takes about 20 s (the model answers about 7 s later). The production design (PostgreSQL, Kafka, OIDC, Kubernetes) is in `deploy/` and `docs/07`.
+
 ## Architecture
 ```
 web (React/TS) ──► triage-service (Java 21 · Spring Boot 3) ──► ml-service (Python · FastAPI · scikit-learn)
@@ -42,7 +46,7 @@ Choices the specs left open are recorded in `docs/DECISIONS-LOG.md`.
 ## Run it
 ```bash
 make test                      # ml-service pytest + triage-service ./mvnw verify + web test/build
-make demo                      # ml-service :8000, triage-service (demo profile) :8080, web :5173
+make demo                      # local: ml-service :8000, triage-service (demo profile) :8080, web :5173
 docker compose -f deploy/docker-compose.yml up --build   # full stack: PostgreSQL, Kafka, Prometheus, Grafana
 make analysis                  # writes analysis/results/analysis.json
 make seed                      # regenerates contracts/demo-seed.json

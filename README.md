@@ -17,7 +17,7 @@ A 3-month pilot design and build for a central employee support desk (case study
 **Model** (synthetic history calibrated to the case table): in the pilot categories, **84%** of tickets are auto-routed with a **1.6–2.8%** wrong-team rate (point estimate and upper bound), against **32%** misrouting today. 87% of pilot-type tickets hidden in "Other / unclear" are caught. Accuracy is 94.6% against a 96.6% ceiling, because the remaining tickets are genuinely ambiguous, and for those the system asks instead of guessing.
 
 ## Live demo
-**https://zerohop-zeta.vercel.app** (simulated data; switch personas at the bottom of the sidebar, or the avatar on a phone).
+**https://zerohop-zeta.vercel.app** (simulated data). A first visit opens the scroll-through tour of how it works (`/tour`), ending in persona cards that open the app as that person; switch personas later at the bottom of the sidebar, or the avatar on a phone.
 Hosted on Vercel as one project with three services: the static web app, triage-service and ml-service as containers, with triage reaching ml over a private binding (`vercel.json`). It is stateless by design: in-memory H2 seeded on every cold start, so the demo resets after a few idle minutes and the first request after a pause takes about 20 s (the model answers about 7 s later). The production design (PostgreSQL, Kafka, OIDC, Kubernetes) is in `deploy/` and `docs/07`.
 
 ## Architecture
@@ -36,7 +36,7 @@ Ericsson-aligned: Java/Spring Boot core, Python for ML, Kubernetes/Helm, Kafka, 
 | `analysis/`: selection, robustness, projection, A/B sizing | Done, reproducible |
 | `ml-service/`: classifier, calibration, abstention, KB search, similarity, single-call `/v1/analyze`, demo seed | Done · 22 tests · ruff clean |
 | `triage-service/`: Java 21 / Spring Boot 3.3 core (policy, workflow, approvals + SoD, outbox, KPIs, RBAC) | Done · 264 unit + 36 integration tests · line coverage routing 97.7%, workflow 93.1%, approvals 93.9% (gate 80%), 92.0% overall |
-| `web/`: React + TypeScript UI, v1.2 "warm glass" design (sidebar shell, intake, queue, approvals, approve-from-link, pilot dashboard, ops) | Done · 77 tests · JS 101 kB gzip (dashboard, ops and the link page load on demand) · Lighthouse accessibility 100 and performance ≥ 93 on Get help, Queue and Dashboard, desktop and mobile |
+| `web/`: React + TypeScript UI, v1.2 "warm glass" design (sidebar shell, intake, queue, approvals, approve-from-link, pilot dashboard, ops) | Done · 84 tests · JS 101 kB gzip (dashboard, ops and the link page load on demand) · Lighthouse accessibility 100 and performance ≥ 93 on Get help, Queue and Dashboard, desktop and mobile |
 | `deploy/`: Dockerfiles, docker-compose, Helm chart, Prometheus/Grafana, Jenkinsfile, GitHub Actions, k6 load test | Done · compose stack healthy (7 services) · `helm lint` clean · k6 inside budget at demo and full volume |
 | `contracts/`: shared taxonomy + 12-week simulated seed (3,504 tickets; `--sample 1.0` generates the full 144k) | Done |
 | `docs/`: case answers, architecture, specs, delivery plan, ADRs, decisions log | Done |

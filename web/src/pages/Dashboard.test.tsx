@@ -32,11 +32,17 @@ const summary = {
   dataUntil: '2026-11-28T08:00:00Z',
   simulated: true,
   kpis: [
-    kpi('M1', 'Mean resolution time', 'hours', 9.6, 19.5, 'on_target'),
+    {
+      ...kpi('M1', 'Mean resolution time', 'hours', 9.6, 19.5, 'on_target'),
+      secondary: { peopleTreatment: 11.2, peopleControl: 20.1 },
+    },
     kpi('M2', 'Incorrect-routing rate', 'rate', 0.006, 0.286, 'on_target'),
     kpi('M3', 'Repeat-contact rate', 'rate', 0.187, 0.3, 'not_yet'),
     kpi('M4', 'Unresolved guardrail', 'rate', 0, 0.003, 'on_target'),
-    kpi('M5', 'Zero-hand-off resolution', 'rate', 0.99, 0.71, 'on_target'),
+    {
+      ...kpi('M5', 'First useful response · self-fix', 'rate', 0.24, 0, 'not_yet'),
+      secondary: { firstResponseMeasured: false },
+    },
     kpi('M6', 'Employee satisfaction (CSAT)', 'score', 4.25, 3.3, 'on_target'),
   ],
 };
@@ -131,6 +137,9 @@ describe('Pilot dashboard', () => {
     expect(tiles[0]).toHaveTextContent('−9.9 h (−10.9 to −8.9)');
     expect(tiles[0]).toHaveTextContent('On target');
     expect(tiles[2]).toHaveTextContent('Not yet');
+    expect(tiles[0]).toHaveTextContent('Handled by people 11.2 h vs 20.1 h');
+    expect(tiles[4]).toHaveTextContent('First useful response · self-fix');
+    expect(tiles[4]).toHaveTextContent('Shown: share self-fixed');
     // charts: SVG with title + desc, and a visually hidden data table per chart
     expect(await screen.findByRole('table', { name: 'Mean resolution time by week' })).toBeInTheDocument();
     expect(

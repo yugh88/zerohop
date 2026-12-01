@@ -10,7 +10,7 @@ import s from './Shell.module.css';
 
 const ROLE_LABEL: Record<string, string> = {
   employee: 'Employee',
-  agent: 'Agent',
+  agent: 'Support analyst',
   approver: 'Approver',
   admin: 'Admin',
   analyst: 'Analyst',

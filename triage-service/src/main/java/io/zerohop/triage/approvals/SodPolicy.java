@@ -21,7 +21,7 @@ public final class SodPolicy {
             v.add("You cannot approve your own request");
         }
         if (assigneeId != null && Objects.equals(actorId, assigneeId)) {
-            v.add("The agent working the ticket cannot approve it");
+            v.add("The support analyst working the ticket cannot approve it");
         }
         return v;
     }

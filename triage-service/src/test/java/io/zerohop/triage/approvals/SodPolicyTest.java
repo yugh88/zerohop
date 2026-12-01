@@ -23,7 +23,7 @@ class SodPolicyTest {
 
     @Test
     void assigneeCannotApprove() {
-        assertThat(SodPolicy.violations("agent", "agent", "emp", "agent")).containsExactly("The agent working the ticket cannot approve it");
+        assertThat(SodPolicy.violations("agent", "agent", "emp", "agent")).containsExactly("The support analyst working the ticket cannot approve it");
     }
 
     @Test

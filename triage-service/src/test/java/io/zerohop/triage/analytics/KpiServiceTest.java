@@ -71,18 +71,92 @@ class KpiServiceTest extends ServiceTestBase {
         assertThat(m6.control()).isCloseTo(2.5, within(1e-9));
     }
 
+    /** Appends a ticket event {@code hoursAfterCreate} after the ticket was created. */
+    void event(long ticketId, String actor, String type, double hoursAfterCreate) {
+        Instant created = jdbc.queryForObject("select created_at from tickets where id = ?", java.time.OffsetDateTime.class, ticketId)
+                .toInstant();
+        jdbc.update("insert into ticket_events(ticket_id, at, actor_id, type, data) values (?,?,?,?,?)", ticketId,
+                Timestamp.from(created.plus(Duration.ofMinutes((long) (hoursAfterCreate * 60)))), actor, type, "{}");
+    }
+
     @Test
-    void m2MisroutingAndM5ZeroHandoff() {
+    void m1PeopleHandledLineExcludesSelfFixesAndBothLinesDecideTheStatus() {
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 1, 0.5, 0, 0, null, "self_resolved");
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 2, 11.5, 0, 0, null, "closed");
+        ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 1, 20.0, 0, 0, null, "closed");
+        KpiService.Kpi m1 = kpi(kpis.summary("vpn_access", null, null), "M1");
+        assertThat(m1.treatment()).isCloseTo(6.0, within(0.01));                       // all tickets, self-fix included
+        assertThat((Double) m1.secondary().get("peopleTreatment")).isCloseTo(11.5, within(0.01));
+        assertThat(m1.secondary()).containsEntry("peopleTarget", 12.0);
+        assertThat(m1.targetText()).isEqualTo("≤ 11 h; handled by people ≤ 12 h");
+        assertThat(m1.status()).isEqualTo("on_target");
+
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_mfa", 3, 13.0, 0, 0, null, "closed"); // people mean 12.25 h
+        KpiService.Kpi worse = kpi(kpis.summary("vpn_access", null, null), "M1");
+        assertThat(worse.treatment()).isCloseTo(25.0 / 3, within(0.01));                // still ≤ 11 h over all tickets
+        assertThat(worse.status()).isEqualTo("not_yet");                                 // but the people-handled line is missed
+    }
+
+    @Test
+    void m2HasATargetPerCategoryAndBothNeedsEachCategoryToMeetItsOwn() {
+        for (int i = 0; i < 10; i++) {
+            ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 1 + i * 0.1, 4.0, i == 0 ? 1 : 0, 0, null, "closed");
+            ticket(TESSA, "treatment", "laptop_performance", "laptop_performance", "laptop_slow", 1 + i * 0.1, 4.0, i == 0 ? 1 : 0, 0, null,
+                    "closed");
+        }
+        KpiService.Kpi vpn = kpi(kpis.summary("vpn_access", null, null), "M2");
+        KpiService.Kpi laptop = kpi(kpis.summary("laptop_performance", null, null), "M2");
+        KpiService.Kpi both = kpi(kpis.summary(null, null, null), "M2");
+        assertThat(vpn.treatment()).isCloseTo(0.10, within(1e-9));
+        assertThat(vpn.target()).isEqualTo(0.12);
+        assertThat(vpn.status()).isEqualTo("on_target");                                 // 10% ≤ 12%
+        assertThat(laptop.target()).isEqualTo(0.09);
+        assertThat(laptop.status()).isEqualTo("not_yet");                                // 10% > 9%
+        assertThat(both.status()).isEqualTo("not_yet");
+        assertThat(both.target()).isNull();
+        assertThat(both.targetText()).contains("≤ 12%").contains("≤ 9%");
+        assertThat(kpis.timeseries("misroute_rate", "laptop_performance").target()).isEqualTo(0.09);
+    }
+
+    @Test
+    void m5IsTheSelfFixShareWithFirstUsefulResponseOnlyFromSupportAnalystActions() {
+        long fixed = ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 1, 0.5, 0, 0, null, "self_resolved");
+        long worked = ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 2, 6.0, 0, 0, null, "closed");
+        long control = ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 1, 20.0, 1, 0, null, "closed");
+        event(worked, "system", "rerouted", 0.2);                                       // a reassignment is not a response
+        event(worked, ANANYA, "commented", 0.4);                                         // nor is the employee's own comment
+        event(control, "u-agent-net", "rerouted", 1.0);
+
+        KpiService.Kpi none = kpi(kpis.summary("vpn_access", null, null), "M5");
+        assertThat(none.label()).isEqualTo("First useful response · self-fix");
+        assertThat(none.treatment()).isCloseTo(0.5, within(1e-9));                      // 1 of 2 resolved tickets self-fixed
+        assertThat(none.target()).isEqualTo(0.20);
+        assertThat(none.secondary()).containsEntry("firstResponseMeasured", false);
+        assertThat(none.targetText()).contains("measured from week 1");
+        assertThat(none.status()).isEqualTo("not_yet");                                 // half the measure is not measured yet
+
+        event(worked, "u-agent-net", "claimed", 1.0);
+        event(control, "u-agent-net", "claimed", 8.0);
+        KpiService.Kpi m5 = kpi(kpis.summary("vpn_access", null, null), "M5");
+        assertThat(m5.secondary()).containsEntry("firstResponseMeasured", true);
+        assertThat((Double) m5.secondary().get("firstResponseTreatment")).isCloseTo(0.75, within(0.01)); // self-fix 0.5 h, claim 1.0 h
+        assertThat((Double) m5.secondary().get("firstResponseControl")).isCloseTo(8.0, within(0.01));
+        assertThat(m5.status()).isEqualTo("on_target");                                 // ≥ 20% self-fix and ≥ 30% faster first response
+        assertThat(fixed).isPositive();
+    }
+
+    @Test
+    void m2MisroutingAndM5SelfFixShare() {
         ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 1, 4.0, 0, 0, null, "closed");
         ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 2, 4.0, 0, 0, null, "self_resolved");
         ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 1, 20.0, 1, 0, null, "closed");
         ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 2, 20.0, 0, 0, null, "closed");
-        KpiService.Summary s = kpis.summary(null, null, null);
+        KpiService.Summary s = kpis.summary("vpn_access", null, null);
         assertThat(kpi(s, "M2").treatment()).isEqualTo(0.0);
         assertThat(kpi(s, "M2").control()).isEqualTo(0.5);
         assertThat(kpi(s, "M2").status()).isEqualTo("on_target");
-        assertThat(kpi(s, "M5").treatment()).isEqualTo(1.0);
-        assertThat(kpi(s, "M5").secondary()).containsEntry("selfResolvedTreatment", 0.5);
+        assertThat(kpi(s, "M5").treatment()).isEqualTo(0.5);
+        assertThat(kpi(s, "M5").control()).isEqualTo(0.0);
     }
 
     @Test
@@ -106,6 +180,20 @@ class KpiServiceTest extends ServiceTestBase {
         assertThat(m4.control()).isCloseTo(0.5, within(1e-9));
         assertThat(m4.secondary()).containsEntry("openOver48hTreatment", 1L);
         assertThat(m4.target()).isEqualTo(0.02);
+    }
+
+    @Test
+    void m4ShowsTheRateItIsJudgedOnOpenOver48HoursOrReopened() {
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 10, null, 0, 0, null, "in_progress"); // 4 days old
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 11, 3.0, 0, 1, null, "closed");      // reopened
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 11, 3.0, 0, 0, null, "closed");
+        ticket(ANANYA, "treatment", "vpn_access", "vpn_access", "vpn_connectivity", 11, 3.0, 0, 0, null, "closed");
+        ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 11, 3.0, 0, 1, null, "closed");          // reopened
+        ticket(LARS, "control", "vpn_access", "vpn_access", "vpn_connectivity", 11, 3.0, 0, 0, null, "closed");
+        KpiService.Kpi m4 = kpi(kpis.summary(null, null, null), "M4");
+        assertThat(m4.treatment()).isCloseTo(0.5, within(1e-9));
+        assertThat(m4.control()).isCloseTo(0.5, within(1e-9));
+        assertThat(m4.secondary()).containsEntry("openOver48hTreatment", 1L);
     }
 
     @Test

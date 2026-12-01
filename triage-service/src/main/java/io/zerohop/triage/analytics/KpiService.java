@@ -39,6 +39,9 @@ public class KpiService {
     static final Set<String> MODEL_ROUTED = Set.of("auto", "disambiguated");
     static final Duration REPEAT_WINDOW = Duration.ofDays(7);
     static final long BOOTSTRAP_SEED = 20261128L;
+    /** Support-analyst actions that count as a first useful response (M5): not a reassignment, not the employee's own. */
+    static final List<String> RESPONSE_EVENTS = List.of("claimed", "commented", "info_requested");
+    static final String SELF_RESOLVED = "self_resolved";
 
     record Row(long id, String requesterId, String selectedCategory, String category, String intent, String team, String status,
                String arm, String routingDecision, int rerouteCount, int reopenCount, int duplicateCount, Integer csat, Instant createdAt,
@@ -119,8 +122,8 @@ public class KpiService {
         List<Row> t = byPeriod.get(Period.TREATMENT);
         List<Row> c = byPeriod.get(Period.CONTROL);
         List<Row> b = byPeriod.get(Period.BASELINE);
-        List<Kpi> kpis = List.of(m1(cat, t, c, b, pilotStart, from, to), m2(t, c, b), m3(t, c, b, repeats), m4(t, c, b, now),
-                m5(t, c, b), m6(t, c, b));
+        List<Kpi> kpis = List.of(m1(cat, t, c, b, pilotStart, from, to), m2(cat, t, c, b, pilotStart, from, to), m3(t, c, b, repeats),
+                m4(t, c, b, now), m5(t, c, b, firstResponses()), m6(t, c, b));
         Instant until = rows.stream().map(Row::createdAt).max(Comparator.naturalOrder()).orElse(null);
         return new Summary(cat == null ? "both" : cat, categoryLabel(cat), pilotStart, now, until, true, groups, kpis);
     }
@@ -128,16 +131,22 @@ public class KpiService {
     private Kpi m1(String cat, List<Row> t, List<Row> c, List<Row> b, Instant pilotStart, Instant from, Instant to) {
         double[] th = hours(t);
         double[] ch = hours(c);
+        double[] tp = hours(people(t));
+        double[] cp = hours(people(c));
         double[] ci = Stats.bootstrapMeanDiffCi(th, ch, props.bootstrapResamples(), BOOTSTRAP_SEED);
         Stats.Effect logEffect = Stats.welch(logs(th), logs(ch));
         Double tm = nan(Stats.mean(th));
         Double cm = nan(Stats.mean(ch));
         Double target = cat == null ? null : props.resolutionHoursTarget().get(cat);
-        boolean met = m1Met(cat, tm, cm, logEffect.pValue(), pilotStart, from, to);
+        Double peopleTarget = cat == null ? null : props.resolutionHoursPeopleTarget().get(cat);
+        boolean met = cat != null
+                ? m1Met(cat, tm, nan(Stats.mean(tp)))
+                : eachCategory(pilotStart, from, to, (k, rows) -> m1Met(k, nan(Stats.mean(hours(rows))), nan(Stats.mean(hours(people(rows))))));
         String targetText = cat == null
                 ? taxonomy.pilotCategories().stream().map(k -> shortLabel(k) + " ≤ " + fmt(props.resolutionHoursTarget().get(k)) + " h")
-                .collect(Collectors.joining(", ")) + "; ≥ " + pct(props.resolutionReductionTarget()) + " below control"
-                : "≤ " + fmt(target) + " h and ≥ " + pct(props.resolutionReductionTarget()) + " below control";
+                .collect(Collectors.joining(", ")) + "; handled by people " + taxonomy.pilotCategories().stream()
+                .map(k -> "≤ " + fmt(props.resolutionHoursPeopleTarget().get(k)) + " h").collect(Collectors.joining(" · "))
+                : "≤ " + fmt(target) + " h; handled by people ≤ " + fmt(peopleTarget) + " h";
         Map<String, Object> secondary = new LinkedHashMap<>();
         secondary.put("p50Treatment", nan(Stats.percentile(th, 0.5)));
         secondary.put("p90Treatment", nan(Stats.percentile(th, 0.9)));
@@ -145,36 +154,51 @@ public class KpiService {
         secondary.put("p90Control", nan(Stats.percentile(ch, 0.9)));
         secondary.put("reduction", tm == null || cm == null || cm == 0 ? null : 1 - tm / cm);
         secondary.put("logWelchZ", nan(logEffect.z()));
+        secondary.put("peopleTreatment", nan(Stats.mean(tp)));
+        secondary.put("peopleControl", nan(Stats.mean(cp)));
+        secondary.put("peopleTarget", peopleTarget);
+        secondary.put("peopleN", tp.length);
         return new Kpi("M1", "Mean resolution time", "hours", "lower", tm, cm, nan(Stats.mean(hours(b))),
                 tm == null || cm == null ? null : tm - cm, nan(ci[0]), nan(ci[1]), nan(logEffect.pValue()), th.length, ch.length,
                 target, targetText, met ? "on_target" : "not_yet", secondary);
     }
 
-    private boolean m1Met(String cat, Double tm, Double cm, double p, Instant pilotStart, Instant from, Instant to) {
-        if (tm == null || cm == null || Double.isNaN(p)) {
-            return false;
-        }
-        boolean reduction = 1 - tm / cm >= props.resolutionReductionTarget() && p < 0.05;
-        if (cat != null) {
-            Double target = props.resolutionHoursTarget().get(cat);
-            return reduction && target != null && tm <= target;
-        }
-        // Both: each pilot category must meet its own target
+    /** Committed M1 (doc 05): the treatment mean meets both lines, all tickets and tickets handled by people. */
+    private boolean m1Met(String cat, Double allHours, Double peopleHours) {
+        Double target = props.resolutionHoursTarget().get(cat);
+        Double peopleTarget = props.resolutionHoursPeopleTarget().get(cat);
+        return target != null && peopleTarget != null && allHours != null && peopleHours != null && allHours <= target
+                && peopleHours <= peopleTarget;
+    }
+
+    /** "Both": every pilot category must meet its own target, judged on its own treatment tickets. */
+    private boolean eachCategory(Instant pilotStart, Instant from, Instant to, java.util.function.BiPredicate<String, List<Row>> met) {
         for (String k : taxonomy.pilotCategories()) {
-            List<Row> rows = load(k, from, to);
-            Map<Period, List<Row>> by = byPeriod(rows, pilotStart);
-            double[] th = hours(by.get(Period.TREATMENT));
-            double[] ch = hours(by.get(Period.CONTROL));
-            if (!m1Met(k, nan(Stats.mean(th)), nan(Stats.mean(ch)), Stats.welch(logs(th), logs(ch)).pValue(), pilotStart, from, to)) {
+            if (!met.test(k, byPeriod(load(k, from, to), pilotStart).get(Period.TREATMENT))) {
                 return false;
             }
         }
         return true;
     }
 
-    private Kpi m2(List<Row> t, List<Row> c, List<Row> b) {
-        return rateKpi("M2", "Incorrect-routing rate", "lower", t, c, b, r -> r.rerouteCount() > 0, props.misrouteTarget(),
-                "≤ " + pct(props.misrouteTarget()), true, Map.of());
+    private Kpi m2(String cat, List<Row> t, List<Row> c, List<Row> b, Instant pilotStart, Instant from, Instant to) {
+        Predicate<Row> misrouted = r -> r.rerouteCount() > 0;
+        Double target = cat == null ? null : props.misrouteTarget().get(cat);
+        boolean met = cat != null
+                ? atMost(rate(t, misrouted), target)
+                : eachCategory(pilotStart, from, to, (k, rows) -> atMost(rate(rows, misrouted), props.misrouteTarget().get(k)));
+        String targetText = cat == null
+                ? taxonomy.pilotCategories().stream().map(k -> shortLabel(k) + " ≤ " + pct(props.misrouteTarget().get(k)))
+                .collect(Collectors.joining(", "))
+                : "≤ " + pct(target);
+        Stats.Effect e = Stats.twoProportion(count(t, misrouted), t.size(), count(c, misrouted), c.size());
+        return new Kpi("M2", "Incorrect-routing rate", "rate", "lower", rate(t, misrouted), rate(c, misrouted), rate(b, misrouted),
+                nan(e.difference()), nan(e.ciLow()), nan(e.ciHigh()), nan(e.pValue()), t.size(), c.size(), target, targetText,
+                met ? "on_target" : "not_yet", Map.of());
+    }
+
+    private static boolean atMost(Double value, Double target) {
+        return value != null && target != null && value <= target;
     }
 
     private Kpi m3(List<Row> t, List<Row> c, List<Row> b, Set<Long> repeats) {
@@ -194,22 +218,77 @@ public class KpiService {
         secondary.put("reopenRateControl", rate(c, r -> r.reopenCount() > 0));
         secondary.put("guardrailRateTreatment", rate(t, guard));
         secondary.put("guardrailRateControl", rate(c, guard));
-        return new Kpi("M4", "Unresolved guardrail", "rate", "lower", rate(t, openOld), rate(c, openOld), rate(b, openOld),
+        // The value shown is the rate the guardrail is judged on (doc 05): open over 48 h or reopened.
+        return new Kpi("M4", "Unresolved guardrail", "rate", "lower", rate(t, guard), rate(c, guard), rate(b, guard),
                 nan(e.difference()), nan(e.ciLow()), nan(e.ciHigh()), nan(e.pValue()), t.size(), c.size(), props.unresolvedMargin(),
                 "Not worse than control (margin +" + pts(props.unresolvedMargin()) + " pts on open > " + props.openAgeHours()
                         + " h or reopened)", nonInferior ? "on_target" : "not_yet", secondary);
     }
 
-    private Kpi m5(List<Row> t, List<Row> c, List<Row> b) {
+    /**
+     * M5 (doc 05): share of resolved requests the employee fixed with a guided fix (self-fix), and the first useful response:
+     * time to the first support-analyst action that is not a reassignment, or to the self-fix. The response part is reported
+     * only when both arms have analyst actions recorded; until then it reads "measured from week 1" and M5 is not met.
+     */
+    private Kpi m5(List<Row> t, List<Row> c, List<Row> b, Map<Long, Instant> firstResponse) {
         List<Row> tr = t.stream().filter(Row::resolved).toList();
         List<Row> cr = c.stream().filter(Row::resolved).toList();
         List<Row> br = b.stream().filter(Row::resolved).toList();
+        Predicate<Row> selfFix = r -> SELF_RESOLVED.equals(r.status());
+        Stats.Effect e = Stats.twoProportion(count(tr, selfFix), tr.size(), count(cr, selfFix), cr.size());
+        Double share = rate(tr, selfFix);
+        double[] tf = firstResponseHours(t, firstResponse);
+        double[] cf = firstResponseHours(c, firstResponse);
+        boolean measured = tf != null && cf != null;
+        Double tfm = measured ? nan(Stats.mean(tf)) : null;
+        Double cfm = measured ? nan(Stats.mean(cf)) : null;
+        Double reduction = tfm == null || cfm == null || cfm == 0 ? null : 1 - tfm / cfm;
+        boolean met = share != null && share >= props.selfResolvedTarget() && reduction != null
+                && reduction >= props.firstResponseReductionTarget();
         Map<String, Object> secondary = new LinkedHashMap<>();
-        secondary.put("selfResolvedTreatment", rate(tr, r -> "self_resolved".equals(r.status())));
-        secondary.put("selfResolvedControl", rate(cr, r -> "self_resolved".equals(r.status())));
-        secondary.put("selfResolvedTarget", props.selfResolvedTarget());
-        return rateKpi("M5", "Zero-hand-off resolution", "higher", tr, cr, br, r -> r.rerouteCount() == 0, props.zeroHandoffTarget(),
-                "≥ " + pct(props.zeroHandoffTarget()) + " (self-resolved ≥ " + pct(props.selfResolvedTarget()) + ")", false, secondary);
+        secondary.put("firstResponseMeasured", measured);
+        secondary.put("firstResponseTreatment", tfm);
+        secondary.put("firstResponseControl", cfm);
+        secondary.put("firstResponseReduction", reduction);
+        secondary.put("firstResponseTarget", props.firstResponseReductionTarget());
+        secondary.put("firstResponseN", measured ? tf.length + cf.length : 0);
+        String targetText = "first useful response −" + pct(props.firstResponseReductionTarget()) + " vs control"
+                + (measured ? "" : " (measured from week 1)") + "; self-fix ≥ " + pct(props.selfResolvedTarget());
+        return new Kpi("M5", "First useful response · self-fix", "rate", "higher", share, rate(cr, selfFix), rate(br, selfFix),
+                nan(e.difference()), nan(e.ciLow()), nan(e.ciHigh()), nan(e.pValue()), tr.size(), cr.size(), props.selfResolvedTarget(),
+                targetText, met ? "on_target" : "not_yet", secondary);
+    }
+
+    /**
+     * Hours to the first useful response for each ticket that has one: a support-analyst action, or the self-fix itself.
+     * Null when no ticket in the group has a support-analyst action yet (the simulated history records none).
+     */
+    static double[] firstResponseHours(List<Row> rows, Map<Long, Instant> firstResponse) {
+        if (rows.stream().noneMatch(r -> firstResponse.containsKey(r.id()))) {
+            return null;
+        }
+        return rows.stream().map(r -> {
+            Instant at = firstResponse.get(r.id());
+            if (SELF_RESOLVED.equals(r.status()) && r.resolved() && (at == null || r.resolvedAt().isBefore(at))) {
+                at = r.resolvedAt();
+            }
+            return at == null ? null : Duration.between(r.createdAt(), at).toMillis() / 3_600_000.0;
+        }).filter(Objects::nonNull).mapToDouble(Double::doubleValue).toArray();
+    }
+
+    /** First support-analyst action per ticket: one of {@link #RESPONSE_EVENTS}, not by the system or the requester. */
+    Map<Long, Instant> firstResponses() {
+        String in = RESPONSE_EVENTS.stream().map(x -> "?").collect(Collectors.joining(","));
+        Map<Long, Instant> out = new HashMap<>();
+        jdbc.query("select e.ticket_id, min(e.at) as first_at from ticket_events e join tickets t on t.id = e.ticket_id where e.type in ("
+                        + in + ") and e.actor_id <> 'system' and e.actor_id <> t.requester_id group by e.ticket_id",
+                (org.springframework.jdbc.core.RowCallbackHandler) rs -> out.put(rs.getLong(1),
+                        rs.getObject(2, OffsetDateTime.class).toInstant()), RESPONSE_EVENTS.toArray());
+        return out;
+    }
+
+    static List<Row> people(List<Row> rows) {
+        return rows.stream().filter(r -> !SELF_RESOLVED.equals(r.status())).toList();
     }
 
     private Kpi m6(List<Row> t, List<Row> c, List<Row> b) {
@@ -251,7 +330,7 @@ public class KpiService {
             }
             case "misroute_rate" -> {
                 unit = "rate";
-                target = props.misrouteTarget();
+                target = cat == null ? null : props.misrouteTarget().get(cat);
                 agg = rs -> new Point(0, rate(rs, r -> r.rerouteCount() > 0), rs.size());
             }
             case "repeat_rate" -> {
@@ -483,8 +562,8 @@ public class KpiService {
         return v == null ? "?" : (v == Math.floor(v) ? String.valueOf(v.intValue()) : String.valueOf(v));
     }
 
-    private static String pct(double v) {
-        return Math.round(v * 100) + "%";
+    private static String pct(Double v) {
+        return v == null ? "?" : Math.round(v * 100) + "%";
     }
 
     private static String pts(double v) {

@@ -440,8 +440,8 @@ function DiagnosticsScene() {
             </h2>
             <p className={s.lead}>
               While the employee is still typing, ZeroHop looks at their identity and laptop. If the facts contradict
-              the text, the facts win, and the agent sees why. Ananya can't connect because she never had VPN access, so
-              she gets the access form and her manager is named as approver.
+              the text, the facts win, and the support analyst sees why. Ananya can't connect because she never had VPN
+              access, so she gets the access form and her manager is named as approver.
             </p>
           </div>
           <div className={cx(s.diagStage, s.visual)}>
@@ -505,7 +505,7 @@ function GuidedFix() {
           <span className={s.fixHead}>
             <Icon name="check" size={18} /> “That fixed it”
           </span>
-          <span>Restart and update, guided step by step. Closed by the employee, no queue, no agent.</span>
+          <span>Restart and update, guided step by step. Closed by the employee, no queue, no support analyst.</span>
         </TiltCard>
       </div>
     </section>
@@ -596,7 +596,7 @@ const RAILS: { icon: IconName; title: string; text: string }[] = [
   {
     icon: 'check',
     title: 'Confirm to close',
-    text: 'The employee confirms the fix. Auto-close only after 72 h, with one-click reopen.',
+    text: 'The employee confirms the fix. Auto-close only after 72 h, with one-click reopen; a reopened self-fix counts at its full time.',
   },
   {
     icon: 'list',
@@ -668,7 +668,8 @@ function Proof() {
       </div>
       <p className={s.footnoteLight} data-reveal>
         Comparison arm vs pilot arm on the 12-week simulated demo data. Projection with every assumption ranged: VPN 20
-        h → 8.5 h, Laptop 22 h → 11.0 h.
+        h → 8.5 h, Laptop 22 h → 11.0 h; tickets handled by people 10.3 h and 15.5 h, so self-fixes are not the whole
+        story.
       </p>
     </section>
   );

@@ -33,10 +33,26 @@ const TILE: Record<string, { label: string; icon: IconName; gradient: TileGradie
   M1: { label: 'Mean resolution time', icon: 'clock', gradient: 'indigo' },
   M2: { label: 'Sent to the wrong team', icon: 'arrow', gradient: 'terracotta' },
   M3: { label: 'Repeat contacts', icon: 'repeat', gradient: 'rose' },
-  M4: { label: 'Open over 48 h · guardrail', icon: 'shield', gradient: 'sage' },
-  M5: { label: 'Resolved with no hand-off', icon: 'check', gradient: 'amber' },
+  M4: { label: 'Open over 48 h or reopened · guardrail', icon: 'shield', gradient: 'sage' },
+  M5: { label: 'First useful response · self-fix', icon: 'check', gradient: 'amber' },
   M6: { label: 'Satisfaction (1–5)', icon: 'star', gradient: 'violet' },
 };
+
+const num = (x: unknown): number | null => (typeof x === 'number' ? x : null);
+
+/** A second line for the measures with two parts (doc 05): M1 for tickets handled by people, M5's first useful response. */
+function kpiDetail(k: Kpi): string | null {
+  const sec = k.secondary;
+  if (k.key === 'M1') {
+    const t = num(sec.peopleTreatment);
+    return t === null ? null : `Handled by people ${hours(t)} vs ${hours(num(sec.peopleControl))}`;
+  }
+  if (k.key === 'M5') {
+    if (sec.firstResponseMeasured !== true) return 'Shown: share self-fixed';
+    return `First useful response ${hours(num(sec.firstResponseTreatment))} vs ${hours(num(sec.firstResponseControl))}`;
+  }
+  return null;
+}
 
 function fmtValue(k: Kpi, v: number | null): string {
   if (v === null) return '–';
@@ -60,6 +76,7 @@ function signedPlain(k: Kpi, v: number): string {
 export function KpiTile({ kpi, index = 0 }: { kpi: Kpi; index?: number }) {
   const on = kpi.status === 'on_target';
   const t = TILE[kpi.key] ?? { label: kpi.label, icon: 'chart' as IconName, gradient: 'indigo' as TileGradient };
+  const detail = kpiDetail(kpi);
   return (
     <StatTile
       ariaLabel={`${kpi.key} ${kpi.label}`}
@@ -83,7 +100,17 @@ export function KpiTile({ kpi, index = 0 }: { kpi: Kpi; index?: number }) {
             }`
           : undefined
       }
-      target={`target ${kpi.targetText}`}
+      target={
+        <>
+          target {kpi.targetText}
+          {detail && (
+            <>
+              <br />
+              {detail}
+            </>
+          )}
+        </>
+      }
       style={{ animationDelay: `${index * 70}ms` }}
     />
   );

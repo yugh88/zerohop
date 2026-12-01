@@ -119,6 +119,6 @@ export function decisionWords(routingDecision: string, prediction: Record<string
 export const MODE_TEXT: Record<string, string> = {
   LEGACY: "Today's routing; nothing predicted",
   SHADOW: "Today's routing; predictions logged and scored",
-  ASSIST: 'A triage agent confirms each suggested route',
+  ASSIST: 'A support analyst confirms each suggested route',
   AUTO: 'Routes automatically; asks or sends to triage below threshold',
 };

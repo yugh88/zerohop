@@ -103,7 +103,7 @@ public class QueueService {
     /** Claims the top ticket the agent may take (unassigned or already theirs). Two agents never get the same ticket. */
     public Ticket takeNext(Person agent) {
         if (!agent.hasRole(Person.AGENT) || agent.getTeam() == null) {
-            throw ApiException.forbidden("Take next is for resolver agents");
+            throw ApiException.forbidden("Take next is for support analysts in resolver teams");
         }
         for (int attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
             List<Ticket> candidates = order(tickets.findByTeamAndStatusIn(agent.getTeam(), EnumSet.of(TicketStatus.QUEUED)).stream()

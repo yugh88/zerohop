@@ -56,7 +56,7 @@ public class TicketQueryService {
             }
             case "team" -> {
                 if (!viewer.hasRole(Person.AGENT) || viewer.getTeam() == null) {
-                    throw ApiException.forbidden("Team queues are for resolver agents");
+                    throw ApiException.forbidden("Team queues are for support analysts in resolver teams");
                 }
                 specs.add((root, query, cb) -> cb.equal(root.get("team"), viewer.getTeam()));
                 if (status == null) {
@@ -66,7 +66,7 @@ public class TicketQueryService {
             }
             case "triage" -> {
                 if (!viewer.isAgentOf(taxonomy.routing().triageTeam())) {
-                    throw ApiException.forbidden("The triage queue is for Service Desk triage agents");
+                    throw ApiException.forbidden("The triage queue is for Service Desk support analysts");
                 }
                 specs.add((root, query, cb) -> cb.equal(root.get("status"), TicketStatus.TRIAGE));
                 sort = Sort.by(Sort.Order.asc("priority"), Sort.Order.asc("createdAt"));

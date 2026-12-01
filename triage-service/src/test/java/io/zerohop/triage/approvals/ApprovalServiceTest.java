@@ -164,7 +164,7 @@ class ApprovalServiceTest extends ServiceTestBase {
         jdbc.update("update approvals set approver_id = ? where id = ?", ERIK, id);
         jdbc.update("update tickets set assignee_id = ? where id = ?", ERIK, t.id());
         assertThatThrownBy(() -> approvals.decide(id, APPROVE, person(ERIK)))
-                .satisfies(e -> assertThat(e).hasMessageContaining("agent working the ticket"));
+                .satisfies(e -> assertThat(e).hasMessageContaining("support analyst working the ticket"));
         assertThat(provisioning.executed()).isEmpty();
     }
 

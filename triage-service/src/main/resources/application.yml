@@ -83,15 +83,21 @@ zerohop:
         title-pattern: "(?i)contractor|partner"
   roles-claim: roles
   kpi:
-    # doc 05 targets (treatment arm, week 12). Keys are taxonomy category keys.
+    # doc 05 committed targets (treatment arm, week 12). Keys are taxonomy category keys.
     resolution-hours-target:
       vpn_access: 11
       laptop_performance: 13
-    resolution-reduction-target: 0.35
-    misroute-target: 0.10
+    # M1 for tickets handled by people (self-fixes excluded): P90 rounded up, analysis/selffix.py
+    resolution-hours-people-target:
+      vpn_access: 12
+      laptop_performance: 17
+    misroute-target:
+      vpn_access: 0.12
+      laptop_performance: 0.09
     repeat-target: 0.10
     unresolved-margin: 0.02
-    zero-handoff-target: 0.75
+    # M5: first useful response at least 30% faster than control, and at least 20% of requests self-fixed
+    first-response-reduction-target: 0.30
     self-resolved-target: 0.20
     csat-delta-target: 0.5
     open-age-hours: 48

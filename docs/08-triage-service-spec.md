@@ -1,6 +1,6 @@
 # 08 · triage-service: implementation specification (Java 21 · Spring Boot 3)
 
-This is the build contract for `triage-service/`. Claude Code implements it phase by phase (see `BUILD_PROMPT.md`). If something here conflicts with docs 03–05, **those docs win on behaviour**; this doc wins on structure and names.
+This is the build contract for `triage-service/`. It was implemented phase by phase. If something here conflicts with docs 03–05, **those docs win on behaviour**; this doc wins on structure and names.
 
 ## 1. Build setup
 

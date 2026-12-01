@@ -22,3 +22,7 @@ deploy/helm/zerohop/files/
 .vercel
 .env*
 ml-service/.cache/
+
+# private working notes (kept locally, not published)
+CLAUDE.md
+BUILD_PROMPT.md

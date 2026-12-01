@@ -18,7 +18,7 @@ import { markTourSeen } from './firstVisit';
 import { span, useReducedMotion, useReveal, useSceneProgress } from './scroll';
 import s from './Tour.module.css';
 
-// Labels come from the one taxonomy (CLAUDE.md rule 6); the tour only names keys.
+// Labels come from the one taxonomy (no hard-coded categories); the tour only names keys.
 const tx = rawTaxonomy as unknown as Taxonomy;
 const team = (key: string) => tx.teams.find((t) => t.key === key)?.label ?? key;
 const intent = (key: string) => tx.intents.find((i) => i.key === key);

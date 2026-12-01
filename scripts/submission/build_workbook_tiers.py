@@ -11,6 +11,7 @@ script. Rows written here are cleared first, so the build can be re-run.
 from __future__ import annotations
 
 import json
+import re
 from copy import copy
 from pathlib import Path
 
@@ -293,7 +294,8 @@ def kpi_sheet(wb) -> None:
     ]:
         put(ws, f"A{r}", lab)
         put(ws, f"B{r}", v, kind, fmt)
-    put(ws, "A75", "No honest model of satisfaction exists, so there is no expected or stretch value: it is measured against control.", "note")
+    put(ws, "A75", ("+0.5 is about the smallest change employees notice on a 5-point scale. It is measured against control, it is a "
+                    "secondary measure and not a go/no-go gate, and it is not modelled, so there is no likely or best-realistic value."), "note")
 
     rp = KPI["resolution_path"]
     put(ws, "A77", "Company mean vs the stated 18 h · analysis/plan_18h.py", "title")
@@ -334,8 +336,8 @@ def kpi_sheet(wb) -> None:
         ("M3 Repeat contacts · clarifying questions",
          f'={pct("Case_Data!E6")}&" · "&{pct("Case_Data!E7")}',
          f'="≤ "&{pct("B42")}&" repeats; ≤ 1 question"',
-         f'={pct("B40", "0.0%")}&" · "&{pct("C40", "0.0%")}',
-         f'={pct("B41", "0.0%")}&" · "&{pct("C41", "0.0%")}'),
+         '=TEXT(Case_Data!E5*100,"0")&"–"&TEXT(Case_Data!E11,"0%")&" both"',
+         f'={pct("Case_Data!E5")}&" both"'),
         ("M4 Open > 48 h and reopens (guardrail)",
          f'="≈ "&{pct("B53", "0.0%")}&" (model estimate)"', '="no worse than control"',
          f'="−"&{pct("C54")}', f'="−"&{pct("D54")}'),
@@ -370,10 +372,116 @@ def readme(wb) -> None:
             ws[f"B{r}"].value = v + " Also plan D, the floor (zero misroutes, zero waiting) and the misroute path."
 
 
+LEVERS = json.loads((ROOT / "analysis/results/levers.json").read_text())
+LEVER_NAMES = {"routing": "Routing: fewer misroutes", "info": "Complete information: right fields and diagnostics",
+               "approval": "Shorter approval waiting", "self_fix": "Self-fix: guided fix, no support analyst",
+               "queue": "Quickest-first queue order"}
+
+
+def hardening(wb) -> None:
+    """Plan B -> C breakdown, lever split, M2 sensitivity, M3 anchor and the A/B design."""
+    ro = wb["Rollout"]
+    for row in ro.iter_rows(min_row=132, max_row=145):
+        for c in row:
+            c.value = None
+    put(ro, "A132", "Plan B -> plan C at month 6: adding Email to wave 2 (midpoints)", "title")
+    rows = [
+        ("Email tickets per week", "=Case_Data!B11", "#,##0"),
+        ("Email resolution today (h)", "=Case_Data!D11", "0.0"),
+        ("Email resolution with the new flow (h)", "=Projection!O11", "0.00"),
+        ("Hours saved on Email's own tickets per week", "=B133*(B134-B135)", "#,##0"),
+        ("Email tickets hidden in Other and now caught, per week", "=G49", "#,##0"),
+        ("Other / unclear resolution today (h)", "=Case_Data!D12", "0.0"),
+        ("Hours saved on those caught tickets per week", "=B137*(B138-B135)", "#,##0"),
+        ("Total saving per week (= plan B hours - plan C hours)", "=B136+B139", "#,##0"),
+        ("Check: plan B minus plan C hours from the plan tables", "=SUM(J28:J35)-SUM(J43:J50)", "#,##0"),
+        ("Company mean change (h)", "=B140/Case_Data!B13", "0.00"),
+    ]
+    for i, (lab, f, fmt) in enumerate(rows):
+        put(ro, f"A{133 + i}", lab)
+        put(ro, f"B{133 + i}", f, "key" if i in (7, 9) else "formula", fmt)
+    put(ro, "A143", ("Not a bug: Email's own tickets drop from 10 h to about 5.2 h, and about 160 email tickets a week that sit in "
+                     "Other at 26 h today are recognised as email once email is live."), "note")
+
+    k = wb["KPI_Tiers"]
+    for row in k.iter_rows(min_row=88, max_row=125):
+        for c in row:
+            c.value = None
+    put(k, "A88", "M2 sensitivity: human misroute rate on the tickets the model does not route alone", "title")
+    for col, h in zip("BCDE", [0.08, 0.15, 0.25, 0.35]):
+        put(k, f"{col}89", h, "input", "0%")
+        put(k, f"{col}90", f"=$B$17*(1-$B$18)+(1-$B$17)*{col}89", "formula", "0.0%")
+    put(k, "A89", "Human misroute rate on that ~31%")
+    put(k, "A90", "Expected pilot misroute rate")
+    put(k, "A91", "Breached when the human rate exceeds: VPN (≤ 12%) · Laptop (≤ 9%)")
+    put(k, "B91", "=(B27-$B$17*(1-$B$18))/(1-$B$17)", "key", "0%")
+    put(k, "C91", "=(C27-$B$17*(1-$B$18))/(1-$B$17)", "key", "0%")
+
+    put(k, "A93", "M3 anchor: repeat contacts on clear categories today", "title")
+    put(k, "A94", "Password reset · Email (case table)")
+    put(k, "B94", "=Case_Data!E5", "link", "0%")
+    put(k, "C94", "=Case_Data!E11", "link", "0%")
+    put(k, "A95", "The regression in rows 36-41 is a supporting check only.", "note")
+
+    put(k, "A97", "Where the pilot hours come from (Shapley split over all lever orders, midpoints) · analysis/levers.py", "title")
+    for col, h in zip("BC", ["Hours / week", "Share"]):
+        put(k, f"{col}98", h, "head")
+    put(k, "A98", "Lever", "head")
+    for i, lever in enumerate(["self_fix", "info", "queue", "routing", "approval"]):
+        r = 99 + i
+        put(k, f"A{r}", LEVER_NAMES[lever])
+        put(k, f"B{r}", round(LEVERS["shapley_hours"][lever], 1), "script", "#,##0")
+        put(k, f"C{r}", f"=B{r}/B$104", "formula", "0%")
+    put(k, "A104", "Total pilot saving (= Value!B6)")
+    put(k, "B104", "=SUM(B99:B103)", "key", "#,##0")
+    put(k, "C104", "=Value!B6", "link", "#,##0")
+
+    ab = wb["AB_Sizing"]
+    for row in ab.iter_rows(min_row=24, max_row=40):
+        for c in row:
+            c.value = None
+    put(ab, "A24", "Robustness of the A/B size: more variable times and repeat requesters", "title")
+    put(ab, "A25", "Tickets per employee in the 6 A/B weeks (assumed upper bound)")
+    put(ab, "B25", 2, "input", "0")
+    put(ab, "A26", "Similarity of tickets from the same employee (ICC), low · high")
+    put(ab, "B26", 0.05, "input", "0.00")
+    put(ab, "C26", 0.2, "input", "0.00")
+    put(ab, "A27", "Design effect at the high ICC = 1 + (tickets - 1) × ICC")
+    put(ab, "B27", "=1+(B25-1)*C26", "formula", "0.00")
+    for col, h in zip("ABCDE", ["Variability (CV)", "n per arm", "n with design effect", "Weeks: VPN", "Weeks: Laptop"]):
+        put(ab, f"{col}28", h, "head")
+    for i, cv in enumerate([1.0, 1.5, 2.0]):
+        r = 29 + i
+        put(ab, f"A{r}", cv, "input", "0.0")
+        put(ab, f"B{r}", f"=ROUNDUP(2*($B$8+$B$9)^2*A{r}^2/$B$7^2,0)", "formula", "#,##0")
+        put(ab, f"C{r}", f"=ROUNDUP(B{r}*$B$27,0)", "formula", "#,##0")
+        put(ab, f"D{r}", f"=C{r}/(Case_Data!$B$6/2)", "formula", "0.0")
+        put(ab, f"E{r}", f"=C{r}/(Case_Data!$B$7/2)", "formula", "0.0")
+    put(ab, "A33", ("Spillover: one queue rule for both groups, so the A/B measures intake, routing, fixes and approvals; queue order "
+                    "is judged before and after. Analysis can also be done per employee."), "note")
+
+
+def support_analyst(wb) -> None:
+    """'agent' means a person on the support desk: call it a support analyst everywhere."""
+    def swap(m: re.Match) -> str:
+        w = m.group(0)
+        new = "support analysts" if w.lower().endswith("s") else "support analyst"
+        return new[0].upper() + new[1:] if w[0].isupper() else new
+    for ws in wb:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and not c.value.startswith("="):
+                    c.value = re.sub(r"\b[Aa]gents?\b", swap, c.value)
+                elif isinstance(c.value, str) and c.value.startswith("=") and "agent" in c.value:
+                    c.value = re.sub(r"\b([Aa])gent\b", lambda m: "Support analyst" if m.group(1) == "A" else "support analyst", c.value)
+
+
 def main() -> None:
     wb = openpyxl.load_workbook(BOOK)
     rollout(wb)
     kpi_sheet(wb)
+    hardening(wb)
+    support_analyst(wb)
     if "KPI_Tiers" not in [wb["README"][f"A{r}"].value for r in range(12, 30)]:
         readme(wb)
     wb.save(BOOK)

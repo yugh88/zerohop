@@ -66,7 +66,7 @@ def delete(xml: str, where: str, *names: str) -> str:
 
 
 def geom(sp: str, x=None, y=None, w=None, h=None) -> str:
-    m = re.search(r'<a:off x="(\d+)" y="(\d+)"/><a:ext cx="(\d+)" cy="(\d+)"/>', sp)
+    m = re.search(r'<a:off x="(\d+)" y="(\d+)"/>\s*<a:ext cx="(\d+)" cy="(\d+)"/>', sp)
     vals = [int(v) for v in m.groups()]
     for i, v in enumerate((x, y, w, h)):
         if v is not None:

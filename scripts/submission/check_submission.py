@@ -28,15 +28,16 @@ WPM = 140
 TESTS_PASSING = 416  # Java 271 unit + 37 integration, Python 22, web 86 (run 2026-12-01)
 
 STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility", "~1 ms ", "PptxGenJS",
-         "260 automated tests", "Month 3 · pilot", "Month 3 (pilot)", "The pilot alone removes",
+         "260 automated tests", "Month 3 (pilot)", "The pilot alone removes",
          "Original plan, core levers only", "Recommended plan", "645 formulas", "Two analysts", "agent-confirmed",
-         "Committed path", "We commit to 8.8", "plan B", "Plan B"]
+         "Committed path", "We commit to 8.8", "plan B", "automated tests", "852 formulas", "Docker",
+         "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
           "Dirichlet", "min-max", "Min-max"]
 US_SPELLING = re.compile(r"\b(?:[a-z]+iz(?:e|ed|es|ing|ation|ations)|color|behavior|center|analyze|analyzed|program)\b")
 US_ALLOWED = {"size", "sized", "sizes", "sizing", "prize", "seize"}
-BODY_WORD_BUDGET = {2: 65, 3: 65, 4: 90, 5: 65, 6: 72, 7: 70}  # 6 carries the tier definition and the scale rule  # slide 4 carries two tasks (2 and 3)
+BODY_WORD_BUDGET = {2: 65, 3: 65, 4: 110, 5: 70, 6: 82, 7: 78}  # 4 carries two tasks; 6-7 carry the tier rules and plan definitions
 
 
 def slide_structure(xml: str) -> tuple[str, str, int, int]:
@@ -143,20 +144,19 @@ def main() -> int:
         ("Wave 2: capacity used", "Rollout!B81", pct(g("Rollout", "B81")), "R"),
         ("Wave 2: team-lead hours per category", "Rollout!B87", f"{g('Rollout', 'B87'):.0f} h", "DR"),
         ("Real data: tickets", "real_eval.json", f"{real['dataset']['tickets']:,}", "DR"),
-        ("Real data: holdout accuracy", "real_eval.json", floor1(ho["accuracy"]), "DR"),
+        ("Real data: holdout accuracy", "real_eval.json", floor1(ho["accuracy"]), "R"),
         ("Real data: 5-fold accuracy", "real_eval.json", floor1(cv["accuracy"]["mean"]), "R"),
-        ("Real data: holdout macro-F1", "real_eval.json", floor1(ho["macro_f1"]), "DR"),
+        ("Real data: holdout macro-F1", "real_eval.json", floor1(ho["macro_f1"]), "R"),
         ("Real data: ECE before → after", "real_eval.json", f"{floor1(ho['ece_before_temperature'])} → {floor1(ho['ece_after_temperature'])}", "R"),
         ("Real data: auto-routed share", "real_eval.json", floor1(ho["auto_route_share"]), "DR"),
         ("Real data: auto-route precision", "real_eval.json", floor1(ho["auto_route_precision"]), "DR"),
-        ("Automated tests passing", "mvn verify + pytest + vitest", f"{TESTS_PASSING} automated tests", "DR"),
-        ("Workbook formulas", "workbook", f"{n_formulas} formulas", "R"),
+        ("Prototype, one line", "brief", "working prototype of the flow exists", "DR"),
         # three tiers for the company mean, plan D, floor
         ("Commitment: under 10 h by month 6", "brief target", "under 10 h by month 6", "D"),
         ("Commitment in the report", "brief target", "below 10 h by month 6", "R"),
         ("Plan C month 6, likely", "KPI_Tiers!B78", f"likely {g('KPI_Tiers', 'B78'):.1f} h", "DR"),
         ("Expected: month 9, P50", "KPI_Tiers!B79", f"{g('KPI_Tiers', 'B79'):.1f} h", "DR"),
-        ("Stretch: month 9, P10", "KPI_Tiers!B80", f"{g('KPI_Tiers', 'B80'):.1f} h", "DR"),
+        ("Best realistic: month 9, P10", "KPI_Tiers!B80", f"{g('KPI_Tiers', 'B80'):.1f} h", "R"),
         ("Plan D, month 6", "Rollout!J102", g("Rollout", "J102"), "R"),
         ("Floor, P50", "KPI_Tiers!B82", f"{g('KPI_Tiers', 'B82'):.1f} h", "DR"),
         ("Floor, P10–P90", "plan_18h.json floor", f"{floor['p10']:.1f}–{floor['p90']:.1f}", "R"),
@@ -173,12 +173,34 @@ def main() -> int:
         ("M3 questions, at most", "KPI_Tiers!B43", f"{pct(g('KPI_Tiers', 'B43'))} of tickets", "R"),
         ("M4 tiers (appendix)", "KPI_Tiers!B54:D54",
          f"Likely −{pct(g('KPI_Tiers', 'C54'))}, best realistic −{pct(g('KPI_Tiers', 'D54'))}, low end −{pct(g('KPI_Tiers', 'B54'))}", "R"),
-        ("M4 on slide 6 and report table", "plain words", "large drop expected (model; measured week 1)", "S6R"),
+        ("M4 on slide 6 and report table", "plain words", "large drop expected (model; baseline measured in week 1)", "S6R"),
         ("M5 model today", "KPI_Tiers!B61", f"≈ {g('KPI_Tiers', 'B61'):.1f} h", "DR"),
         ("M5 reduction, low end", "KPI_Tiers!B62", f"low end (−{pct(g('KPI_Tiers', 'B62'))})", "R"),
         ("M5 P(no-agent ≥ 20%)", "KPI_Tiers!C66", f"{pct(g('KPI_Tiers', 'C66'))} of simulations", "R"),
         ("M6 minimum detectable effect", "KPI_Tiers!B72:B73", f"{g('KPI_Tiers', 'B73'):.2f} with {g('KPI_Tiers', 'B72'):,.0f} responses", "R"),
     ]
+    lev = json.loads((ROOT / "analysis/results/levers.json").read_text())
+    tiers = json.loads((ROOT / "analysis/results/kpi_tiers.json").read_text())
+    bc, sens, ab = lev["plan_b_to_c"], tiers["M2_sensitivity"], tiers["AB"]
+    shares = {k: pct(g("KPI_Tiers", f"C{r}")) for k, r in zip(["self_fix", "info", "queue", "routing", "approval"], range(99, 104))}
+    checks += [
+        ("Lever split: routing share", "KPI_Tiers!C102 (levers.json)", f"routing gives {shares['routing']}", "DR"),
+        ("Lever split: self-fix share", "KPI_Tiers!C99", f"self-fixes ({shares['self_fix']})", "DR"),
+        ("Lever split: complete information", "KPI_Tiers!C100", f"complete information ({shares['info']})", "DR"),
+        ("Lever split: total (= Value!B6)", "KPI_Tiers!B104", f"{g('KPI_Tiers', 'B104'):,.0f} h", "DR"),
+        ("Plan B -> C saving", "Rollout!B140", f"about {round(g('Rollout', 'B140'), -2):,.0f} h a week", "R"),
+        ("Plan B -> C: Email's own tickets", "Rollout!B136", f"{round(g('Rollout', 'B136'), -2):,.0f} h on Email", "R"),
+        ("Plan B -> C: hidden email tickets", "Rollout!B139", f"{round(g('Rollout', 'B139'), -2):,.0f} h on about", "R"),
+        ("M2 breach: Laptop human rate", "KPI_Tiers!C91", f"Laptop’s 9% is breached above {pct(g('KPI_Tiers', 'C91'))}", "R"),
+        ("M2 breach: VPN human rate", "KPI_Tiers!B91", f"VPN’s 12% above {pct(g('KPI_Tiers', 'B91'))}", "R"),
+        ("M2 at 35% human rate", "KPI_Tiers!E90", pct(g("KPI_Tiers", "E90"), 1), "R"),
+        ("M3 anchor (clear categories)", "KPI_Tiers!B94:C94", f"{g('KPI_Tiers', 'B94') * 100:.0f}–{pct(g('KPI_Tiers', 'C94'))}", "DR"),
+        ("A/B: n per arm at CV 2.0", "AB_Sizing!B31", f"{g('AB_Sizing', 'B31'):,}", "R"),
+        ("A/B: worst case with design effect", "AB_Sizing!C31", f"{g('AB_Sizing', 'C31'):,} per arm", "R"),
+        ("A/B: weeks, Laptop, worst case", "AB_Sizing!E31", f"{g('AB_Sizing', 'E31'):.1f} weeks for Laptop", "R"),
+        ("Staged margin", "brief", "5 percentage points", "DR"),
+    ]
+    del bc, sens, ab
     # KPI table: every cell of KPI_Tiers!B5:E10 must appear on slide 6 and in the report
     slide6 = slides["ppt/slides/slide6.xml"]
     for r in range(5, 11):
@@ -200,9 +222,9 @@ def main() -> int:
         print(f"{what:<40} {src:<26} {val:<26} {mark(in_d):<4} {mark(in_r):<6}{'' if ok else '  <-- MISMATCH'}")
     # chart series: committed path, stretch path (plan D P10) and the floor, from plan_18h.json
     chart = charts["ppt/charts/chart2.xml"]
-    d11 = plans["D"]["v1_1"]
+    plans["D"]["v1_1"]
     series = [f"{c11[0]['p50']:.1f}", f"{c11[1]['p50']:.1f}", f"{c11[2]['p50']:.1f}", f"{c11[0]['p10']:.1f}",
-              f"{d11[1]['p10']:.1f}", f"{floor['p50']:.1f}", "Plan C, likely", "Plan D, best realistic case"]
+              f"{c11[1]['p10']:.1f}", f"{c11[2]['p10']:.1f}", "Plan C, likely", "Range in 8 of 10 simulations", "Month 6 · all but Other"]
     missing = [v for v in series if v not in chart]
     print(f"{'Chart series (committed, stretch, floor)':<40} {'plan_18h.json':<26} {'all values':<26} {'yes' if not missing else 'NO'}")
     bad += bool(missing)

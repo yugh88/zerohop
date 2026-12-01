@@ -40,6 +40,18 @@ SURVEY_RESPONSE, CSAT_SD, AB_WEEKS = 0.20, 1.0, 6
 Z_ALPHA, Z_POWER = 1.959964, 0.841621
 
 
+HUMAN_SENSITIVITY = (0.08, 0.15, 0.25, 0.35)
+CLEAR_CATEGORIES = ("password_reset", "email_issue")
+AB_CV = (1.0, 1.5, 2.0)
+AB_EFFECT = 0.20
+AB_ICC = (0.05, 0.20)  # similarity of tickets from the same employee (assumed range, re-measured in week 1)
+AB_TICKETS_PER_EMPLOYEE = 2  # assumed upper bound of pilot tickets per employee in the 6 A/B weeks
+
+
+def design_effect(icc: float, m: float = AB_TICKETS_PER_EMPLOYEE) -> float:
+    return 1 + (m - 1) * icc
+
+
 def expected_misroute(auto: float, wrong_auto: float, human: float) -> float:
     """auto-routed share x its wrong-team rate + human-handled share x the human misroute rate."""
     return auto * wrong_auto + (1 - auto) * human
@@ -121,6 +133,25 @@ def main() -> None:
             "floor": plan["floor"],
         },
     }
+    # M2 sensitivity: the human misroute rate on the ~31% of tickets the model does not route alone
+    fixed = r_auto * r_wrong
+    out["M2_sensitivity"] = {
+        "human_rates": {f"{h:.0%}": expected_misroute(r_auto, r_wrong, h) for h in HUMAN_SENSITIVITY},
+        "breach_human_rate": {k: (out["M2"]["committed"][k] - fixed) / (1 - r_auto) for k in PILOT},
+        "share_not_auto": 1 - r_auto,
+    }
+    # M3 anchor: repeat contacts the desk already achieves on clear categories today
+    clear = {k: BY_KEY[k].repeat_contact_pct / 100 for k in CLEAR_CATEGORIES}
+    out["M3_anchor"] = {"clear_categories": clear, "low": min(clear.values()), "high": max(clear.values())}
+    # A/B design: sample size per arm by variability, weeks at half the volume, design effect for repeat requesters
+    ab = {}
+    for cv in AB_CV:
+        n = math.ceil(2 * (Z_ALPHA + Z_POWER) ** 2 * cv**2 / AB_EFFECT**2)
+        ab[f"{cv:.1f}"] = {"n_per_arm": n, "n_with_design_effect": math.ceil(n * design_effect(max(AB_ICC))),
+                           "weeks": {k: n * design_effect(max(AB_ICC)) / (BY_KEY[k].weekly_volume / 2) for k in PILOT}}
+    out["AB"] = {"effect": AB_EFFECT, "cv": ab, "icc_range": list(AB_ICC), "tickets_per_employee": AB_TICKETS_PER_EMPLOYEE,
+                 "design_effect_range": [design_effect(i) for i in AB_ICC],
+                 "spillover": "one queue rule for both arms; the A/B measures intake, routing, fixes and approvals"}
     (RESULTS / "kpi_tiers.json").write_text(json.dumps(out, indent=2))
     print(json.dumps({k: out[k] for k in ("M2", "M3", "M4", "M5", "M6")}, indent=1, default=float)[:4000])
 

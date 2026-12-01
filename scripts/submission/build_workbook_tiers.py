@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 BOOK = ROOT / "ZeroHop_CaseStudy1_Calculations.xlsx"
 PLAN = json.loads((ROOT / "analysis/results/plan_18h.json").read_text())
 KPI = json.loads((ROOT / "analysis/results/kpi_tiers.json").read_text())
+SELF = json.loads((ROOT / "analysis/results/selffix.json").read_text())
 
 BLUE, GREEN, NOTE, HEAD_FILL = "0000FF", "008000", "5C463A", "5C3A2B"
 YELLOW = PatternFill("solid", fgColor="FFF2CC")
@@ -271,7 +272,7 @@ def kpi_sheet(wb) -> None:
     put(ws, "D62", round(m5["fur_stretch_reduction"], 6), "script", "0%")
     put(ws, "A63", "Committed reduction (below the P10, because first-response timing is not measured yet)")
     put(ws, "B63", 0.30, "input", "0%")
-    put(ws, "A64", "Fixed with no agent, midpoints (zero-touch share)")
+    put(ws, "A64", "Fixed with no agent, midpoints (self-fix share)")
     put(ws, "B64", "=Projection!K6", "link", "0.0%")
     put(ws, "C64", "=Projection!K7", "link", "0.0%")
     put(ws, "D64", "=(B64*Case_Data!$B$6+C64*Case_Data!$B$7)/(Case_Data!$B$6+Case_Data!$B$7)", "formula", "0.0%")
@@ -476,12 +477,103 @@ def support_analyst(wb) -> None:
                     c.value = re.sub(r"\b([Aa])gent\b", lambda m: "Support analyst" if m.group(1) == "A" else "support analyst", c.value)
 
 
+def selffix(wb) -> None:
+    """Self-fix check: M1 for tickets handled by people, and the pilot with no self-fixes (analysis/selffix.py)."""
+    ws = wb["Projection"]
+    for row in ws.iter_rows(min_row=19, max_row=34):
+        for c in row:
+            c.value = None
+    put(ws, "A19", "Self-fix check: tickets handled by people, and the pilot with no self-fixes (analysis/selffix.py)", "title")
+    put(ws, "A20", ("Rule: a self-fix counts as resolved only if the employee confirms it or does not reopen within 72 h; a reopened "
+                    "self-fix counts at its full time, including the reopen."), "note")
+    for col, h in zip("ABCDEFGH", ["Pilot category", "Self-fix share z", "Self-fix time (h)", "All tickets (h)",
+                                   "Handled by people (h)", "No self-fixes (h)", "Committed: all", "Committed: by people"]):
+        put(ws, f"{col}22", h, "head")
+    keys = [("vpn_access", 6, "B86"), ("laptop_performance", 7, "C86")]
+    for i, (key, r, commit) in enumerate(keys):
+        row = 23 + i
+        put(ws, f"A{row}", f"=A{r}", "formula")
+        put(ws, f"B{row}", f"=K{r}", "formula", "0%")
+        put(ws, f"C{row}", "=Assumptions!$D$11", "link", "0.00")
+        put(ws, f"D{row}", f"=O{r}", "formula", "0.0")
+        put(ws, f"E{row}", f"=(O{r}-K{r}*Assumptions!$D$11)/(1-K{r})", "key", "0.0")
+        put(ws, f"F{row}", (f"=((1-F{r})*I{r}+F{r}*MAX(I{r}-M{r},0.5)+H{r}*Assumptions!$D$5)"
+                            "*(1-Assumptions!$D$13*Assumptions!$D$14)"), "key", "0.0")
+        put(ws, f"G{row}", f"=KPI_Tiers!{commit}", "link", "0")
+        put(ws, f"H{row}", SELF[key]["committed_people_h"], "script", "0")
+    put(ws, "A25", "Midpoints. Handled by people = (all - z × self-fix time) / (1 - z). No self-fixes = the v1.1 formula with z = 0.", "note")
+    heads = ["Pilot category", "All P10", "All P50", "All P90", "People P10", "People P50", "People P90",
+             "No self-fix P10", "No self-fix P50", "No self-fix P90", "Share ≤ committed: by people"]
+    for col, h in zip("ABCDEFGHIJK", heads):
+        put(ws, f"{col}27", h, "head")
+    for i, (key, r, _) in enumerate(keys):
+        row = 28 + i
+        o = SELF[key]
+        put(ws, f"A{row}", f"=A{r}", "formula")
+        vals = [o["all"][q] for q in ("p10", "p50", "p90")] + [o["people"][q] for q in ("p10", "p50", "p90")] + \
+               [o["no_self"][q] for q in ("p10", "p50", "p90")]
+        for col, v in zip("BCDEFGHIJ", vals):
+            put(ws, f"{col}{row}", round(v, 4), "script", "0.0")
+        put(ws, f"K{row}", round(o["share_people_meets_guard"], 4), "script", "0.0%")
+    put(ws, "A31", ("Monte Carlo, 20,000 runs, same ranges as rows 16-17. Committed by people = P90 rounded up to a whole hour "
+                    "(the 9-in-10 rule)."), "note")
+    put(ws, "A32", ("Laptop's headline depends on self-fixes: without them laptop tickets handled by people still fall from 22 h to "
+                    "about 15.5 h (-30%), above the all-ticket 13 h, so the people-handled commitment is 17 h. VPN: 20 h to about 10.3 h."),
+        "note")
+    k = wb["KPI_Tiers"]
+    put(k, "C5", '="≤ "&TEXT(B86,"0")&" h · ≤ "&TEXT(C86,"0")&" h; by people ≤ "&TEXT(Projection!H23,"0")&" h · ≤ "'
+                 '&TEXT(Projection!H24,"0")&" h"', "formula")
+    put(k, "D5", '=TEXT(Projection!G16,"0.0")&" h · "&TEXT(Projection!G17,"0.0")&" h; by people "&TEXT(Projection!F28,"0.0")'
+                 '&" h · "&TEXT(Projection!F29,"0.0")&" h"', "formula")
+    put(k, "E5", '=TEXT(Projection!F16,"0.0")&" h · "&TEXT(Projection!F17,"0.0")&" h; by people "&TEXT(Projection!E28,"0.0")'
+                 '&" h · "&TEXT(Projection!E29,"0.0")&" h"', "formula")
+
+
+def payback(wb) -> None:
+    """Pilot cost in person-weeks against the re-triage effort it frees (no money figures)."""
+    ws = wb["Value"]
+    for row in ws.iter_rows(min_row=15, max_row=24):
+        for c in row:
+            c.value = None
+    put(ws, "A15", "Pilot cost and payback (effort only; no money figures)", "title")
+    rows = [
+        ("Pilot team (people)", 3, "input", "0"),
+        ("Pilot length (weeks)", 12, "input", "0"),
+        ("Pilot cost (person-weeks)", "=B16*B17", "formula", "0"),
+        ("Support analyst minutes per re-triage, low · high (assumption)", 10, "input", "0"),
+        ("Support analyst FTE freed, low · high (re-triage only)", "=B9*B19/60/B12", "formula", "0.0"),
+        ("Payback after full switch-on (weeks), fast · slow", "=B18/C20", "key", "0"),
+    ]
+    for i, (lab, v, kind, fmt) in enumerate(rows):
+        put(ws, f"A{16 + i}", lab)
+        put(ws, f"B{16 + i}", v, kind, fmt)
+    put(ws, "C19", 20, "input", "0")
+    put(ws, "C20", "=B9*C19/60/B12", "formula", "0.0")
+    put(ws, "C21", "=B18/B20", "key", "0")
+    put(ws, "A22", ("Counts re-triage effort only. Employee waiting time, hands-on time saved by self-fixes and complete tickets, "
+                    "and platform costs are left out."), "note")
+
+
+def self_fix_words(wb) -> None:
+    """'zero-touch' -> 'self-fix' in every text cell (formulas untouched)."""
+    swaps = [("Zero-touch", "Self-fix"), ("zero-touch", "self-fix"), ("zero_touch_h", "self_fix_h")]
+    for ws in wb:
+        for row in ws.iter_rows():
+            for c in row:
+                if isinstance(c.value, str) and not c.value.startswith("="):
+                    for a, b in swaps:
+                        c.value = c.value.replace(a, b)
+
+
 def main() -> None:
     wb = openpyxl.load_workbook(BOOK)
     rollout(wb)
     kpi_sheet(wb)
     hardening(wb)
+    selffix(wb)
+    payback(wb)
     support_analyst(wb)
+    self_fix_words(wb)
     if "KPI_Tiers" not in [wb["README"][f"A{r}"].value for r in range(12, 30)]:
         readme(wb)
     wb.save(BOOK)

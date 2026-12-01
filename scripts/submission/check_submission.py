@@ -31,13 +31,14 @@ STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility"
          "260 automated tests", "Month 3 (pilot)", "The pilot alone removes",
          "Original plan, core levers only", "Recommended plan", "645 formulas", "Two analysts", "agent-confirmed",
          "Committed path", "We commit to 8.8", "plan B", "automated tests", "852 formulas", "Docker",
-         "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it"]
+         "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it",
+         "zero-touch", "Zero-touch"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
           "Dirichlet", "min-max", "Min-max"]
 US_SPELLING = re.compile(r"\b(?:[a-z]+iz(?:e|ed|es|ing|ation|ations)|color|behavior|center|analyze|analyzed|program)\b")
 US_ALLOWED = {"size", "sized", "sizes", "sizing", "prize", "seize"}
-BODY_WORD_BUDGET = {2: 65, 3: 65, 4: 110, 5: 70, 6: 82, 7: 78}  # 4 carries two tasks; 6-7 carry the tier rules and plan definitions
+BODY_WORD_BUDGET = {2: 65, 3: 65, 4: 140, 5: 95, 6: 82, 7: 90}  # 4: two tasks + what each step reveals; 5: rule + reasons
 
 
 def slide_structure(xml: str) -> tuple[str, str, int, int]:
@@ -185,8 +186,8 @@ def main() -> int:
     shares = {k: pct(g("KPI_Tiers", f"C{r}")) for k, r in zip(["self_fix", "info", "queue", "routing", "approval"], range(99, 104))}
     checks += [
         ("Lever split: routing share", "KPI_Tiers!C102 (levers.json)", f"routing gives {shares['routing']}", "DR"),
-        ("Lever split: self-fix share", "KPI_Tiers!C99", f"self-fixes ({shares['self_fix']})", "DR"),
-        ("Lever split: complete information", "KPI_Tiers!C100", f"complete information ({shares['info']})", "DR"),
+        ("Lever split: self-fix share", "KPI_Tiers!C99", f"self-fixes ({shares['self_fix']})", "R"),
+        ("Lever split: complete information", "KPI_Tiers!C100", f"complete information ({shares['info']})", "R"),
         ("Lever split: total (= Value!B6)", "KPI_Tiers!B104", f"{g('KPI_Tiers', 'B104'):,.0f} h", "DR"),
         ("Plan B -> C saving", "Rollout!B140", f"about {round(g('Rollout', 'B140'), -2):,.0f} h a week", "R"),
         ("Plan B -> C: Email's own tickets", "Rollout!B136", f"{round(g('Rollout', 'B136'), -2):,.0f} h on Email", "R"),
@@ -200,6 +201,53 @@ def main() -> int:
         ("A/B: weeks, Laptop, worst case", "AB_Sizing!E31", f"{g('AB_Sizing', 'E31'):.1f} weeks for Laptop", "R"),
         ("Staged margin", "brief", "5 percentage points", "DR"),
     ]
+    # self-fix check (Projection rows 23-29) and payback (Value rows 16-21)
+    selff = json.loads((ROOT / "analysis/results/selffix.json").read_text())
+    for cat, r, row in (("VPN", 23, 28), ("Laptop", 24, 29)):
+        rng = lambda c0, c1, c2, row=row: f"{g('Projection', f'{c1}{row}'):.1f} h ({g('Projection', f'{c0}{row}'):.1f}–{g('Projection', f'{c2}{row}'):.1f})"
+        checks += [
+            (f"Self-fix: by people, {cat}", f"Projection!E{row}:G{row}", rng("E", "F", "G"), "R"),
+            (f"Self-fix: none at all, {cat}", f"Projection!H{row}:J{row}", rng("H", "I", "J"), "R"),
+            (f"Self-fix: midpoint = MC, {cat}", f"Projection!E{r}", f"{g('Projection', f'E{r}'):.1f}", "R"),
+        ]
+        key = "vpn_access" if cat == "VPN" else "laptop_performance"
+        if abs(g("Projection", f"F{row}") - selff[key]["people"]["p50"]) > 1e-3:
+            checks.append((f"Self-fix json vs workbook, {cat}", "selffix.json", "out of sync", "R"))
+    gv, gl = g("Projection", "H23"), g("Projection", "H24")
+    checks += [
+        ("Self-fix: people-handled commitment", "Projection!H23:H24", f"≤ {gv:.0f} h · ≤ {gl:.0f} h", "DR"),
+        ("Self-fix: commitment holds", "Projection!K28:K29", f"holds in {pct(g('Projection', 'K28'))} and {pct(g('Projection', 'K29'))}", "R"),
+        ("Self-fix: laptop by people (notes)", "Projection!F29", f"22 to about {g('Projection', 'F29'):.1f} hours", "D"),
+        ("Self-fix: laptop cut", "Projection!F29", f"laptop, −{pct(1 - g('Projection', 'F29') / 22)}", "R"),
+        ("Self-fix: 72 h rule", "brief", "does not reopen within 72 h", "R"),
+        ("Pilot cost", "Value!B18", f"{g('Value', 'B18'):.0f} person-weeks", "R"),
+        ("FTE freed range", "Value!B20:C20", f"{g('Value', 'B20'):.1f}–{g('Value', 'C20'):.1f} support analyst FTE", "R"),
+        ("Payback weeks", "Value!B21:C21", f"about {g('Value', 'B21'):.0f}–{g('Value', 'C21'):.0f} weeks", "R"),
+        ("Q&A: self-fixes", "brief", "Aren’t self-fixes just lowering the average?", "R"),
+        ("Q&A: cost and payback", "brief", "What does the pilot cost, and when does it pay back?", "R"),
+        ("Q&A: ownership", "brief", "Who owns this after the pilot?", "R"),
+        ("Q&A: rubber stamp", "brief", "Isn’t one-click approval a rubber stamp?", "R"),
+        ("Q&A: two problems", "brief", "What if a ticket describes two problems?", "R"),
+        ("Slide 5 decision rule", "brief", "Automate only if it can be undone, is measured, and isn’t an access decision.", "D"),
+        ("Slide 7 pilot-choice trade-off", "brief", "Chose VPN + laptop over ‘Other’: fewer hours, but routable and testable", "D"),
+        ("Slide 4 discovery reveals", "brief", "→ where hand-offs happen", "D"),
+    ]
+    lever_chart = charts.get("ppt/charts/chart3.xml", "")
+    lev_shares = json.loads((ROOT / "analysis/results/levers.json").read_text())["shapley_share"]
+    missing_lev = [k for k, v in lev_shares.items() if f"{v:.4f}" not in lever_chart]
+    for k in ("self_fix", "info", "queue", "routing", "approval"):
+        if abs(lev_shares[k] - g("KPI_Tiers", f"C{99 + ['self_fix', 'info', 'queue', 'routing', 'approval'].index(k)}")) > 1e-3:
+            missing_lev.append(k + " (workbook)")
+    checks.append(("Slide 4 lever chart = levers.json", "chart3 numCache", "ok" if not missing_lev else "MISSING", "X"))
+    if missing_lev:
+        print("lever chart missing:", missing_lev)
+    hidden_m4 = re.search(r'<a:tc hMerge="1">(?:(?!</a:tc>).)*<a:t>[^<]+</a:t>', zipfile.ZipFile(DECK).read("ppt/slides/slide6.xml").decode(), re.DOTALL)
+    if hidden_m4:
+        checks.append(("Slide 6: no hidden text in merged cells", "slide6.xml", "HIDDEN TEXT", "X"))
+    zero = [f"{ws.title}!{c.coordinate}" for ws in wv for row in ws.iter_rows() for c in row
+            if isinstance(c.value, str) and "zero-touch" in c.value.lower()]
+    if zero:
+        checks.append(("Workbook: no 'zero-touch'", ", ".join(zero[:3]), "STALE", "X"))
     del bc, sens, ab
     # KPI table: every cell of KPI_Tiers!B5:E10 must appear on slide 6 and in the report
     slide6 = slides["ppt/slides/slide6.xml"]
@@ -214,6 +262,11 @@ def main() -> int:
     bad = 0
     print(f"{'Check':<40} {'Source':<26} {'Value':<26} Deck Report")
     for what, src, val, where in checks:
+        if where == "X":  # computed pass/fail check
+            ok = val == "ok"
+            bad += not ok
+            print(f"{what:<40} {src:<26} {val:<26} {'yes' if ok else 'NO':<4} {'-':<6}{'' if ok else '  <-- MISMATCH'}")
+            continue
         in_d = (val in slide6 if where.startswith("S6") else val in deck) if ("D" in where or "S6" in where) else None
         in_r = val in report if "R" in where else None
         ok = in_d is not False and in_r is not False

@@ -232,6 +232,37 @@ def main() -> int:
         ("Slide 7 pilot-choice trade-off", "brief", "Chose VPN + laptop over ‘Other’: fewer hours, but routable and testable", "D"),
         ("Slide 4 discovery reveals", "brief", "→ where hand-offs happen", "D"),
     ]
+    # v1.2: basis column (why each range), problem-first cover
+    ana = json.loads((ROOT / "analysis/results/analysis.json").read_text())
+    swing = {t["assumption"]: t["swing"] for t in ana["tornado"] if "assumption" in t}
+    ev_cut = 1 - g("KPI_Tiers", "C26") / g("Evidence", "B11")  # synthetic misroute cut, pilot scope
+    q_lo, q_hi = math.floor(-g("Evidence", "F37") * 100), round(-g("Evidence", "F33") * 100)
+    checks += [
+        ("Cover leads with the problem", "brief", "A quarter of employee tickets reach the wrong team first", "D"),
+        ("Cover: ZeroHop is the name", "brief", "A 12-week pilot to fix that for VPN access and laptop performance, called ZeroHop", "D"),
+        ("A1 basis column", "brief", "Basis (why this range)", "R"),
+        ("Slide 8 basis column", "brief", "Share judgement; cut simulated", "D"),
+        ("Basis: table slope per misroute", "Baseline!B27 × 100", f"about {g('Baseline', 'B27') * 100:.0f} h", "R"),
+        ("Basis: least sensitive (hand-off)", "analysis.json tornado", f"moves the result least ({swing['handoff_penalty_h']:.1f} h)", "R"),
+        ("Basis: most sensitive (info)", "analysis.json tornado", f"moves the result most ({swing['info_completeness_gain']:.1f} h)", "R"),
+        ("Basis: model's synthetic misroute cut", "1 − KPI_Tiers!C26 ÷ Evidence!B11", f"about {ev_cut:.0%}", "R"),
+        ("Basis: model's synthetic misroute cut (slide 8)", "same", f"model ~{ev_cut:.0%}", "D"),
+        ("Basis: 'Other' caught on synthetic", "Evidence!B14", f"synthetic tickets ({pct(g('Evidence', 'B14'), 1)})", "R"),
+        ("Basis: queue simulation wait cut", "Evidence!F33:F37", f"wait −{q_lo}% to −{q_hi}% by load", "R"),
+        ("Basis: human misroute low = Password reset", "KPI_Tiers!B14 = Case_Data!C5",
+         f"Password reset’s {pct(g('KPI_Tiers', 'B14'))} (lowest)", "R"),
+        ("Basis: human misroute high = Email/Travel midpoint", "KPI_Tiers!B15",
+         f"midway between Email {pct(g('Case_Data', 'C11'))} and Travel {pct(g('Case_Data', 'C9'))}", "R"),
+    ]
+    a_ws = wv["Assumptions"]
+    basis_ok = (a_ws["F4"].value == "Basis (why this range)"
+                and all(a_ws[f"F{r}"].value for r in [*range(5, 27), 28, 29])
+                and abs(g("KPI_Tiers", "B14") - g("Case_Data", "C5")) < 1e-9
+                and abs(g("KPI_Tiers", "B15") - (g("Case_Data", "C11") + g("Case_Data", "C9")) / 2) < 1e-9
+                and (a_ws["B28"].value, a_ws["C28"].value) == (min(g("Scoring", f"H{r}") for r in range(5, 13)),
+                                                               max(g("Scoring", f"H{r}") for r in range(5, 13)))
+                and (a_ws["B29"].value, a_ws["C29"].value) == (g("KPI_Tiers", "B14"), g("KPI_Tiers", "B15")))
+    checks.append(("Workbook: basis for every assumption", "Assumptions!F4:F29", "ok" if basis_ok else "MISSING", "X"))
     lever_chart = charts.get("ppt/charts/chart3.xml", "")
     lev_shares = json.loads((ROOT / "analysis/results/levers.json").read_text())["shapley_share"]
     missing_lev = [k for k, v in lev_shares.items() if f"{v:.4f}" not in lever_chart]

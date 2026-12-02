@@ -1,0 +1,8 @@
+# Separate from ml-service: these are for the DeBERTa experiment only (python3.12, --system-site-packages venv .venv-dl)
+torch>=2.4
+transformers>=4.46,<5   # 5.x cannot load the DeBERTa-v3 sentencepiece tokenizer without tiktoken
+sentencepiece
+protobuf>=7,<8
+scikit-learn
+numpy
+scipy

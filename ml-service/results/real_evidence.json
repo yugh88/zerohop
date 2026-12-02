@@ -1,0 +1,1502 @@
+{
+  "datasets": {
+    "kaggle": {
+      "name": "IT Service Ticket Classification Dataset (Adison Goh, Kaggle)",
+      "url": "https://www.kaggle.com/datasets/adisongoh/it-service-ticket-classification-dataset",
+      "licence": "CC0: Public Domain",
+      "tickets": 47837,
+      "labels": 8,
+      "provenance": "not stated by the publisher; text reads as real anonymised tickets (judgement)",
+      "sha256": "044fdace33fa564e1e60453f2941dafc95539c99878b0d32746950394b9dd4d4"
+    },
+    "zenodo": {
+      "name": "Classification of IT Support Tickets (L. S. B. Pereira, IFSC; Zenodo)",
+      "url": "https://doi.org/10.5281/zenodo.7648117",
+      "licence": "CC BY 4.0",
+      "tickets": 2229,
+      "labels": 7,
+      "provenance": "real tickets from an IT support company in Brazil; labelled by three support professionals"
+    }
+  },
+  "protocol": "5-fold stratified out-of-fold (seed 7); inside each fold an 85/15 fit/calibration split; production hyper-parameters; keyword rules learned on the same training folds",
+  "pilot_filter": {
+    "matched": 742,
+    "vpn_remote_access": 81,
+    "laptop_performance": 661,
+    "share_of_dataset": 0.0155,
+    "sample_file": "ml-service/results/pilot_filter_sample.md",
+    "strict_filter_matched": 256
+  },
+  "kaggle": {
+    "all_tickets": {
+      "tickets": 47837,
+      "labels": {
+        "Hardware": 13617,
+        "HR Support": 10915,
+        "Access": 7125,
+        "Miscellaneous": 7060,
+        "Storage": 2777,
+        "Purchase": 2464,
+        "Internal Project": 2119,
+        "Administrative rights": 1760
+      },
+      "model": {
+        "accuracy": 0.8648,
+        "accuracy_95ci": [
+          0.8617,
+          0.8678
+        ],
+        "auto_route_share": 0.6551,
+        "auto_route_precision": 0.9666,
+        "auto_route_precision_95ci": [
+          0.9645,
+          0.9685
+        ],
+        "ece": 0.0176,
+        "per_class_recall": {
+          "Access": 0.8925,
+          "Administrative rights": 0.821,
+          "HR Support": 0.8522,
+          "Hardware": 0.8461,
+          "Internal Project": 0.8905,
+          "Miscellaneous": 0.8588,
+          "Purchase": 0.9115,
+          "Storage": 0.9172
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.582,
+        "fires_share": 0.5736,
+        "precision_when_fires": 0.7503,
+        "at_model_coverage": {
+          "routed_alone_share": 0.5736,
+          "precision_routed_alone": 0.7503
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.1773,
+          "model_better_than_coverage_matched_rules_pp": 12.78,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            12.47,
+            13.07
+          ],
+          "model": 0.0495,
+          "keyword_rules": 0.1773,
+          "model_better_by_pp": 12.78,
+          "model_better_by_pp_95ci": [
+            12.48,
+            13.1
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.1923,
+          "model_better_than_coverage_matched_rules_pp": 13.07,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            12.79,
+            13.37
+          ],
+          "model": 0.0616,
+          "keyword_rules": 0.1923,
+          "model_better_by_pp": 13.07,
+          "model_better_by_pp_95ci": [
+            12.76,
+            13.36
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.2072,
+          "model_better_than_coverage_matched_rules_pp": 13.36,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            13.06,
+            13.66
+          ],
+          "model": 0.0736,
+          "keyword_rules": 0.2072,
+          "model_better_by_pp": 13.36,
+          "model_better_by_pp_95ci": [
+            13.08,
+            13.62
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 28.28
+    },
+    "pilot_type_tickets": {
+      "tickets": 742,
+      "labels": {
+        "Hardware": 541,
+        "Administrative rights": 120,
+        "Access": 31,
+        "Miscellaneous": 23,
+        "Purchase": 11,
+        "HR Support": 10,
+        "Storage": 6
+      },
+      "model": {
+        "accuracy": 0.8895,
+        "accuracy_95ci": [
+          0.8649,
+          0.9101
+        ],
+        "auto_route_share": 0.7305,
+        "auto_route_precision": 0.9742,
+        "auto_route_precision_95ci": [
+          0.9571,
+          0.9846
+        ],
+        "ece": 0.0288,
+        "per_class_recall": {
+          "Access": 0.5806,
+          "Administrative rights": 0.8583,
+          "HR Support": 0.3,
+          "Hardware": 0.9261,
+          "Miscellaneous": 0.8696,
+          "Purchase": 0.8182,
+          "Storage": 1.0
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.7332,
+        "fires_share": 0.8059,
+        "precision_when_fires": 0.6957,
+        "at_model_coverage": {
+          "routed_alone_share": 0.7305,
+          "precision_routed_alone": 0.7048
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.2372,
+          "model_better_than_coverage_matched_rules_pp": 19.68,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            16.84,
+            22.43
+          ],
+          "model": 0.0404,
+          "keyword_rules": 0.2608,
+          "model_better_by_pp": 22.04,
+          "model_better_by_pp_95ci": [
+            19.21,
+            25.01
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.2466,
+          "model_better_than_coverage_matched_rules_pp": 19.68,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            17.04,
+            22.46
+          ],
+          "model": 0.0499,
+          "keyword_rules": 0.2676,
+          "model_better_by_pp": 21.77,
+          "model_better_by_pp_95ci": [
+            19.15,
+            24.88
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.2561,
+          "model_better_than_coverage_matched_rules_pp": 19.68,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            17.21,
+            22.4
+          ],
+          "model": 0.0593,
+          "keyword_rules": 0.2744,
+          "model_better_by_pp": 21.51,
+          "model_better_by_pp_95ci": [
+            18.58,
+            24.16
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 15.63
+    },
+    "vpn_remote_access": {
+      "tickets": 81,
+      "labels": {
+        "Hardware": 71,
+        "Access": 5,
+        "Storage": 2,
+        "HR Support": 1,
+        "Administrative rights": 1,
+        "Miscellaneous": 1
+      },
+      "model": {
+        "accuracy": 0.9383,
+        "accuracy_95ci": [
+          0.8635,
+          0.9733
+        ],
+        "auto_route_share": 0.7407,
+        "auto_route_precision": 1.0,
+        "auto_route_precision_95ci": [
+          0.9398,
+          1.0
+        ],
+        "ece": 0.0356,
+        "per_class_recall": {
+          "Access": 0.6,
+          "Administrative rights": 1.0,
+          "HR Support": 0.0,
+          "Hardware": 0.9718,
+          "Miscellaneous": 1.0,
+          "Storage": 1.0
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.8272,
+        "fires_share": 0.716,
+        "precision_when_fires": 0.8103,
+        "at_model_coverage": {
+          "routed_alone_share": 0.716,
+          "precision_routed_alone": 0.8103
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.1585,
+          "model_better_than_coverage_matched_rules_pp": 13.78,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            6.77,
+            21.83
+          ],
+          "model": 0.0207,
+          "keyword_rules": 0.1585,
+          "model_better_by_pp": 13.78,
+          "model_better_by_pp_95ci": [
+            6.76,
+            21.19
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.1685,
+          "model_better_than_coverage_matched_rules_pp": 13.86,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            7.4,
+            21.13
+          ],
+          "model": 0.0298,
+          "keyword_rules": 0.1685,
+          "model_better_by_pp": 13.86,
+          "model_better_by_pp_95ci": [
+            7.31,
+            21.51
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.1784,
+          "model_better_than_coverage_matched_rules_pp": 13.95,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            7.28,
+            20.81
+          ],
+          "model": 0.0389,
+          "keyword_rules": 0.1784,
+          "model_better_by_pp": 13.95,
+          "model_better_by_pp_95ci": [
+            7.04,
+            21.48
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 11.11
+    },
+    "laptop_performance": {
+      "tickets": 661,
+      "labels": {
+        "Hardware": 470,
+        "Administrative rights": 119,
+        "Access": 26,
+        "Miscellaneous": 22,
+        "Purchase": 11,
+        "HR Support": 9,
+        "Storage": 4
+      },
+      "model": {
+        "accuracy": 0.8835,
+        "accuracy_95ci": [
+          0.8568,
+          0.9058
+        ],
+        "auto_route_share": 0.7292,
+        "auto_route_precision": 0.971,
+        "auto_route_precision_95ci": [
+          0.9518,
+          0.9826
+        ],
+        "ece": 0.0325,
+        "per_class_recall": {
+          "Access": 0.5769,
+          "Administrative rights": 0.8571,
+          "HR Support": 0.3333,
+          "Hardware": 0.9191,
+          "Miscellaneous": 0.8636,
+          "Purchase": 0.8182,
+          "Storage": 1.0
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.7216,
+        "fires_share": 0.8169,
+        "precision_when_fires": 0.6833,
+        "at_model_coverage": {
+          "routed_alone_share": 0.7292,
+          "precision_routed_alone": 0.6929
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.2456,
+          "model_better_than_coverage_matched_rules_pp": 20.27,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            17.23,
+            23.17
+          ],
+          "model": 0.0428,
+          "keyword_rules": 0.2733,
+          "model_better_by_pp": 23.05,
+          "model_better_by_pp_95ci": [
+            20.15,
+            26.17
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.255,
+          "model_better_than_coverage_matched_rules_pp": 20.27,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            17.14,
+            23.47
+          ],
+          "model": 0.0523,
+          "keyword_rules": 0.2798,
+          "model_better_by_pp": 22.74,
+          "model_better_by_pp_95ci": [
+            19.51,
+            25.8
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.2645,
+          "model_better_than_coverage_matched_rules_pp": 20.27,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            17.28,
+            23.29
+          ],
+          "model": 0.0618,
+          "keyword_rules": 0.2862,
+          "model_better_by_pp": 22.44,
+          "model_better_by_pp_95ci": [
+            19.52,
+            25.42
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 16.19
+    },
+    "pilot_type_tickets_strict_filter": {
+      "tickets": 256,
+      "labels": {
+        "Hardware": 234,
+        "Administrative rights": 6,
+        "HR Support": 4,
+        "Purchase": 4,
+        "Miscellaneous": 4,
+        "Access": 4
+      },
+      "model": {
+        "accuracy": 0.918,
+        "accuracy_95ci": [
+          0.8779,
+          0.9457
+        ],
+        "auto_route_share": 0.8008,
+        "auto_route_precision": 0.9902,
+        "auto_route_precision_95ci": [
+          0.9651,
+          0.9973
+        ],
+        "ece": 0.032,
+        "per_class_recall": {
+          "Access": 0.5,
+          "Administrative rights": 0.5,
+          "HR Support": 0.0,
+          "Hardware": 0.953,
+          "Miscellaneous": 0.75,
+          "Purchase": 1.0
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.8086,
+        "fires_share": 0.8711,
+        "precision_when_fires": 0.7892,
+        "at_model_coverage": {
+          "routed_alone_share": 0.8008,
+          "precision_routed_alone": 0.8
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.1761,
+          "model_better_than_coverage_matched_rules_pp": 15.23,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            11.22,
+            19.39
+          ],
+          "model": 0.0238,
+          "keyword_rules": 0.1939,
+          "model_better_by_pp": 17.02,
+          "model_better_by_pp_95ci": [
+            12.56,
+            21.83
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.1831,
+          "model_better_than_coverage_matched_rules_pp": 15.23,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            10.43,
+            19.79
+          ],
+          "model": 0.0307,
+          "keyword_rules": 0.1984,
+          "model_better_by_pp": 16.77,
+          "model_better_by_pp_95ci": [
+            12.26,
+            21.82
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.19,
+          "model_better_than_coverage_matched_rules_pp": 15.23,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            11.11,
+            19.71
+          ],
+          "model": 0.0377,
+          "keyword_rules": 0.2029,
+          "model_better_by_pp": 16.52,
+          "model_better_by_pp_95ci": [
+            12.3,
+            21.43
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 10.94
+    }
+  },
+  "zenodo": {
+    "publisher_split": {
+      "train": 1572,
+      "test": 657,
+      "accuracy": 0.8174,
+      "accuracy_95ci": [
+        0.786,
+        0.845
+      ],
+      "auto_route_share": 0.3973,
+      "auto_route_precision": 0.9923,
+      "ece": 0.0467,
+      "publisher_reported_accuracy": 0.79
+    },
+    "out_of_fold_5": {
+      "tickets": 2229,
+      "labels": {
+        "Support general": 762,
+        "Fileservice": 684,
+        "Software": 222,
+        "O365": 219,
+        "Active Directory": 133,
+        "Computer-Services": 106,
+        "EOL": 103
+      },
+      "model": {
+        "accuracy": 0.852,
+        "accuracy_95ci": [
+          0.8366,
+          0.8661
+        ],
+        "auto_route_share": 0.4329,
+        "auto_route_precision": 0.9959,
+        "auto_route_precision_95ci": [
+          0.9894,
+          0.9984
+        ],
+        "ece": 0.0212,
+        "per_class_recall": {
+          "Active Directory": 0.6316,
+          "Computer-Services": 0.8679,
+          "EOL": 1.0,
+          "Fileservice": 0.9342,
+          "O365": 0.7808,
+          "Software": 0.7793,
+          "Support general": 0.836
+        }
+      },
+      "keyword_rules": {
+        "accuracy_forced": 0.6581,
+        "fires_share": 0.6878,
+        "precision_when_fires": 0.8121,
+        "at_model_coverage": {
+          "routed_alone_share": 0.4329,
+          "precision_routed_alone": 0.9772
+        }
+      },
+      "wrong_team": {
+        "human_0.08": {
+          "keyword_rules_at_model_coverage": 0.0552,
+          "model_better_than_coverage_matched_rules_pp": 0.81,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            0.39,
+            1.24
+          ],
+          "model": 0.0472,
+          "keyword_rules": 0.1542,
+          "model_better_by_pp": 10.7,
+          "model_better_by_pp_95ci": [
+            9.45,
+            12.03
+          ]
+        },
+        "human_0.115": {
+          "keyword_rules_at_model_coverage": 0.0751,
+          "model_better_than_coverage_matched_rules_pp": 0.81,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            0.39,
+            1.25
+          ],
+          "model": 0.067,
+          "keyword_rules": 0.1651,
+          "model_better_by_pp": 9.81,
+          "model_better_by_pp_95ci": [
+            8.58,
+            11.18
+          ]
+        },
+        "human_0.15": {
+          "keyword_rules_at_model_coverage": 0.0949,
+          "model_better_than_coverage_matched_rules_pp": 0.81,
+          "model_better_than_coverage_matched_rules_pp_95ci": [
+            0.39,
+            1.27
+          ],
+          "model": 0.0869,
+          "keyword_rules": 0.176,
+          "model_better_by_pp": 8.92,
+          "model_better_by_pp_95ci": [
+            7.63,
+            10.16
+          ]
+        }
+      },
+      "accuracy_gap_forced_pp": 19.39
+    }
+  },
+  "out_of_domain": {
+    "kaggle_to_zenodo": {
+      "tickets": 923,
+      "accuracy_all_labels": 0.7519,
+      "accuracy_all_labels_95ci": [
+        0.723,
+        0.7787
+      ],
+      "accuracy_shared_labels_only": 0.8353,
+      "auto_route_share": 0.7606,
+      "auto_route_precision": 0.8419,
+      "auto_routed_tickets": 702
+    },
+    "zenodo_to_kaggle": {
+      "tickets": 23519,
+      "accuracy_all_labels": 0.2125,
+      "accuracy_all_labels_95ci": [
+        0.2073,
+        0.2178
+      ],
+      "accuracy_shared_labels_only": 0.4331,
+      "auto_route_share": 0.0584,
+      "auto_route_precision": 0.313,
+      "auto_routed_tickets": 1374
+    },
+    "in_domain_kaggle_shared_labels": {
+      "tickets": 23519,
+      "accuracy_all_labels": 0.8685,
+      "accuracy_shared_labels_only": 0.9511,
+      "auto_route_share": 0.6568
+    },
+    "in_domain_zenodo_shared_labels": {
+      "tickets": 923,
+      "accuracy_all_labels": 0.883,
+      "accuracy_shared_labels_only": 0.9372,
+      "auto_route_share": 0.6457
+    },
+    "mapping": [
+      {
+        "kaggle": "Storage",
+        "zenodo": "Fileservice",
+        "why": "both hold requests for access to shared folders / file shares"
+      },
+      {
+        "kaggle": "Hardware",
+        "zenodo": "Computer-Services",
+        "why": "devices: computers, printers, peripherals"
+      },
+      {
+        "kaggle": "Access",
+        "zenodo": "Active Directory",
+        "why": "accounts and access rights"
+      }
+    ]
+  },
+  "keyword_rules_example_fold1": {
+    "Hardware": [
+      [
+        "speakers",
+        0.9565
+      ],
+      [
+        "speaker",
+        0.9524
+      ],
+      [
+        "sound",
+        0.9444
+      ],
+      [
+        "socket",
+        0.9344
+      ],
+      [
+        "reconnecting",
+        0.9286
+      ],
+      [
+        "bag",
+        0.9259
+      ],
+      [
+        "professionals",
+        0.9231
+      ],
+      [
+        "room",
+        0.9208
+      ],
+      [
+        "depth",
+        0.92
+      ],
+      [
+        "bytes",
+        0.92
+      ],
+      [
+        "legate",
+        0.9189
+      ],
+      [
+        "circuits",
+        0.913
+      ],
+      [
+        "boundary",
+        0.9118
+      ],
+      [
+        "borrow",
+        0.9091
+      ],
+      [
+        "stolen",
+        0.9091
+      ],
+      [
+        "downtime",
+        0.907
+      ],
+      [
+        "charger",
+        0.902
+      ],
+      [
+        "patched",
+        0.8889
+      ],
+      [
+        "calling",
+        0.8889
+      ],
+      [
+        "raiser",
+        0.8889
+      ],
+      [
+        "conference",
+        0.8865
+      ],
+      [
+        "listening",
+        0.8857
+      ],
+      [
+        "uptime",
+        0.8846
+      ],
+      [
+        "camera",
+        0.8837
+      ],
+      [
+        "connections",
+        0.8833
+      ],
+      [
+        "plugged",
+        0.88
+      ],
+      [
+        "adjustable",
+        0.878
+      ],
+      [
+        "microphone",
+        0.875
+      ],
+      [
+        "connection",
+        0.8722
+      ],
+      [
+        "danube",
+        0.8696
+      ],
+      [
+        "cipher",
+        0.8696
+      ],
+      [
+        "mobiles",
+        0.8667
+      ],
+      [
+        "rooms",
+        0.8655
+      ],
+      [
+        "dropped",
+        0.8621
+      ],
+      [
+        "conferences",
+        0.8571
+      ],
+      [
+        "laptop",
+        0.8565
+      ],
+      [
+        "maintenance",
+        0.855
+      ],
+      [
+        "hp",
+        0.8548
+      ],
+      [
+        "excited",
+        0.8545
+      ],
+      [
+        "ram",
+        0.8429
+      ]
+    ],
+    "Access": [
+      [
+        "confluence",
+        0.9062
+      ],
+      [
+        "expiring",
+        0.88
+      ],
+      [
+        "git",
+        0.8795
+      ],
+      [
+        "expire",
+        0.8792
+      ],
+      [
+        "repositories",
+        0.8687
+      ],
+      [
+        "license",
+        0.8648
+      ],
+      [
+        "reset",
+        0.8543
+      ],
+      [
+        "repository",
+        0.8519
+      ],
+      [
+        "studio",
+        0.8485
+      ],
+      [
+        "licence",
+        0.8276
+      ],
+      [
+        "resetting",
+        0.8085
+      ],
+      [
+        "unlock",
+        0.8058
+      ],
+      [
+        "visitor",
+        0.7953
+      ],
+      [
+        "alt",
+        0.782
+      ],
+      [
+        "visual",
+        0.7743
+      ],
+      [
+        "affiliates",
+        0.75
+      ],
+      [
+        "reactivate",
+        0.7451
+      ],
+      [
+        "rh",
+        0.7447
+      ],
+      [
+        "locked",
+        0.7203
+      ],
+      [
+        "licenses",
+        0.7202
+      ],
+      [
+        "deactivate",
+        0.72
+      ],
+      [
+        "regulation",
+        0.72
+      ],
+      [
+        "badge",
+        0.7174
+      ],
+      [
+        "proud",
+        0.7174
+      ],
+      [
+        "password",
+        0.7103
+      ],
+      [
+        "expired",
+        0.7056
+      ],
+      [
+        "ctrl",
+        0.7055
+      ],
+      [
+        "west",
+        0.68
+      ],
+      [
+        "arising",
+        0.6774
+      ],
+      [
+        "regulated",
+        0.6724
+      ],
+      [
+        "water",
+        0.6721
+      ],
+      [
+        "trial",
+        0.6719
+      ],
+      [
+        "replying",
+        0.6667
+      ],
+      [
+        "dissemination",
+        0.6667
+      ],
+      [
+        "court",
+        0.6604
+      ],
+      [
+        "possession",
+        0.6512
+      ],
+      [
+        "damaged",
+        0.6471
+      ],
+      [
+        "account",
+        0.6317
+      ],
+      [
+        "wales",
+        0.6308
+      ],
+      [
+        "activate",
+        0.6192
+      ]
+    ],
+    "HR Support": [
+      [
+        "forwarder",
+        0.9762
+      ],
+      [
+        "lieu",
+        0.963
+      ],
+      [
+        "seat",
+        0.9531
+      ],
+      [
+        "resolutions",
+        0.9438
+      ],
+      [
+        "asterisk",
+        0.9412
+      ],
+      [
+        "unplanned",
+        0.9328
+      ],
+      [
+        "allowance",
+        0.918
+      ],
+      [
+        "starter",
+        0.9127
+      ],
+      [
+        "assistants",
+        0.9096
+      ],
+      [
+        "seated",
+        0.875
+      ],
+      [
+        "timecard",
+        0.8704
+      ],
+      [
+        "token",
+        0.8632
+      ],
+      [
+        "validation",
+        0.8362
+      ],
+      [
+        "authorize",
+        0.8293
+      ],
+      [
+        "recreate",
+        0.8257
+      ],
+      [
+        "cascade",
+        0.8228
+      ],
+      [
+        "candidate",
+        0.8216
+      ],
+      [
+        "interns",
+        0.8204
+      ],
+      [
+        "explained",
+        0.8165
+      ],
+      [
+        "filling",
+        0.814
+      ],
+      [
+        "statuses",
+        0.8125
+      ],
+      [
+        "roaming",
+        0.8083
+      ],
+      [
+        "breakdown",
+        0.8
+      ],
+      [
+        "completion",
+        0.8
+      ],
+      [
+        "corrective",
+        0.7913
+      ],
+      [
+        "resubmit",
+        0.7881
+      ],
+      [
+        "administration",
+        0.7787
+      ],
+      [
+        "submit",
+        0.7778
+      ],
+      [
+        "time",
+        0.7772
+      ],
+      [
+        "absence",
+        0.7749
+      ],
+      [
+        "maternity",
+        0.7676
+      ],
+      [
+        "refers",
+        0.7613
+      ],
+      [
+        "leaving",
+        0.7576
+      ],
+      [
+        "exceed",
+        0.7568
+      ],
+      [
+        "sick",
+        0.7556
+      ],
+      [
+        "fill",
+        0.7536
+      ],
+      [
+        "enabling",
+        0.748
+      ],
+      [
+        "leaver",
+        0.7446
+      ],
+      [
+        "enclosed",
+        0.7377
+      ],
+      [
+        "bucharest",
+        0.736
+      ]
+    ],
+    "Miscellaneous": [
+      [
+        "copier",
+        0.9867
+      ],
+      [
+        "breaching",
+        0.9667
+      ],
+      [
+        "breached",
+        0.9333
+      ],
+      [
+        "paper",
+        0.84
+      ],
+      [
+        "mailing",
+        0.8222
+      ],
+      [
+        "metric",
+        0.7692
+      ],
+      [
+        "adviser",
+        0.7353
+      ],
+      [
+        "approving",
+        0.7349
+      ],
+      [
+        "definition",
+        0.7333
+      ],
+      [
+        "duplex",
+        0.7188
+      ],
+      [
+        "tray",
+        0.7164
+      ],
+      [
+        "scanner",
+        0.7115
+      ],
+      [
+        "nomination",
+        0.7097
+      ],
+      [
+        "sow",
+        0.6604
+      ],
+      [
+        "notifications",
+        0.6599
+      ],
+      [
+        "approvals",
+        0.654
+      ],
+      [
+        "flow",
+        0.6484
+      ],
+      [
+        "reject",
+        0.6473
+      ],
+      [
+        "approval",
+        0.6287
+      ],
+      [
+        "advances",
+        0.617
+      ],
+      [
+        "ownership",
+        0.6149
+      ],
+      [
+        "variation",
+        0.6098
+      ],
+      [
+        "complaint",
+        0.6078
+      ],
+      [
+        "snow",
+        0.6059
+      ]
+    ],
+    "Purchase": [
+      [
+        "purchased",
+        0.9522
+      ],
+      [
+        "receipts",
+        0.9511
+      ],
+      [
+        "ordered",
+        0.9466
+      ],
+      [
+        "consideration",
+        0.9203
+      ],
+      [
+        "tempered",
+        0.9167
+      ],
+      [
+        "replenishment",
+        0.9
+      ],
+      [
+        "po",
+        0.8671
+      ],
+      [
+        "lite",
+        0.8659
+      ],
+      [
+        "mandatory",
+        0.8658
+      ],
+      [
+        "retina",
+        0.8594
+      ],
+      [
+        "graphics",
+        0.8276
+      ],
+      [
+        "video",
+        0.8021
+      ],
+      [
+        "cool",
+        0.8
+      ],
+      [
+        "item",
+        0.7893
+      ],
+      [
+        "purchase",
+        0.7848
+      ],
+      [
+        "sold",
+        0.7736
+      ],
+      [
+        "nonrecoverable",
+        0.7455
+      ],
+      [
+        "allocation",
+        0.7254
+      ],
+      [
+        "receipt",
+        0.7252
+      ],
+      [
+        "pleased",
+        0.6977
+      ],
+      [
+        "inch",
+        0.697
+      ],
+      [
+        "puma",
+        0.6939
+      ],
+      [
+        "section",
+        0.6788
+      ],
+      [
+        "deep",
+        0.6774
+      ],
+      [
+        "intel",
+        0.6701
+      ],
+      [
+        "shipment",
+        0.6585
+      ],
+      [
+        "accessories",
+        0.65
+      ],
+      [
+        "galaxy",
+        0.637
+      ],
+      [
+        "installation",
+        0.6305
+      ],
+      [
+        "glass",
+        0.6164
+      ],
+      [
+        "goods",
+        0.6066
+      ],
+      [
+        "explorer",
+        0.605
+      ],
+      [
+        "administrator",
+        0.6002
+      ],
+      [
+        "intend",
+        0.6
+      ]
+    ],
+    "Administrative rights": [
+      [
+        "unlinking",
+        1.0
+      ],
+      [
+        "upgrading",
+        0.8421
+      ],
+      [
+        "attacks",
+        0.8077
+      ],
+      [
+        "dependency",
+        0.8049
+      ],
+      [
+        "icons",
+        0.7812
+      ],
+      [
+        "outlook",
+        0.7539
+      ],
+      [
+        "upgrade",
+        0.7294
+      ],
+      [
+        "rollout",
+        0.7059
+      ],
+      [
+        "upgraded",
+        0.6977
+      ],
+      [
+        "forced",
+        0.6449
+      ],
+      [
+        "endpoint",
+        0.6327
+      ],
+      [
+        "carefully",
+        0.625
+      ],
+      [
+        "disregard",
+        0.6222
+      ],
+      [
+        "announcements",
+        0.6129
+      ]
+    ],
+    "Internal Project": [
+      [
+        "pipelines",
+        0.8636
+      ],
+      [
+        "pipeline",
+        0.8542
+      ],
+      [
+        "outputs",
+        0.6176
+      ],
+      [
+        "codes",
+        0.6012
+      ]
+    ],
+    "Storage": [
+      [
+        "quota",
+        0.9062
+      ],
+      [
+        "decline",
+        0.8843
+      ],
+      [
+        "wants",
+        0.8582
+      ],
+      [
+        "archiving",
+        0.7963
+      ],
+      [
+        "folder",
+        0.7583
+      ],
+      [
+        "mailboxes",
+        0.7
+      ],
+      [
+        "size",
+        0.6937
+      ],
+      [
+        "increase",
+        0.6879
+      ],
+      [
+        "maximum",
+        0.6842
+      ],
+      [
+        "reduce",
+        0.678
+      ],
+      [
+        "accept",
+        0.6711
+      ],
+      [
+        "kickoff",
+        0.625
+      ]
+    ]
+  }
+}

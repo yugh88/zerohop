@@ -1,0 +1,181 @@
+{
+  "_about": "Written down before any result was computed. Used by zerohop_ml.ml.real_evidence. Edit here, re-run, and the results change; nothing is tuned on test data.",
+  "pilot_filter": {
+    "_note": "The Kaggle text is pre-cleaned by its publisher (lower-cased, stop words removed). The word 'vpn' never occurs in it (0 of 47,837), so remote access is matched by phrase. A laptop-performance ticket must name a device AND a performance symptom.",
+    "vpn_remote_access": {
+      "any_phrase": [
+        "vpn",
+        "anyconnect",
+        "globalprotect",
+        "forticlient",
+        "pulse secure",
+        "citrix",
+        "remote access",
+        "remote desktop",
+        "rdp",
+        "remote connection",
+        "connect remotely",
+        "working from home",
+        "work from home",
+        "wfh"
+      ]
+    },
+    "laptop_performance": {
+      "device_word": [
+        "laptop",
+        "laptops",
+        "notebook",
+        "computer",
+        "pc",
+        "desktop",
+        "machine",
+        "workstation"
+      ],
+      "symptom_word": [
+        "slow",
+        "slowly",
+        "slowness",
+        "performance",
+        "freeze",
+        "freezes",
+        "freezing",
+        "frozen",
+        "hang",
+        "hangs",
+        "hanging",
+        "lag",
+        "lagging",
+        "crash",
+        "crashes",
+        "crashing",
+        "crashed",
+        "overheat",
+        "overheating",
+        "hot",
+        "fan",
+        "noisy",
+        "noise",
+        "battery",
+        "blue screen",
+        "bsod",
+        "not responding",
+        "unresponsive",
+        "reboot",
+        "reboots",
+        "rebooting",
+        "restart",
+        "restarts",
+        "restarting",
+        "takes long",
+        "very long",
+        "memory",
+        "ram",
+        "cpu",
+        "disk full",
+        "disk space"
+      ]
+    }
+  },
+  "keyword_rules": {
+    "_note": "The simple baseline: keyword rules learned from the resolving team of past tickets (what the data analyst would build in weeks 1-2). For each team, words seen in at least min_df of its training tickets whose share of tickets belonging to that team is at least min_precision; up to max_words per team, best first. A ticket goes to the team whose matched words have the highest summed precision; no match or a tie goes to people.",
+    "min_df": 20,
+    "min_precision": 0.6,
+    "max_words": 40
+  },
+  "human_misroute": [
+    0.08,
+    0.115,
+    0.15
+  ],
+  "out_of_domain_mapping": {
+    "_note": "Only label pairs that mean the same thing in both datasets (judgement, checked by reading samples). Every other label is left out of the cross-dataset test.",
+    "pairs": [
+      {
+        "kaggle": "Storage",
+        "zenodo": "Fileservice",
+        "why": "both hold requests for access to shared folders / file shares"
+      },
+      {
+        "kaggle": "Hardware",
+        "zenodo": "Computer-Services",
+        "why": "devices: computers, printers, peripherals"
+      },
+      {
+        "kaggle": "Access",
+        "zenodo": "Active Directory",
+        "why": "accounts and access rights"
+      }
+    ],
+    "left_out": {
+      "zenodo": [
+        "O365 (mail and Office: split across Kaggle's Administrative rights and Storage)",
+        "Software (no Kaggle equivalent)",
+        "EOL (automated end-of-life notices)",
+        "Support general (catch-all)"
+      ],
+      "kaggle": [
+        "HR Support",
+        "Purchase",
+        "Internal Project",
+        "Miscellaneous",
+        "Administrative rights"
+      ]
+    }
+  },
+  "pilot_filter_strict": {
+    "_note": "Added after reading the 20-ticket sample of the first filter (about 9 of 20 were clearly laptop or remote-access problems; the rest were server restarts, alarms and application errors). Fixed before any model result on it was computed. Personal devices only; symptoms that also describe servers (restart, reboot, memory, cpu) dropped.",
+    "vpn_remote_access": {
+      "any_phrase": [
+        "vpn",
+        "anyconnect",
+        "globalprotect",
+        "forticlient",
+        "pulse secure",
+        "remote access",
+        "remote desktop",
+        "working from home",
+        "work from home",
+        "wfh"
+      ]
+    },
+    "laptop_performance": {
+      "device_word": [
+        "laptop",
+        "laptops",
+        "notebook"
+      ],
+      "symptom_word": [
+        "slow",
+        "slowly",
+        "slowness",
+        "performance",
+        "freeze",
+        "freezes",
+        "freezing",
+        "frozen",
+        "hang",
+        "hangs",
+        "hanging",
+        "lag",
+        "lagging",
+        "crash",
+        "crashes",
+        "crashing",
+        "overheat",
+        "overheating",
+        "hot",
+        "fan",
+        "noisy",
+        "noise",
+        "battery",
+        "blue screen",
+        "bsod",
+        "not responding",
+        "unresponsive",
+        "takes long",
+        "disk full",
+        "disk space"
+      ]
+    }
+  }
+}

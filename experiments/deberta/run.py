@@ -34,6 +34,11 @@ ROOT = Path(__file__).resolve().parents[2]
 # Keep the Mac responsive: at most 4 CPU threads for numpy / torch / sklearn, one heavy stage at a time.
 for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
     os.environ.setdefault(_v, "4")
+# Cap the MPS allocator (fails fast instead of pushing the Mac into swap) and keep tensor shapes few: MPS caches work per
+# shape, so free-form dynamic padding made memory grow without bound in the first attempt.
+os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.5")
+os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.4")
+PAD_BUCKETS = (32, 64, 96, 128)
 sys.path.insert(0, str(ROOT / "ml-service"))
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
@@ -164,7 +169,7 @@ def batches(ids: list[list[int]], bs: int, shuffle: bool, rng: random.Random | N
 
 def collate(ids: list[list[int]], b: list[int], dev):
     torch = torch_mods()[0]
-    L = max(len(ids[i]) for i in b)
+    L = next(x for x in PAD_BUCKETS if x >= max(len(ids[i]) for i in b))
     x = torch.zeros((len(b), L), dtype=torch.long)
     m = torch.zeros((len(b), L), dtype=torch.long)
     for r, i in enumerate(b):
@@ -182,6 +187,14 @@ def logits_of(model, ids: list[list[int]], dev, bs: int = 128) -> np.ndarray:
             x, m = collate(ids, b, dev)
             out[b] = model(input_ids=x, attention_mask=m).logits.float().cpu().numpy()
     return out
+
+
+def free_memory() -> None:
+    import gc
+    gc.collect()
+    torch = torch_mods()[0]
+    if torch.backends.mps.is_available():
+        torch.mps.empty_cache()
 
 
 def finetune(fit_t, fit_y, val_t, val_y, classes, seed: int, lr: float, log) -> tuple[object, dict]:
@@ -365,6 +378,59 @@ def log_to(name: str):
     return log
 
 
+def task_data(S: dict, task: str) -> tuple:
+    """(fit texts, fit labels, val texts, val labels, classes, test sets) for one training task."""
+    k_cls, z_cls = sorted(set(S["k_lab"])), sorted(set(S["z_train"][1]))
+    if task == "kaggle":
+        zk_t = [S["z_clean"][i] for i, v in enumerate(S["z_all_lab"]) if v in S["zk"]]
+        return (take(S["k_text"], S["k_fit"]), take(S["k_lab"], S["k_fit"]), take(S["k_text"], S["k_val"]),
+                take(S["k_lab"], S["k_val"]), k_cls, {"k": take(S["k_text"], S["k_test"]), "zk": zk_t})
+    if task == "zenodo":
+        zt, zl = S["z_train"]
+        return take(zt, S["z_fit"]), take(zl, S["z_fit"]), take(zt, S["z_val"]), take(zl, S["z_val"]), z_cls, {"z": S["z_test"][0]}
+    if task == "zclean":
+        kz_t = [S["k_text"][i] for i, v in enumerate(S["k_lab"]) if v in S["kz"]]
+        return (take(S["z_clean"], S["zc_fit"]), take(S["z_all_lab"], S["zc_fit"]), take(S["z_clean"], S["zc_val"]),
+                take(S["z_all_lab"], S["zc_val"]), z_cls, {"kz": kz_t})
+    raise ValueError(task)
+
+
+def stage_job(task: str, seed: str, lr: str, mode: str) -> None:
+    """One fine-tuning run in its own process (its GPU memory is released when the process exits).
+    mode 'search' reads validation only; 'final' also scores the test sets."""
+    log = log_to(f"{'search' if mode == 'search' else 'final'}.log")
+    S = splits()
+    fit_t, fit_y, val_t, val_y, classes, tests = task_data(S, task)
+    model, info = finetune(fit_t, fit_y, val_t, val_y, classes, int(seed), float(lr), log)
+    dev = next(model.parameters()).device
+    arrays = {"val_logits": logits_of(model, encode(val_t), dev), "val_y": np.array([classes.index(v) for v in val_y])}
+    if mode == "final":
+        for name, texts in tests.items():
+            arrays[f"test_{name}"] = logits_of(model, encode(texts), dev)
+    PREDS.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(PREDS / f"{mode}_{task}_s{seed}_lr{lr}.npz", **arrays)
+    (PREDS / f"{mode}_{task}_s{seed}_lr{lr}.json").write_text(json.dumps(info))
+
+
+def run_job(task: str, seed: int, lr: float, mode: str) -> tuple[dict, dict]:
+    subprocess.run([sys.executable, str(Path(__file__).resolve()), "job", task, str(seed), str(lr), mode], check=True)
+    base = PREDS / f"{mode}_{task}_s{seed}_lr{lr}"
+    return dict(np.load(f"{base}.npz")), json.loads(Path(f"{base}.json").read_text())
+
+
+def from_logits(arr: dict, tests: dict[str, list[str]], classes: list[str]) -> dict:
+    """Temperature and 95% thresholds on validation logits; probabilities and the gate on each test set."""
+    vy = arr["val_y"]
+    T = temperature(arr["val_logits"], vy)
+    vp = _softmax(arr["val_logits"] / T)
+    thr = thresholds(vp, vy, classes)
+    out = {"temperature": T, "val_ece": _ece(vp, vy)}
+    for name, texts in tests.items():
+        p = _softmax(arr[f"test_{name}"] / T)
+        out[name] = (p, gate(p, texts, thr, classes))
+    return out
+
+
 def stage_reproduce() -> None:
     """Re-run the v1.3 evaluations unchanged and compare with the headline numbers."""
     log = log_to("reproduce.log")
@@ -394,19 +460,12 @@ def stage_reproduce() -> None:
 def stage_search() -> None:
     """Learning rate chosen on validation loss only (seed 0, up to 4 epochs with early stopping). No test data read."""
     log = log_to("search.log")
-    S = splits()
-    classes = sorted(set(S["k_lab"]))
     res = {}
-    for name, fit_t, fit_y, val_t, val_y, cls in (
-        ("zenodo", take(S["z_train"][0], S["z_fit"]), take(S["z_train"][1], S["z_fit"]),
-         take(S["z_train"][0], S["z_val"]), take(S["z_train"][1], S["z_val"]), sorted(set(S["z_train"][1]))),
-        ("kaggle", take(S["k_text"], S["k_fit"]), take(S["k_lab"], S["k_fit"]),
-         take(S["k_text"], S["k_val"]), take(S["k_lab"], S["k_val"]), classes),
-    ):
+    for name in ("zenodo", "kaggle"):
         res[name] = {}
         for lr in LR_GRID:
             log(f"search {name} lr {lr}")
-            _, info = finetune(fit_t, fit_y, val_t, val_y, cls, seed=0, lr=lr, log=log)
+            _, info = run_job(name, 0, lr, "search")
             res[name][str(lr)] = info
         res[name]["chosen_lr"] = float(min(LR_GRID, key=lambda lr: res[name][str(lr)]["best_val_loss"]))
         log(f"{name}: chosen lr {res[name]['chosen_lr']}")
@@ -516,26 +575,20 @@ def stage_final() -> None:
     save("final.json", res)
     log("frozen done")
 
-    # ---- fine-tuned DeBERTa, 3 seeds
+    # ---- fine-tuned DeBERTa, 3 seeds, one process per training run
     runs = {"k": [], "zk": [], "z": [], "kz": []}
     info = []
     for seed in FINAL_SEEDS:
-        m, inf = finetune(kf_t, kf_y, kv_t, kv_y, classes_k, seed, lr_k, log)
-        c = calibrated(m, kv_t, kv_y, {"k": kt_t, "zk": zk_t}, classes_k)
-        runs["k"].append(c["k"])
-        runs["zk"].append(c["zk"])
-        inf["kaggle_temperature"] = c["temperature"]
-        inf["kaggle_val_ece"] = c["val_ece"]
-        del m
-        mz, infz = finetune(zf_t, zf_y, zv_t, zv_y, classes_z, seed, lr_z, log)
-        runs["z"].append(calibrated(mz, zv_t, zv_y, {"z": zt_t}, classes_z)["z"])
-        del mz
-        mzc, infzc = finetune(zc_fit_t, zc_fit_y, zc_val_t, zc_val_y, classes_z, seed, lr_z, log)
-        runs["kz"].append(calibrated(mzc, zc_val_t, zc_val_y, {"kz": kz_t}, classes_z)["kz"])
-        del mzc
-        info.append({"seed": seed, "kaggle": inf, "zenodo": infz, "zenodo_clean": infzc})
-        np.savez_compressed(PREDS / f"deberta_seed{seed}.npz", **{f"{k}_p": v[-1][0] for k, v in runs.items()},
-                            **{f"{k}_a": v[-1][1] for k, v in runs.items()})
+        ak, ik = run_job("kaggle", seed, lr_k, "final")
+        ck = from_logits(ak, {"k": kt_t, "zk": zk_t}, classes_k)
+        runs["k"].append(ck["k"])
+        runs["zk"].append(ck["zk"])
+        az, iz = run_job("zenodo", seed, lr_z, "final")
+        runs["z"].append(from_logits(az, {"z": zt_t}, classes_z)["z"])
+        azc, izc = run_job("zclean", seed, lr_z, "final")
+        runs["kz"].append(from_logits(azc, {"kz": kz_t}, classes_z)["kz"])
+        info.append({"seed": seed, "kaggle": {**ik, "temperature": ck["temperature"], "val_ece": ck["val_ece"]},
+                     "zenodo": iz, "zenodo_clean": izc})
         log(f"seed {seed} done")
     res["deberta_v3_small_finetuned"] = block(runs["k"], runs["zk"], runs["z"], runs["kz"])
     res["deberta_v3_small_finetuned"]["training"] = info
@@ -593,5 +646,8 @@ def stage_latency() -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "job":
+        stage_job(*sys.argv[2:6])
+        sys.exit(0)
     {"reproduce": stage_reproduce, "search": stage_search, "frozen": stage_frozen, "final": stage_final,
      "latency": stage_latency}[sys.argv[1]]()

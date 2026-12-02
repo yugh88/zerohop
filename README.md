@@ -26,12 +26,29 @@ hand-offs, slow resolution and repeat contacts. The case asks for a three-month 
 | 3. End-to-end approach | Free-text intake, a calibrated model that routes alone only when sure (otherwise it asks one question), guided fixes, diagnostics, pre-checked approvals, confirm-to-close | `docs/03` |
 | 4. What to automate | Automate only what can be undone, is measured and is not an access decision; separation of duties is enforced in code | `docs/04` |
 | 5. Success measures | Six measures with committed, likely and best-realistic values, judged by an A/B test randomised by employee | `docs/05` |
-| 6. Risks and fallbacks | Early signals, a fallback for each, and one switch that returns all routing to today's process | `docs/06` |
+| 6. Risks and fallbacks | A sensitivity ranking of every assumption, week-2 / 6 / 12 tripwires with carry-on and change-plan numbers, a fallback for each risk, and one switch that returns all routing to today's process | `docs/06` |
 
-**Expected result (simulated, every assumption stated as a range):** pilot resolution time VPN 20 h → 8.5 h and
-Laptop 22 h → 11.0 h; tickets sent to the wrong team 32% · 24% → about 6%. Two categories cannot reach the
+**Expected result (simulated, every assumption stated as a range):** pilot resolution time VPN 20 h → 8.8 h and
+Laptop 22 h → 13.0 h; tickets sent to the wrong team 32% · 24% → about 6%. Two categories cannot reach the
 company-wide target alone, so if the second wave of categories follows, the company average is projected under
-10 h by month six (likely 8.8 h).
+10 h by month nine (likely 9.1 h, 92.3% of simulations). Month six is likely 9.7 h, under 10 h in only
+67.5%: v1.3 anchored the self-fix and queue assumptions in a published benchmark and real data, and both moved the
+projection the wrong way.
+
+## Evidence: real data first
+
+| What | Data (licence) | Result | Script |
+|---|---|---|---|
+| Routing on pilot-type tickets | Kaggle "IT Service Ticket Classification" (CC0), 742 VPN / laptop-type of 47,837 | 88.9% right; 73.0% routed alone, 97.4% of those right | `ml-service/zerohop_ml/ml/real_evidence.py` |
+| Model vs keyword rules (same coverage) | Kaggle (CC0) · Zenodo 7648117 (CC BY 4.0), 2,229 tickets | 19.7 points fewer wrong-team tickets · only 0.8 on the second company | same |
+| A second company, out of domain | train Kaggle, test Zenodo (3 shared labels) | 75.1% vs 88.3% in-domain; 84.1% right when routed alone | same |
+| Hand-offs and waiting | UCI ServiceNow incident log (CC BY 4.0), 24,918 incidents | +59 h per reassignment (association); 26% of open hours not yet picked up | `analysis/handoff_evidence.py` |
+| Self-fix share | MetricNet via HDI (2018), cited | 8.9% average self-service completion, best 48% | ranges in `analysis/pilot_selection.py` |
+| Sensitivity | the assumption ranges | top 3 for month 6: complete fields, "Other" caught, queue share | `analysis/tornado_month6.py` |
+
+Synthetic tickets (`ml-service/zerohop_ml/ml/synth.py`) are used only for volume and stress testing. Filters, keyword-rule
+settings and the cross-dataset label mapping are in `ml-service/zerohop_ml/ml/evidence_config.json`; 20 random matched
+tickets are in `ml-service/results/pilot_filter_sample.md`. The BPI Challenge 2013/2014 logs were not used (non-commercial terms).
 
 The submitted deck, report and calculations workbook are in [`submission/final/`](submission/final/).
 

@@ -28,8 +28,8 @@ simulated; scripts are named so each number can be re-run.
 
 | Category | Baseline | v1 (P50, P10–P90) | **v1.1 (P50, P10–P90)** |
 |---|---:|---:|---:|
-| VPN access | 20 h | 10.1 h (8.8–11.4) | **8.5 h (7.3–9.7)** |
-| Laptop performance | 22 h | 12.4 h (11.0–13.9) | **11.0 h (9.7–12.4)** |
+| VPN access | 20 h | 10.3 h (9.0–11.7) | **8.8 h (7.5–10.2)** |
+| Laptop performance | 22 h | 14.4 h (13.1–15.8) | **13.0 h (11.7–14.4)** |
 
 ## 3. System latency
 

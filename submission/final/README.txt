@@ -4,7 +4,7 @@ Yugh Juneja · VIT Bhopal · November 2026
 Files
   ZeroHop_CaseStudy1_Deck.pptx           Presentation: 6 main slides + 2 appendix slides, speaker notes on every slide (10–12 min)
   ZeroHop_CaseStudy1_Report.docx         Written report: 5 pages + appendix (calculations, KPI baselines, plain-English terms, likely questions, evidence, generative-AI note)
-  ZeroHop_CaseStudy1_Calculations.xlsx   Data file: the case table and every calculation as live formulas, recalculated with 0 errors
+  ZeroHop_CaseStudy1_Calculations.xlsx   Data file: the case table and every calculation as live formulas, recalculated with 0 errors (incl. Tornado and Decision_Table sheets)
 
 Where each part of the brief is answered (deck slide / report section)
   Problem understanding, key data insights          slide 2 / section 1
@@ -16,7 +16,12 @@ Where each part of the brief is answered (deck slide / report section)
   Risks and trade-offs · Task 6 risks and fallbacks  slide 7 / section 8
 
 Every measure has three levels: Committed (what we promise), Likely (the middle estimate) and Best realistic
-(the optimistic case, never a promise). Technical terms are explained in plain words in deck appendix B and report Appendix A5.
+(the optimistic case, never a promise). Technical terms are explained in plain words in report Appendix A5.
+
+Evidence (v1.3): real public data first. Ticket routing was tested on two openly licensed real ticket sets and across them;
+hand-off delay and waiting were measured in a public ServiceNow incident log; self-fix ranges start at a published benchmark.
+Every claim is labelled Real, Real (published), Case data, Synthetic or Judgement in report Appendix C and the workbook's
+Evidence_Table sheet. Synthetic tickets are used only for volume and stress testing.
 
 Baseline used: the stated 18 h. The case table averages 17.05 h; the 0.95 h gap is carried unchanged in every projection.
 Workbook: blue = inputs (case table and named assumptions), black = formulas, lilac = simulation output, yellow = key results. See its README sheet.

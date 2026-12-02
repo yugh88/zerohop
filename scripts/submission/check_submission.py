@@ -32,7 +32,8 @@ STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility"
          "Original plan, core levers only", "Recommended plan", "645 formulas", "Two analysts", "agent-confirmed",
          "Committed path", "We commit to 8.8", "plan B", "automated tests", "852 formulas", "Docker",
          "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it",
-         "zero-touch", "Zero-touch"]
+         "zero-touch", "Zero-touch", "84.6%", "87.8%", "94.6%", "1.6–2.8%", "under 10 h by month 6", "below 10 h by month 6",
+         "10/10"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
           "Dirichlet", "min-max", "Min-max"]
@@ -102,6 +103,7 @@ def main() -> int:
     ho, cv = real["holdout_80_20"], real["cv_5fold"]["summary"]
     c11, c2, a11, b11 = (plans["C"]["v1_1"], plans["C2"]["v1_1"], plans["A"]["v1_1"], plans["B"]["v1_1"])
     floor = json.loads((ROOT / "analysis/results/plan_18h.json").read_text())["floor"]
+    wh = json.loads((ROOT / "analysis/results/plan_18h.json").read_text())["waiting_hours_removed_per_week"]
     pct = lambda v, d=0: f"{v:.{d}%}"
 
     checks: list[tuple[str, str, str, str]] = [  # (what, source, formatted value, where: D/R/DR)
@@ -130,14 +132,12 @@ def main() -> int:
         ("Plan B month 6", "plan_18h.json B", f"{b11[1]['p50']:.1f} h · {pct(b11[1]['prob_below_target'])}", "R"),
         ("Month 9 (h)", "plan_18h.json C", f"{c11[2]['p50']:.1f}", "DR"),
         ("Waiting hours removed / week", "Value!B6", f"{round(g('Value', 'B6'), -2):,.0f}", "DR"),
-        ("Waiting hours P10–P90", "Value!A7 (plan_18h.json)", "30,500–36,900", "R"),
+        ("Waiting hours P10–P90", "plan_18h.json", f"{round(wh['p10'], -2):,.0f}–{round(wh['p90'], -2):,.0f}", "R"),
         ("Hand-offs avoided / week", "Value!B9", f"{g('Value', 'B9'):.0f}", "DR"),
         ("A/B n per arm (resolution)", "AB_Sizing!B13", f"{g('AB_Sizing', 'B13')}", "DR"),
         ("A/B n per arm (halving, VPN · Laptop)", "AB_Sizing!B15:C15", f"{g('AB_Sizing', 'B15')} and {g('AB_Sizing', 'C15')}", "R"),
         ("M2 pilot target", "AB_Sizing!B19:C19", f"≤ {pct(g('AB_Sizing', 'B19'))} · ≤ {pct(g('AB_Sizing', 'C19'))}", "DR"),
         ("M2 scale-up floor", "AB_Sizing!B20:C20", f"{pct(g('AB_Sizing', 'B20'))} · {pct(g('AB_Sizing', 'C20'))}", "D"),
-        ("Synthetic auto-routed share", "Evidence!B12 (report.json)", pct(g("Evidence", "B12"), 1), "DR"),
-        ("Synthetic 'Other' caught", "Evidence!B14 (report.json)", pct(g("Evidence", "B14"), 1), "DR"),
         ("Wave 2: person-weeks per category", "Rollout!B76", f"{g('Rollout', 'B76'):.1f} person-weeks", "DR"),
         ("Wave 2: calendar weeks per category", "Rollout!B77", f"{g('Rollout', 'B77'):.0f} weeks per category", "D"),
         ("Wave 2: calendar weeks per category", "Rollout!B77", f"{g('Rollout', 'B77'):.0f} calendar weeks", "R"),
@@ -145,16 +145,14 @@ def main() -> int:
         ("Wave 2: capacity used", "Rollout!B81", pct(g("Rollout", "B81")), "R"),
         ("Wave 2: team-lead hours per category", "Rollout!B87", f"{g('Rollout', 'B87'):.0f} h", "DR"),
         ("Real data: tickets", "real_eval.json", f"{real['dataset']['tickets']:,}", "DR"),
-        ("Real data: holdout accuracy", "real_eval.json", floor1(ho["accuracy"]), "R"),
-        ("Real data: 5-fold accuracy", "real_eval.json", floor1(cv["accuracy"]["mean"]), "R"),
-        ("Real data: holdout macro-F1", "real_eval.json", floor1(ho["macro_f1"]), "R"),
-        ("Real data: ECE before → after", "real_eval.json", f"{floor1(ho['ece_before_temperature'])} → {floor1(ho['ece_after_temperature'])}", "R"),
-        ("Real data: auto-routed share", "real_eval.json", floor1(ho["auto_route_share"]), "DR"),
-        ("Real data: auto-route precision", "real_eval.json", floor1(ho["auto_route_precision"]), "DR"),
+        ("Real data: auto-routed share", "real_eval.json", floor1(ho["auto_route_share"]), "R"),
+        ("Real data: auto-route precision", "real_eval.json", floor1(ho["auto_route_precision"]), "R"),
+        ("Real data: 5-fold routed alone", "real_eval.json", floor1(cv["auto_route_share"]["mean"]), "R"),
         ("Prototype, one line", "brief", "working prototype of the flow exists", "DR"),
         # three tiers for the company mean, plan D, floor
-        ("Commitment: under 10 h by month 6", "brief target", "under 10 h by month 6", "D"),
-        ("Commitment in the report", "brief target", "below 10 h by month 6", "R"),
+        ("Commitment: under 10 h by month 9", "9-in-10 rule", "under 10 h by month 9", "D"),
+        ("Commitment in the report", "9-in-10 rule", "below 10 h by month 9", "R"),
+        ("P(< 10 h) month 9, plan C", "KPI_Tiers!C79", pct(g("KPI_Tiers", "C79"), 1), "DR"),
         ("Plan C month 6, likely", "KPI_Tiers!B78", f"likely {g('KPI_Tiers', 'B78'):.1f} h", "DR"),
         ("Expected: month 9, P50", "KPI_Tiers!B79", f"{g('KPI_Tiers', 'B79'):.1f} h", "DR"),
         ("Best realistic: month 9, P10", "KPI_Tiers!B80", f"{g('KPI_Tiers', 'B80'):.1f} h", "R"),
@@ -177,7 +175,7 @@ def main() -> int:
         ("M4 on slide 6 and report table", "plain words", "large drop expected (model; baseline measured in week 1)", "S6R"),
         ("M5 model today", "KPI_Tiers!B61", f"≈ {g('KPI_Tiers', 'B61'):.1f} h", "DR"),
         ("M5 reduction, low end", "KPI_Tiers!B62", f"low end (−{pct(g('KPI_Tiers', 'B62'))})", "R"),
-        ("M5 P(no-agent ≥ 20%)", "KPI_Tiers!C66", f"{pct(g('KPI_Tiers', 'C66'))} of simulations", "R"),
+        ("M5 P(no-agent ≥ committed)", "KPI_Tiers!B66:C66", f"≥ {pct(g('KPI_Tiers', 'B66'))} no-support analyst fixes holds in {pct(g('KPI_Tiers', 'C66'))}", "R"),
         ("M6 minimum detectable effect", "KPI_Tiers!B72:B73", f"{g('KPI_Tiers', 'B73'):.2f} with {g('KPI_Tiers', 'B72'):,.0f} responses", "R"),
     ]
     lev = json.loads((ROOT / "analysis/results/levers.json").read_text())
@@ -234,25 +232,57 @@ def main() -> int:
     ]
     # v1.2: basis column (why each range), problem-first cover
     ana = json.loads((ROOT / "analysis/results/analysis.json").read_text())
-    swing = {t["assumption"]: t["swing"] for t in ana["tornado"] if "assumption" in t}
-    ev_cut = 1 - g("KPI_Tiers", "C26") / g("Evidence", "B11")  # synthetic misroute cut, pilot scope
+    del ana
     q_lo, q_hi = math.floor(-g("Evidence", "F37") * 100), round(-g("Evidence", "F33") * 100)
     checks += [
         ("Cover leads with the problem", "brief", "A quarter of employee tickets reach the wrong team first", "D"),
         ("Cover: ZeroHop is the name", "brief", "A 12-week pilot to fix that for VPN access and laptop performance, called ZeroHop", "D"),
         ("A1 basis column", "brief", "Basis (why this range)", "R"),
-        ("Slide 8 basis column", "brief", "Share judgement; cut simulated", "D"),
+        ("Slide 8 basis column", "handoff_evidence.json", "Share: real log ≥ 26%; cut simulated", "D"),
         ("Basis: table slope per misroute", "Baseline!B27 × 100", f"about {g('Baseline', 'B27') * 100:.0f} h", "R"),
-        ("Basis: least sensitive (hand-off)", "analysis.json tornado", f"moves the result least ({swing['handoff_penalty_h']:.1f} h)", "R"),
-        ("Basis: most sensitive (info)", "analysis.json tornado", f"moves the result most ({swing['info_completeness_gain']:.1f} h)", "R"),
-        ("Basis: model's synthetic misroute cut", "1 − KPI_Tiers!C26 ÷ Evidence!B11", f"about {ev_cut:.0%}", "R"),
-        ("Basis: model's synthetic misroute cut (slide 8)", "same", f"model ~{ev_cut:.0%}", "D"),
-        ("Basis: 'Other' caught on synthetic", "Evidence!B14", f"synthetic tickets ({pct(g('Evidence', 'B14'), 1)})", "R"),
+        ("Basis: real-data misroute cut", "1 − KPI_Tiers!D25:B25 ÷ case pilot misroute",
+         f"{1 - g('KPI_Tiers', 'D25') / (848 / 3000):.0%}–{1 - g('KPI_Tiers', 'B25') / (848 / 3000):.0%}", "DR"),
         ("Basis: queue simulation wait cut", "Evidence!F33:F37", f"wait −{q_lo}% to −{q_hi}% by load", "R"),
         ("Basis: human misroute low = Password reset", "KPI_Tiers!B14 = Case_Data!C5",
          f"Password reset’s {pct(g('KPI_Tiers', 'B14'))} (lowest)", "R"),
         ("Basis: human misroute high = Email/Travel midpoint", "KPI_Tiers!B15",
          f"midway between Email {pct(g('Case_Data', 'C11'))} and Travel {pct(g('Case_Data', 'C9'))}", "R"),
+    ]
+    # v1.3: real-data evidence, anchored assumptions, tornado, decision table
+    rev = json.loads((ROOT / "ml-service/results/real_evidence.json").read_text())
+    hand = json.loads((ROOT / "analysis/results/handoff_evidence.json").read_text())
+    tor = json.loads((ROOT / "analysis/results/tornado_month6.json").read_text())
+    kp, ks = rev["kaggle"]["pilot_type_tickets"], rev["kaggle"]["pilot_type_tickets_strict_filter"]
+    zo, zp, od = rev["zenodo"]["out_of_fold_5"], rev["zenodo"]["publisher_split"], rev["out_of_domain"]
+    gap = lambda s: s["wrong_team"]["human_0.115"]["model_better_than_coverage_matched_rules_pp"]
+    checks += [
+        ("Real: pilot-type tickets matched", "real_evidence.json", f"{rev['pilot_filter']['matched']}", "DR"),
+        ("Real: pilot-type accuracy", "real_evidence.json", floor1(kp["model"]["accuracy"]), "DR"),
+        ("Real: pilot-type routed alone", "real_evidence.json", floor1(kp["model"]["auto_route_share"]), "R"),
+        ("Real: pilot-type right when alone", "real_evidence.json", floor1(kp["model"]["auto_route_precision"]), "DR"),
+        ("Real: strict filter tickets", "real_evidence.json", f"{rev['pilot_filter']['strict_filter_matched']}", "R"),
+        ("Real: strict filter right when alone", "real_evidence.json", floor1(ks["model"]["auto_route_precision"]), "R"),
+        ("Real: model vs rules, pilot-type (pts)", "real_evidence.json", f"{gap(kp):.1f}", "DR"),
+        ("Real: model vs rules, second company (pts)", "real_evidence.json", f"{gap(zo):.1f}", "DR"),
+        ("Real: second company accuracy", "real_evidence.json", floor1(zp["accuracy"]), "R"),
+        ("Real: second company tickets", "real_evidence.json", f"{rev['datasets']['zenodo']['tickets']:,}", "DR"),
+        ("Real: out-of-domain accuracy", "real_evidence.json", floor1(od["kaggle_to_zenodo"]["accuracy_all_labels"]), "DR"),
+        ("Real: in-domain reference", "real_evidence.json", floor1(od["in_domain_zenodo_shared_labels"]["accuracy_all_labels"]), "DR"),
+        ("Real: out-of-domain right when alone", "real_evidence.json", floor1(od["kaggle_to_zenodo"]["auto_route_precision"]), "R"),
+        ("Real: hours per reassignment (UCI)", "handoff_evidence.json", f"{hand['extra_h_per_reassignment_fixed_effects']:.0f} h", "DR"),
+        ("Real: awaiting-user share (UCI)", "handoff_evidence.json", pct(hand["open_hours_share_by_state"]["Awaiting User Info"]), "R"),
+        ("Real: New share (UCI)", "handoff_evidence.json", pct(hand["open_hours_share_by_state"]["New"]), "DR"),
+        ("Real: incidents (UCI)", "handoff_evidence.json", f"{hand['dataset']['incidents']:,}", "DR"),
+        ("Benchmark: self-service average", "HDI 2018 (cited)", "8.9%", "DR"),
+        ("Tornado: top 1", "tornado_month6.json", tor["ranking"][0]["label"].split(",")[0], "DR"),
+        ("Tornado: top 2", "tornado_month6.json", tor["ranking"][1]["label"].replace("'", "‘", 1).replace("'", "’", 1), "DR"),
+        ("Tornado: top 3", "tornado_month6.json", tor["ranking"][2]["label"], "DR"),
+        ("Tripwires", "brief", "Week 2", "DR"),
+        ("Tripwires", "brief", "Week 6", "DR"),
+        ("Tripwires", "brief", "Week 12", "DR"),
+        ("Evidence table in the appendix", "brief", "Evidence table", "R"),
+        ("What we need from Ericsson", "brief", "What we need from Ericsson", "DR"),
+        ("Synthetic in one line", "brief", "used only for volume and stress testing", "DR"),
     ]
     a_ws = wv["Assumptions"]
     basis_ok = (a_ws["F4"].value == "Basis (why this range)"

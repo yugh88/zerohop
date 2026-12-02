@@ -668,7 +668,7 @@ function Proof() {
       </div>
       <p className={s.footnoteLight} data-reveal>
         Comparison arm vs pilot arm on the 12-week simulated demo data. Projection with every assumption ranged: VPN 20
-        h → 8.5 h, Laptop 22 h → 11.0 h; tickets handled by people 10.3 h and 15.5 h, so self-fixes are not the whole
+        h → 8.8 h, Laptop 22 h → 13.0 h; tickets handled by people 10.5 h and 15.6 h, so self-fixes are not the whole
         story.
       </p>
     </section>

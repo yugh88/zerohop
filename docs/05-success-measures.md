@@ -9,11 +9,11 @@ Every measure has three tiers (computed by `analysis/kpi_tiers.py` from `analysi
 
 | # | Measure | Exact definition | Today | Committed | Expected | Stretch |
 |---|---|---|---|---|---|---|
-| **M1** | **Mean resolution time** (also P50, P90) | `resolved_at − created_at` for tickets resolved in the week, including self-resolved | VPN 20 h · Laptop 22 h (re-measured week 1) | ≤ 11 h · ≤ 13 h (beyond the P90) | 8.5 h · 11.0 h | 7.3 h · 9.7 h |
-| **M2** | **Incorrect-routing rate** | share of tickets with ≥ 1 `rerouted` event before resolution | 32% · 24% | ≤ 12% · ≤ 9%; scale-up floor: at least halved | 6.1% (real data: 69.1% auto × 3.7% wrong + 30.9% human × 11.5%) | 3.1% (synthetic evidence) |
+| **M1** | **Mean resolution time** (also P50, P90) | `resolved_at − created_at` for tickets resolved in the week, including self-resolved | VPN 20 h · Laptop 22 h (re-measured week 1) | ≤ 11 h · ≤ 15 h (beyond the P90) | 8.8 h · 13.0 h | 7.5 h · 11.7 h |
+| **M2** | **Incorrect-routing rate** | share of tickets with ≥ 1 `rerouted` event before resolution | 32% · 24% | ≤ 12% · ≤ 9%; scale-up floor: at least halved | 6.1% (real data: 69.1% auto × 3.7% wrong + 30.9% human × 11.5%) | 5.0% (real data, people at 8%) |
 | **M3** | **Repeat contacts · clarifying questions** | (reopened + merged duplicates + same employee, same intent within 7 days) ÷ tickets; questions asked per ticket | 18% · 21% | ≤ 10% · ≤ 1 question (product rule) | 5.4% · 8.0% (repeats follow misrouting, r = 0.93) | 3.9% · 5.9% |
 | **M4** | **Unresolved guardrail** | open tickets older than 48 h (count and share) **and** reopen rate | ≈ 8.7% open > 48 h (model; measured week 1) | Not worse than control (non-inferiority margin +2 pts; stop rule) | −84% open > 48 h | −91% |
-| **M5** | **First useful response · fixed with no agent** | time to the first agent action that is not a reassignment, or a guided fix; share closed with no agent touch | ≈ 11.9 h (model; measured week 1) | −30% · ≥ 20% (met in 86% of simulations) | −49% · 23.9% | −54% · 28.4% |
+| **M5** | **First useful response · fixed with no agent** | time to the first agent action that is not a reassignment, or a guided fix; share closed with no agent touch | ≈ 10.5 h (model; measured week 1) | −30% · ≥ 12% (met in 93% of simulations) | −45% · 17.0% | −51% · 21.5% |
 | **M6** | **Employee satisfaction (CSAT)** | 1–5 rating at confirm-to-close (one tap) | measured weeks 1–4 | +0.5 vs control (≈ 5× the minimum detectable effect of 0.09) | not modelled | — |
 
 Methods: M4 assumes lognormal resolution times with the same CV (0.8–1.5) before and after, with means from the Monte Carlo. M5's first useful response is the queue wait plus, for misroutes, the hand-off penalty; queue order, fewer misroutes and self-fixes cut it. M6 has no honest model, so it has no expected value.

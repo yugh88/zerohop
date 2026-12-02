@@ -86,7 +86,7 @@ zerohop:
     # doc 05 committed targets (treatment arm, week 12). Keys are taxonomy category keys.
     resolution-hours-target:
       vpn_access: 11
-      laptop_performance: 13
+      laptop_performance: 15  # v1.3: 13 h no longer held 9 in 10 after the self-fix benchmark anchor (analysis/kpi_tiers.py)
     # M1 for tickets handled by people (self-fixes excluded): P90 rounded up, analysis/selffix.py
     resolution-hours-people-target:
       vpn_access: 12
@@ -96,9 +96,10 @@ zerohop:
       laptop_performance: 0.09
     repeat-target: 0.10
     unresolved-margin: 0.02
-    # M5: first useful response at least 30% faster than control, and at least 20% of requests self-fixed
+    # M5: first useful response at least 30% faster than control, and at least 12% of requests self-fixed
+    # (v1.3: 20% held in only 19% of simulations after the 8.9% benchmark anchor; 12% holds in 93%)
     first-response-reduction-target: 0.30
-    self-resolved-target: 0.20
+    self-resolved-target: 0.12
     csat-delta-target: 0.5
     open-age-hours: 48
     bootstrap-resamples: 1000

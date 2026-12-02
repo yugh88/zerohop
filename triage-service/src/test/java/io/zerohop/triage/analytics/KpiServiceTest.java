@@ -130,7 +130,7 @@ class KpiServiceTest extends ServiceTestBase {
         KpiService.Kpi none = kpi(kpis.summary("vpn_access", null, null), "M5");
         assertThat(none.label()).isEqualTo("First useful response · self-fix");
         assertThat(none.treatment()).isCloseTo(0.5, within(1e-9));                      // 1 of 2 resolved tickets self-fixed
-        assertThat(none.target()).isEqualTo(0.20);
+        assertThat(none.target()).isEqualTo(0.12);                                       // v1.3 committed self-fix share (application.yml)
         assertThat(none.secondary()).containsEntry("firstResponseMeasured", false);
         assertThat(none.targetText()).contains("measured from week 1");
         assertThat(none.status()).isEqualTo("not_yet");                                 // half the measure is not measured yet
@@ -141,7 +141,7 @@ class KpiServiceTest extends ServiceTestBase {
         assertThat(m5.secondary()).containsEntry("firstResponseMeasured", true);
         assertThat((Double) m5.secondary().get("firstResponseTreatment")).isCloseTo(0.75, within(0.01)); // self-fix 0.5 h, claim 1.0 h
         assertThat((Double) m5.secondary().get("firstResponseControl")).isCloseTo(8.0, within(0.01));
-        assertThat(m5.status()).isEqualTo("on_target");                                 // ≥ 20% self-fix and ≥ 30% faster first response
+        assertThat(m5.status()).isEqualTo("on_target");                                 // ≥ 12% self-fix and ≥ 30% faster first response
         assertThat(fixed).isPositive();
     }
 

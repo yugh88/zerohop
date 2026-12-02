@@ -1,0 +1,60 @@
+{
+  "dataset": {
+    "name": "Incident management process enriched event log (Amaral, Fantinato, Peres; UCI ML Repository)",
+    "url": "https://doi.org/10.24432/C57S4H",
+    "licence": "CC BY 4.0",
+    "events": 141712,
+    "incidents": 24918,
+    "incidents_with_resolution_time": 23362,
+    "sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef"
+  },
+  "resolution_h": {
+    "mean": 178.2,
+    "median": 22.1,
+    "p99_cap": 2843.4
+  },
+  "reassigned_at_least_once": 0.4862,
+  "reassigned_two_or_more": 0.2196,
+  "reopened_at_least_once": 0.0117,
+  "resolution_by_reassignments": {
+    "0": {
+      "incidents": 12003,
+      "mean_h": 95.0,
+      "median_h": 0.7
+    },
+    "1": {
+      "incidents": 6228,
+      "mean_h": 173.3,
+      "median_h": 42.0
+    },
+    "2": {
+      "incidents": 2283,
+      "mean_h": 315.6,
+      "median_h": 103.0
+    },
+    "3+": {
+      "incidents": 2848,
+      "mean_h": 429.2,
+      "median_h": 191.8
+    }
+  },
+  "one_vs_no_reassignment_within_strata": {
+    "strata_used": 33,
+    "incidents_used": 17346,
+    "mean_extra_h": 74.6,
+    "median_extra_h": 49.7,
+    "relative_to_no_reassignment_mean": 7.605
+  },
+  "extra_h_per_reassignment_fixed_effects": 59.4,
+  "open_hours_share_by_state": {
+    "Active": 0.3445,
+    "Awaiting User Info": 0.2997,
+    "New": 0.2642,
+    "Awaiting Vendor": 0.066,
+    "Awaiting Problem": 0.0226,
+    "Awaiting Evidence": 0.003
+  },
+  "share_entering_awaiting_user_info": 0.2341,
+  "new_share_of_new_plus_active": 0.434,
+  "caveat": "Associations in one company's log, not causal effects: harder tickets are both reassigned more and slower. A reassignment includes planned escalations, so it is not the same as a misroute."
+}

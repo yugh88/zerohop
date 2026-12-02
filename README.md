@@ -67,6 +67,17 @@ make seed        # regenerates the 12-week simulated demo data
 If the default ports are busy: `make demo ML_PORT=8010 WEB_PORT=5180`. In the app, switch between the demo
 personas (employee, support analyst, approver, admin) at the bottom of the sidebar.
 
+Offline (no internet, e.g. presenting from a laptop):
+
+```bash
+./scripts/run_local_demo.sh --prepare   # once, with internet: installs, trains the model, builds the service
+./scripts/run_local_demo.sh --reset     # offline: fresh seeded demo data, then UI at http://localhost:5173
+./scripts/run_local_demo.sh             # offline: keeps the current demo data
+```
+
+It never calls the network at run time and drops H2's `AUTO_SERVER` mode, which needs a network address.
+It was tested with all non-localhost traffic blocked.
+
 ## Repository
 
 | Path | What |

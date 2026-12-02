@@ -1,0 +1,20 @@
+00:55:45 search zenodo lr 3e-05
+00:56:26   seed 0 lr 3e-05 epoch 1: val loss 1.2793 acc 0.5678 (0.5 min)
+00:56:54   seed 0 lr 3e-05 epoch 2: val loss 0.9951 acc 0.6314 (0.9 min)
+00:57:22   seed 0 lr 3e-05 epoch 3: val loss 0.9613 acc 0.6695 (1.4 min)
+00:57:50   seed 0 lr 3e-05 epoch 4: val loss 0.9185 acc 0.6780 (1.9 min)
+00:57:53 search zenodo lr 6e-05
+00:58:33   seed 0 lr 6e-05 epoch 1: val loss 1.2338 acc 0.5678 (0.5 min)
+00:59:00   seed 0 lr 6e-05 epoch 2: val loss 1.0299 acc 0.6737 (0.9 min)
+00:59:28   seed 0 lr 6e-05 epoch 3: val loss 0.8810 acc 0.6907 (1.4 min)
+00:59:56   seed 0 lr 6e-05 epoch 4: val loss 0.7974 acc 0.7415 (1.9 min)
+00:59:59 zenodo: chosen lr 6e-05
+00:59:59 search kaggle lr 3e-05
+01:11:48   seed 0 lr 3e-05 epoch 1: val loss 0.4727 acc 0.8464 (11.6 min)
+01:23:16   seed 0 lr 3e-05 epoch 2: val loss 0.3713 acc 0.8762 (23.1 min)
+01:34:44   seed 0 lr 3e-05 epoch 3: val loss 0.3939 acc 0.8803 (34.5 min)
+01:35:04 search kaggle lr 6e-05
+01:46:45   seed 0 lr 6e-05 epoch 1: val loss 0.4741 acc 0.8474 (11.4 min)
+01:58:02   seed 0 lr 6e-05 epoch 2: val loss 0.3688 acc 0.8762 (22.7 min)
+02:09:26   seed 0 lr 6e-05 epoch 3: val loss 0.3940 acc 0.8802 (34.1 min)
+02:09:45 kaggle: chosen lr 6e-05

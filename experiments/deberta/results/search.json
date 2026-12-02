@@ -1,0 +1,116 @@
+{
+  "zenodo": {
+    "3e-05": {
+      "history": [
+        {
+          "epoch": 1,
+          "val_loss": 1.2793,
+          "val_acc": 0.5678,
+          "minutes": 0.5
+        },
+        {
+          "epoch": 2,
+          "val_loss": 0.9951,
+          "val_acc": 0.6314,
+          "minutes": 0.9
+        },
+        {
+          "epoch": 3,
+          "val_loss": 0.9613,
+          "val_acc": 0.6695,
+          "minutes": 1.4
+        },
+        {
+          "epoch": 4,
+          "val_loss": 0.9185,
+          "val_acc": 0.678,
+          "minutes": 1.9
+        }
+      ],
+      "train_minutes": 1.9,
+      "best_val_loss": 0.9184576869010925
+    },
+    "6e-05": {
+      "history": [
+        {
+          "epoch": 1,
+          "val_loss": 1.2338,
+          "val_acc": 0.5678,
+          "minutes": 0.5
+        },
+        {
+          "epoch": 2,
+          "val_loss": 1.0299,
+          "val_acc": 0.6737,
+          "minutes": 0.9
+        },
+        {
+          "epoch": 3,
+          "val_loss": 0.881,
+          "val_acc": 0.6907,
+          "minutes": 1.4
+        },
+        {
+          "epoch": 4,
+          "val_loss": 0.7974,
+          "val_acc": 0.7415,
+          "minutes": 1.9
+        }
+      ],
+      "train_minutes": 1.9,
+      "best_val_loss": 0.7973840832710266
+    },
+    "chosen_lr": 6e-05
+  },
+  "kaggle": {
+    "3e-05": {
+      "history": [
+        {
+          "epoch": 1,
+          "val_loss": 0.4727,
+          "val_acc": 0.8464,
+          "minutes": 11.6
+        },
+        {
+          "epoch": 2,
+          "val_loss": 0.3713,
+          "val_acc": 0.8762,
+          "minutes": 23.1
+        },
+        {
+          "epoch": 3,
+          "val_loss": 0.3939,
+          "val_acc": 0.8803,
+          "minutes": 34.5
+        }
+      ],
+      "train_minutes": 34.5,
+      "best_val_loss": 0.3713027536869049
+    },
+    "6e-05": {
+      "history": [
+        {
+          "epoch": 1,
+          "val_loss": 0.4741,
+          "val_acc": 0.8474,
+          "minutes": 11.4
+        },
+        {
+          "epoch": 2,
+          "val_loss": 0.3688,
+          "val_acc": 0.8762,
+          "minutes": 22.7
+        },
+        {
+          "epoch": 3,
+          "val_loss": 0.394,
+          "val_acc": 0.8802,
+          "minutes": 34.1
+        }
+      ],
+      "train_minutes": 34.1,
+      "best_val_loss": 0.36883389949798584
+    },
+    "chosen_lr": 6e-05
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "expected_v1_3": {
+    "pilot_type_accuracy": 0.889,
+    "holdout_routed_alone": 0.691,
+    "holdout_routed_alone_precision": 0.963,
+    "cross_company_accuracy": 0.751,
+    "cross_company_routed_alone_precision": 0.841
+  },
+  "reproduced": {
+    "pilot_type_accuracy": 0.8895,
+    "holdout_routed_alone": 0.6918896321070234,
+    "holdout_routed_alone_precision": 0.9637462235649547,
+    "cross_company_accuracy": 0.7519,
+    "cross_company_routed_alone_precision": 0.8419
+  },
+  "reproduced_floor_1dp": {
+    "pilot_type_accuracy": 0.889,
+    "holdout_routed_alone": 0.691,
+    "holdout_routed_alone_precision": 0.963,
+    "cross_company_accuracy": 0.751,
+    "cross_company_routed_alone_precision": 0.841
+  },
+  "all_match": true
+}

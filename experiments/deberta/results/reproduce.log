@@ -1,0 +1,3 @@
+00:26:16 running zerohop_ml.ml.real_eval
+00:32:42 running zerohop_ml.ml.real_evidence
+00:38:56 reproduced: {'pilot_type_accuracy': 0.889, 'holdout_routed_alone': 0.691, 'holdout_routed_alone_precision': 0.963, 'cross_company_accuracy': 0.751, 'cross_company_routed_alone_precision': 0.841} -> MATCH

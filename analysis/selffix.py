@@ -26,7 +26,8 @@ from analysis.pilot_selection import (
     new_resolution_enhanced,
 )
 
-PILOT = {"vpn_access": 11.0, "laptop_performance": 13.0}  # committed M1, all tickets
+# committed M1, all tickets: read from kpi_tiers.json (run analysis.kpi_tiers first)
+PILOT = {k: float(v["committed"]) for k, v in json.loads((RESULTS / "kpi_tiers.json").read_text())["M1"].items()}
 RUNS = 20000
 SEED = 20261202
 

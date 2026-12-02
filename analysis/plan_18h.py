@@ -242,6 +242,7 @@ def simulate(runs: int = RUNS, seed: int = SEED) -> dict:
         "company_misroute_today": sum(c.misroutes for c in CATEGORIES) / TOTAL_VOLUME,
         "pilot_kpis": {k: summary(v) for k, v in kpi.items()},
         "prob_no_agent_at_least_20pct": float((np.asarray(kpi["no_agent_share"]) >= 0.20).mean()),
+        "prob_no_agent_at_least": {f"{t / 100:.2f}": float((np.asarray(kpi["no_agent_share"]) >= t / 100).mean()) for t in range(5, 26)},
         "plans": {
             p: {
                 "label": PLAN_LABELS[p],

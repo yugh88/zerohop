@@ -41,6 +41,8 @@ Z_ALPHA, Z_POWER = 1.959964, 0.841621
 
 
 HUMAN_SENSITIVITY = (0.08, 0.15, 0.25, 0.35)
+V12_M1 = {"vpn_access": 11, "laptop_performance": 13}  # v1.2 commitments, kept while they still hold 9 in 10
+V12_NO_AGENT, V12_FUR = 0.20, 0.30
 CLEAR_CATEGORIES = ("password_reset", "email_issue")
 AB_CV = (1.0, 1.5, 2.0)
 AB_EFFECT = 0.20
@@ -82,7 +84,7 @@ def main() -> None:
     }
     m2["committed"] = {"vpn_access": 0.12, "laptop_performance": 0.09}
     m2["expected"] = m2["real"]["mid"]
-    m2["stretch"] = m2["synthetic"]["mid"]
+    m2["stretch"] = m2["real"]["low"]  # v1.3: real data only; synthetic kept as a stress-test reference
     m2["scale_up_floor"] = {k: BY_KEY[k].misroute_pct / 200 for k in PILOT}
 
     # M3: repeat contacts follow misrouting across the 8 categories (r = 0.93). Scale each pilot
@@ -109,8 +111,14 @@ def main() -> None:
     mde = (Z_ALPHA + Z_POWER) * math.sqrt(2 / n_arm) * CSAT_SD
 
     no_agent = np.array([pk["no_agent_share"][q] for q in ("p10", "p50", "p90")])
+    # Committed values follow the 9-in-10 rule. v1.2 promised M1 <= 11 h / 13 h, a self-fix share >= 20% and
+    # first answer -30%; each is kept while it still holds in >= 90% of simulations, otherwise it moves to the
+    # P90 rounded up (M1) or the P10 rounded down (M5) so the promise is honest.
+    m1_commit = {k: max(V12_M1[k], math.ceil(pilot[k]["v1_1"]["p90"])) for k in PILOT}
+    no_agent_commit = V12_NO_AGENT if no_agent[0] >= V12_NO_AGENT else math.floor(no_agent[0] * 100) / 100
+    fur_commit = V12_FUR if pk["fur_reduction"]["p10"] >= V12_FUR else math.floor(pk["fur_reduction"]["p10"] * 100) / 100
     out = {
-        "M1": {k: {"today": BY_KEY[k].avg_resolution_h, "committed": {"vpn_access": 11, "laptop_performance": 13}[k],
+        "M1": {k: {"today": BY_KEY[k].avg_resolution_h, "committed": m1_commit[k],
                    "expected": pilot[k]["v1_1"]["p50"], "stretch": pilot[k]["v1_1"]["p10"], "p90": pilot[k]["v1_1"]["p90"]}
                for k in PILOT},
         "M2": m2,
@@ -121,9 +129,10 @@ def main() -> None:
                "method": "lognormal resolution time per category, same CV before and after (CV 0.8-1.5), means from the v1.1 Monte Carlo"},
         "M5": {"fur_today_h": pk["fur_today_h"]["p50"], "fur_after_h": pk["fur_after_h"]["p50"],
                "fur_expected_reduction": pk["fur_reduction"]["p50"], "fur_stretch_reduction": pk["fur_reduction"]["p90"],
-               "fur_p10_reduction": pk["fur_reduction"]["p10"], "fur_committed_reduction": 0.30,
-               "no_agent_committed": 0.20, "no_agent_expected": float(no_agent[1]), "no_agent_stretch": float(no_agent[2]),
-               "no_agent_p10": float(no_agent[0]), "prob_no_agent_at_least_20pct": plan["prob_no_agent_at_least_20pct"]},
+               "fur_p10_reduction": pk["fur_reduction"]["p10"], "fur_committed_reduction": fur_commit,
+               "no_agent_committed": no_agent_commit, "no_agent_expected": float(no_agent[1]), "no_agent_stretch": float(no_agent[2]),
+               "no_agent_p10": float(no_agent[0]), "prob_no_agent_at_least_20pct": plan["prob_no_agent_at_least_20pct"],
+               "prob_no_agent_at_least_committed": plan["prob_no_agent_at_least"][f"{no_agent_commit:.2f}"]},
         "M6": {"committed_delta": 0.5, "mde": mde, "n_per_arm": n_arm, "survey_response": SURVEY_RESPONSE, "sd": CSAT_SD,
                "expected": None, "note": "no honest model of satisfaction; measured against control"},
         "resolution_path": {

@@ -1,52 +1,52 @@
 {
   "pilot_today_hours": 62800,
-  "pilot_saving_hours_midpoints": 33756.0705,
+  "pilot_saving_hours_midpoints": 30384.223262499996,
   "shapley_hours": {
-    "routing": 5001.875,
-    "info": 7902.524000000003,
-    "approval": 4623.318,
-    "self_fix": 10927.866499999996,
-    "queue": 5300.487000000001
+    "routing": 5046.59375,
+    "info": 8294.995012500003,
+    "approval": 4664.652300000002,
+    "self_fix": 7704.880887499997,
+    "queue": 4673.101312499996
   },
   "shapley_share": {
-    "routing": 0.14817705159135747,
-    "info": 0.23410675125826635,
-    "approval": 0.13696256499997533,
-    "self_fix": 0.32373040872752046,
-    "queue": 0.15702322342288036
+    "routing": 0.16609257068711947,
+    "info": 0.2730033590405331,
+    "approval": 0.15352218352598415,
+    "self_fix": 0.2535816308659537,
+    "queue": 0.15380025588040971
   },
   "shapley_hours_by_category": {
     "vpn_access": {
-      "routing": 3020.000000000002,
-      "info": 4036.9140000000016,
-      "approval": 4623.318,
-      "self_fix": 4098.193999999999,
-      "queue": 2632.7519999999995
+      "routing": 3047.0,
+      "info": 4104.739800000002,
+      "approval": 4664.6523000000025,
+      "self_fix": 3799.9657999999995,
+      "queue": 2254.868099999998
     },
     "laptop_performance": {
-      "routing": 1981.8749999999995,
-      "info": 3865.609999999999,
+      "routing": 1999.5937500000002,
+      "info": 4190.255212499999,
       "approval": 0.0,
-      "self_fix": 6829.6725,
-      "queue": 2667.7350000000015
+      "self_fix": 3904.915087499997,
+      "queue": 2418.2332124999994
     }
   },
   "monte_carlo_mean_share": {
-    "routing": 0.14779026349750884,
-    "info": 0.23344603696124497,
-    "approval": 0.13749850129959668,
-    "self_fix": 0.3242208334499201,
-    "queue": 0.15704436479172942
+    "routing": 0.16588182583809807,
+    "info": 0.2721232410021553,
+    "approval": 0.1544171712847039,
+    "self_fix": 0.25425791588928004,
+    "queue": 0.1533198459857627
   },
   "monte_carlo_runs": 2000,
   "plan_b_to_c": {
     "email_today_h": 10,
-    "email_new_h": 5.24948125,
+    "email_new_h": 5.967051625000001,
     "hidden_email_tickets": 158.96039603960398,
     "other_today_h": 26,
-    "own_tickets_hours": 6175.6743750000005,
-    "hidden_tickets_hours": 3298.5106785272283,
-    "total_hours": 9474.185053527228,
-    "company_mean_change_h": 0.789515421127269
+    "own_tickets_hours": 5242.832887499999,
+    "hidden_tickets_hours": 3184.445407530941,
+    "total_hours": 8427.27829503094,
+    "company_mean_change_h": 0.7022731912525783
   }
 }

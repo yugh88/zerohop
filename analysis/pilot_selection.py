@@ -205,14 +205,19 @@ ASSUMPTIONS = {
     "approval_wait_cut": (0.40, 0.70),  # one-click approval, right approver first time, reminders, auto-provision
     "zero_touch_h": (0.3, 1.0),
     "other_capture_rate": (0.50, 0.80),  # share of 'Other' tickets of a treated type the text classifier catches  # resolution time when the employee self-resolves via a guided fix
-    # zero-touch share of tickets per category (guided fix / self-service / auto-provision)
+    # zero-touch share of tickets per category (guided fix / self-service / auto-provision).
+    # v1.3 anchor (Z_BENCHMARK): MetricNet's benchmark puts the average service desk's self-service completion
+    # rate at 8.9% of incidents (0% to 48%), "the vast majority" password resets (J. Rumburg, "Metric of the Month:
+    # User Self-Service", HDI, 2018). Every non-password category is therefore capped at 9-25%: low end at that
+    # average, high end judgement (about half the best desk). Finance access and Other keep their lower ranges.
+    # Password reset stays 55-80% (judgement; the benchmark says self-fixes are mostly password resets).
     "z_password_reset": (0.55, 0.80),
-    "z_vpn_access": (0.12, 0.25),
-    "z_laptop_performance": (0.20, 0.40),
-    "z_software_installation": (0.20, 0.40),
-    "z_travel_expense": (0.30, 0.50),
+    "z_vpn_access": (0.09, 0.25),
+    "z_laptop_performance": (0.09, 0.25),
+    "z_software_installation": (0.09, 0.25),
+    "z_travel_expense": (0.09, 0.25),
     "z_finance_system_access": (0.03, 0.10),
-    "z_email_issue": (0.20, 0.35),
+    "z_email_issue": (0.09, 0.25),
     "z_other_unclear": (0.05, 0.15),
     # privileged share of each category's tickets
     "p_vpn_access": (0.50, 0.70),  # new-access requests; consistent with the synthetic intent mix (62%)
@@ -432,7 +437,11 @@ if __name__ == "__main__":
 #     Discrete-event simulation (analysis/queue_sim.py): mean wait -23% at utilisation 0.85, -31% at 0.75.
 #   approvals v2: approve from the Teams/e-mail notification, reminder at 4 h, named backup approver.
 ENHANCED = {
-    "queue_wait_share": (0.40, 0.60),   # share of remaining handling time that is queue wait (measure in discovery)
+    # share of remaining handling time that is queue wait (measured in discovery). v1.3: low end 25% from a real
+    # ServiceNow log, where 26.4% of open hours are in state New (not yet picked up) and 43.4% of the hours the desk
+    # holds the ticket (analysis/handoff_evidence.py); queueing inside "Active" cannot be separated, so the high end
+    # stays judgement.
+    "queue_wait_share": (0.25, 0.60),
     "queue_wait_cut": (0.15, 0.30),     # from the queue simulation, utilisation 0.75-0.92
     "approval_wait_cut_v2": (0.55, 0.80),
 }

@@ -3,16 +3,16 @@
     "vpn_access": {
       "today": 20,
       "committed": 11,
-      "expected": 8.482937939154283,
-      "stretch": 7.289200520931303,
-      "p90": 9.706357233519004
+      "expected": 8.808887656899563,
+      "stretch": 7.5199213641117755,
+      "p90": 10.169753625811454
     },
     "laptop_performance": {
       "today": 22,
-      "committed": 13,
-      "expected": 11.000148871910401,
-      "stretch": 9.70314481852086,
-      "p90": 12.412632144509038
+      "committed": 15,
+      "expected": 13.03048882969499,
+      "stretch": 11.736096067714682,
+      "p90": 14.441534979142563
     }
   },
   "M2": {
@@ -47,7 +47,7 @@
       "laptop_performance": 0.09
     },
     "expected": 0.06051630434782611,
-    "stretch": 0.031144437973209052,
+    "stretch": 0.049732441471571937,
     "scale_up_floor": {
       "vpn_access": 0.16,
       "laptop_performance": 0.12
@@ -61,8 +61,8 @@
       "laptop_performance": 0.07968278707724459
     },
     "stretch": {
-      "vpn_access": 0.03918241116608879,
-      "laptop_performance": 0.058356840169524284
+      "vpn_access": 0.04824409519775371,
+      "laptop_performance": 0.07185297863994775
     },
     "committed_repeat": 0.1,
     "questions_per_ticket_max": {
@@ -72,24 +72,25 @@
   },
   "M4": {
     "today_model": 0.08658187711695708,
-    "after_model": 0.013955755454798408,
-    "expected_reduction": 0.837859396575601,
-    "stretch_reduction": 0.9124114357250305,
-    "p10_reduction": 0.7584085959776273,
+    "after_model": 0.019406219796788346,
+    "expected_reduction": 0.7749371626470619,
+    "stretch_reduction": 0.8609815485838013,
+    "p10_reduction": 0.6851322244970529,
     "method": "lognormal resolution time per category, same CV before and after (CV 0.8-1.5), means from the v1.1 Monte Carlo"
   },
   "M5": {
-    "fur_today_h": 11.885870096463938,
-    "fur_after_h": 6.092345139790469,
-    "fur_expected_reduction": 0.48568506320762805,
-    "fur_stretch_reduction": 0.5358066896498955,
-    "fur_p10_reduction": 0.4316306925858772,
+    "fur_today_h": 10.534675720697738,
+    "fur_after_h": 5.796340067239373,
+    "fur_expected_reduction": 0.4485044927358238,
+    "fur_stretch_reduction": 0.5061438285078342,
+    "fur_p10_reduction": 0.3898020695424366,
     "fur_committed_reduction": 0.3,
-    "no_agent_committed": 0.2,
-    "no_agent_expected": 0.23879424711242908,
-    "no_agent_stretch": 0.28433452268772863,
-    "no_agent_p10": 0.19369973012579683,
-    "prob_no_agent_at_least_20pct": 0.86195
+    "no_agent_committed": 0.12,
+    "no_agent_expected": 0.17011735350748347,
+    "no_agent_stretch": 0.21462766471181005,
+    "no_agent_p10": 0.12597905538327703,
+    "prob_no_agent_at_least_20pct": 0.1921,
+    "prob_no_agent_at_least_committed": 0.93115
   },
   "M6": {
     "committed_delta": 0.5,
@@ -102,27 +103,27 @@
   },
   "resolution_path": {
     "committed_plan_c_m6": {
-      "p10": 8.046487723229733,
-      "p50": 8.779575419022215,
-      "p90": 9.53229616151208,
-      "prob_below_target": 0.9864
+      "p10": 8.910968127973696,
+      "p50": 9.704759996534055,
+      "p90": 10.52290806400765,
+      "prob_below_target": 0.67495
     },
     "expected_m9": {
-      "p10": 7.429434719090569,
-      "p50": 8.135909306870271,
-      "p90": 8.891476445024967,
-      "prob_below_target": 0.9999
+      "p10": 8.295765128625646,
+      "p50": 9.071414319284823,
+      "p90": 9.915211335701015,
+      "prob_below_target": 0.9231
     },
     "plan_d_m6": {
-      "p10": 7.429434719090569,
-      "p50": 8.135909306870271,
-      "p90": 8.891476445024967,
-      "prob_below_target": 0.9999
+      "p10": 8.295765128625646,
+      "p50": 9.071414319284823,
+      "p90": 9.915211335701015,
+      "prob_below_target": 0.9231
     },
     "floor": {
-      "p10": 3.821644682189253,
-      "p50": 4.409961839026323,
-      "p90": 5.0980751906463935,
+      "p10": 4.3293678392216,
+      "p50": 5.377032039953216,
+      "p90": 6.55753461941852,
       "prob_below_target": 1.0
     }
   },

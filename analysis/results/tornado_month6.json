@@ -1,0 +1,347 @@
+{
+  "plan": "C, month 6 (pilot + wave 2), v1.1 levers",
+  "month6_h_all_midpoints": 9.697,
+  "p_below_10h_all_drawn": 0.6774,
+  "runs_per_bar": 5000,
+  "seed": 20261202,
+  "ranking": [
+    {
+      "assumption": "info_completeness_gain",
+      "label": "Handling cut, complete fields",
+      "range": [
+        0.1,
+        0.25
+      ],
+      "month6_h_at_low": 10.394,
+      "month6_h_at_high": 9.0,
+      "swing_h": 1.394,
+      "p_below_10h_at_low": 0.1938,
+      "p_below_10h_at_high": 0.9924,
+      "p_swing": 0.7986,
+      "rank": 1
+    },
+    {
+      "assumption": "other_capture_rate",
+      "label": "'Other' tickets caught",
+      "range": [
+        0.5,
+        0.8
+      ],
+      "month6_h_at_low": 10.131,
+      "month6_h_at_high": 9.263,
+      "swing_h": 0.868,
+      "p_below_10h_at_low": 0.4032,
+      "p_below_10h_at_high": 0.8894,
+      "p_swing": 0.4862,
+      "rank": 2
+    },
+    {
+      "assumption": "queue_wait_share",
+      "label": "Queue wait share",
+      "range": [
+        0.25,
+        0.6
+      ],
+      "month6_h_at_low": 10.008,
+      "month6_h_at_high": 9.386,
+      "swing_h": 0.622,
+      "p_below_10h_at_low": 0.4832,
+      "p_below_10h_at_high": 0.8402,
+      "p_swing": 0.357,
+      "rank": 3
+    },
+    {
+      "assumption": "approval_wait_share",
+      "label": "Approval wait share",
+      "range": [
+        0.35,
+        0.55
+      ],
+      "month6_h_at_low": 9.958,
+      "month6_h_at_high": 9.436,
+      "swing_h": 0.522,
+      "p_below_10h_at_low": 0.5146,
+      "p_below_10h_at_high": 0.8176,
+      "p_swing": 0.303,
+      "rank": 4
+    },
+    {
+      "assumption": "queue_wait_cut",
+      "label": "Queue wait cut",
+      "range": [
+        0.15,
+        0.3
+      ],
+      "month6_h_at_low": 9.948,
+      "month6_h_at_high": 9.445,
+      "swing_h": 0.503,
+      "p_below_10h_at_low": 0.5206,
+      "p_below_10h_at_high": 0.8102,
+      "p_swing": 0.2896,
+      "rank": 5
+    },
+    {
+      "assumption": "approval_wait_cut_v2",
+      "label": "Approval wait cut",
+      "range": [
+        0.55,
+        0.8
+      ],
+      "month6_h_at_low": 9.914,
+      "month6_h_at_high": 9.479,
+      "swing_h": 0.435,
+      "p_below_10h_at_low": 0.539,
+      "p_below_10h_at_high": 0.7928,
+      "p_swing": 0.2538,
+      "rank": 6
+    },
+    {
+      "assumption": "misroute_reduction",
+      "label": "Misroute cut",
+      "range": [
+        0.5,
+        0.75
+      ],
+      "month6_h_at_low": 9.914,
+      "month6_h_at_high": 9.48,
+      "swing_h": 0.433,
+      "p_below_10h_at_low": 0.5422,
+      "p_below_10h_at_high": 0.7926,
+      "p_swing": 0.2504,
+      "rank": 7
+    },
+    {
+      "assumption": "z_laptop_performance",
+      "label": "Self-fix share: Laptop performance",
+      "range": [
+        0.09,
+        0.25
+      ],
+      "month6_h_at_low": 9.843,
+      "month6_h_at_high": 9.55,
+      "swing_h": 0.293,
+      "p_below_10h_at_low": 0.5808,
+      "p_below_10h_at_high": 0.7588,
+      "p_swing": 0.178,
+      "rank": 8
+    },
+    {
+      "assumption": "z_vpn_access",
+      "label": "Self-fix share: Vpn access",
+      "range": [
+        0.09,
+        0.25
+      ],
+      "month6_h_at_low": 9.839,
+      "month6_h_at_high": 9.555,
+      "swing_h": 0.285,
+      "p_below_10h_at_low": 0.5904,
+      "p_below_10h_at_high": 0.7558,
+      "p_swing": 0.1654,
+      "rank": 9
+    },
+    {
+      "assumption": "z_travel_expense",
+      "label": "Self-fix share: Travel expense",
+      "range": [
+        0.09,
+        0.25
+      ],
+      "month6_h_at_low": 9.831,
+      "month6_h_at_high": 9.563,
+      "swing_h": 0.268,
+      "p_below_10h_at_low": 0.5954,
+      "p_below_10h_at_high": 0.7524,
+      "p_swing": 0.157,
+      "rank": 10
+    },
+    {
+      "assumption": "handoff_penalty_h",
+      "label": "Extra hours per misroute",
+      "range": [
+        6.0,
+        14.0
+      ],
+      "month6_h_at_low": 9.818,
+      "month6_h_at_high": 9.576,
+      "swing_h": 0.242,
+      "p_below_10h_at_low": 0.5928,
+      "p_below_10h_at_high": 0.7476,
+      "p_swing": 0.1548,
+      "rank": 11
+    },
+    {
+      "assumption": "z_software_installation",
+      "label": "Self-fix share: Software installation",
+      "range": [
+        0.09,
+        0.25
+      ],
+      "month6_h_at_low": 9.793,
+      "month6_h_at_high": 9.601,
+      "swing_h": 0.192,
+      "p_below_10h_at_low": 0.6248,
+      "p_below_10h_at_high": 0.714,
+      "p_swing": 0.0892,
+      "rank": 12
+    },
+    {
+      "assumption": "zero_touch_h",
+      "label": "Self-fix time",
+      "range": [
+        0.3,
+        1.0
+      ],
+      "month6_h_at_low": 9.608,
+      "month6_h_at_high": 9.786,
+      "swing_h": 0.178,
+      "p_below_10h_at_low": 0.7222,
+      "p_below_10h_at_high": 0.6222,
+      "p_swing": 0.1,
+      "rank": 13
+    },
+    {
+      "assumption": "p_vpn_access",
+      "label": "Privileged share: Vpn access",
+      "range": [
+        0.5,
+        0.7
+      ],
+      "month6_h_at_low": 9.766,
+      "month6_h_at_high": 9.628,
+      "swing_h": 0.138,
+      "p_below_10h_at_low": 0.6334,
+      "p_below_10h_at_high": 0.7122,
+      "p_swing": 0.0788,
+      "rank": 14
+    },
+    {
+      "assumption": "z_password_reset",
+      "label": "Self-fix share: Password reset",
+      "range": [
+        0.55,
+        0.8
+      ],
+      "month6_h_at_low": 9.761,
+      "month6_h_at_high": 9.633,
+      "swing_h": 0.128,
+      "p_below_10h_at_low": 0.637,
+      "p_below_10h_at_high": 0.7142,
+      "p_swing": 0.0772,
+      "rank": 15
+    },
+    {
+      "assumption": "z_email_issue",
+      "label": "Self-fix share: Email issue",
+      "range": [
+        0.09,
+        0.25
+      ],
+      "month6_h_at_low": 9.754,
+      "month6_h_at_high": 9.639,
+      "swing_h": 0.115,
+      "p_below_10h_at_low": 0.6398,
+      "p_below_10h_at_high": 0.7066,
+      "p_swing": 0.0668,
+      "rank": 16
+    },
+    {
+      "assumption": "p_software_installation",
+      "label": "Privileged share: Software installation",
+      "range": [
+        0.6,
+        0.9
+      ],
+      "month6_h_at_low": 9.767,
+      "month6_h_at_high": 9.71,
+      "swing_h": 0.057,
+      "p_below_10h_at_low": 0.6428,
+      "p_below_10h_at_high": 0.678,
+      "p_swing": 0.0352,
+      "rank": 17
+    },
+    {
+      "assumption": "approval_wait_cut",
+      "label": "Approval wait cut (v1)",
+      "range": [
+        0.4,
+        0.7
+      ],
+      "month6_h_at_low": 9.697,
+      "month6_h_at_high": 9.697,
+      "swing_h": 0.0,
+      "p_below_10h_at_low": 0.6774,
+      "p_below_10h_at_high": 0.6774,
+      "p_swing": 0.0,
+      "rank": 18
+    },
+    {
+      "assumption": "z_finance_system_access",
+      "label": "Self-fix share: Finance system access",
+      "range": [
+        0.03,
+        0.1
+      ],
+      "month6_h_at_low": 9.697,
+      "month6_h_at_high": 9.697,
+      "swing_h": 0.0,
+      "p_below_10h_at_low": 0.6774,
+      "p_below_10h_at_high": 0.6774,
+      "p_swing": 0.0,
+      "rank": 19
+    },
+    {
+      "assumption": "z_other_unclear",
+      "label": "Self-fix share: Other unclear",
+      "range": [
+        0.05,
+        0.15
+      ],
+      "month6_h_at_low": 9.697,
+      "month6_h_at_high": 9.697,
+      "swing_h": 0.0,
+      "p_below_10h_at_low": 0.6774,
+      "p_below_10h_at_high": 0.6774,
+      "p_swing": 0.0,
+      "rank": 20
+    },
+    {
+      "assumption": "p_other_unclear",
+      "label": "Privileged share: Other unclear",
+      "range": [
+        0.1,
+        0.3
+      ],
+      "month6_h_at_low": 9.697,
+      "month6_h_at_high": 9.697,
+      "swing_h": 0.0,
+      "p_below_10h_at_low": 0.6774,
+      "p_below_10h_at_high": 0.6774,
+      "p_swing": 0.0,
+      "rank": 21
+    }
+  ],
+  "p_ranking": [
+    "info_completeness_gain",
+    "other_capture_rate",
+    "queue_wait_share",
+    "approval_wait_share",
+    "queue_wait_cut",
+    "approval_wait_cut_v2",
+    "misroute_reduction",
+    "z_laptop_performance",
+    "z_vpn_access",
+    "z_travel_expense",
+    "handoff_penalty_h",
+    "zero_touch_h",
+    "z_software_installation",
+    "p_vpn_access",
+    "z_password_reset",
+    "z_email_issue",
+    "p_software_installation",
+    "approval_wait_cut",
+    "z_finance_system_access",
+    "z_other_unclear",
+    "p_other_unclear"
+  ]
+}

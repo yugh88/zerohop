@@ -36,7 +36,7 @@ for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB
     os.environ.setdefault(_v, "4")
 # Cap the MPS allocator (fails fast instead of pushing the Mac into swap) and keep tensor shapes few: MPS caches work per
 # shape, so free-form dynamic padding made memory grow without bound in the first attempt.
-os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.5")
+os.environ.setdefault("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "0.55")
 os.environ.setdefault("PYTORCH_MPS_LOW_WATERMARK_RATIO", "0.4")
 PAD_BUCKETS = (32, 64, 96, 128)
 sys.path.insert(0, str(ROOT / "ml-service"))
@@ -178,7 +178,7 @@ def collate(ids: list[list[int]], b: list[int], dev):
     return x.to(dev), m.to(dev)
 
 
-def logits_of(model, ids: list[list[int]], dev, bs: int = 128) -> np.ndarray:
+def logits_of(model, ids: list[list[int]], dev, bs: int = 64) -> np.ndarray:
     torch = torch_mods()[0]
     model.eval()
     out = np.zeros((len(ids), model.config.num_labels), dtype=np.float32)
@@ -214,14 +214,21 @@ def finetune(fit_t, fit_y, val_t, val_y, classes, seed: int, lr: float, log) -> 
     t0 = time.time()
     for ep in range(MAX_EPOCHS):
         model.train()
-        for b in batches(fi, BATCH, shuffle=True, rng=rng):
-            x, m = collate(fi, b, dev)
-            loss = torch.nn.functional.cross_entropy(model(input_ids=x, attention_mask=m).logits, fy[b].to(dev))
-            loss.backward()
+        for step, b in enumerate(batches(fi, BATCH, shuffle=True, rng=rng)):
+            # effective batch 32 as two micro-batches of 16 (gradient accumulation): same update, lower peak memory
+            for half in (b[: len(b) // 2], b[len(b) // 2:]):
+                if not half:
+                    continue
+                x, m = collate(fi, half, dev)
+                loss = torch.nn.functional.cross_entropy(model(input_ids=x, attention_mask=m).logits, fy[half].to(dev),
+                                                         reduction="sum") / len(b)
+                loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
-            opt.zero_grad()
+            opt.zero_grad(set_to_none=True)
+            if step % 50 == 0 and dev.type == "mps":
+                torch.mps.empty_cache()
         lg = logits_of(model, vi, dev)
         p = _softmax(lg)
         vloss = float(-np.log(p[np.arange(len(vy)), vy] + 1e-12).mean())

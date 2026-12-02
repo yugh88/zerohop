@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -30,6 +31,9 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+# Keep the Mac responsive: at most 4 CPU threads for numpy / torch / sklearn, one heavy stage at a time.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "4")
 sys.path.insert(0, str(ROOT / "ml-service"))
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score

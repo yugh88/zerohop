@@ -53,7 +53,13 @@ Synthetic tickets (`ml-service/zerohop_ml/ml/synth.py`) are used only for volume
 settings and the cross-dataset label mapping are in `ml-service/zerohop_ml/ml/evidence_config.json`; 20 random matched
 tickets are in `ml-service/results/pilot_filter_sample.md`. The BPI Challenge 2013/2014 logs were not used (non-commercial terms).
 
-The deck, report and calculations workbook (v1.4.3, with PDF copies) are in [`submission/final/`](submission/final/).
+**The submission is one self-contained deck** (the brief allows a PowerPoint or a Word document):
+[`submission/deck_v1.5/ZeroHop_CaseStudy1_Deck_v1.5.pptx`](submission/deck_v1.5/) — cover, six main slides and two
+appendix slides. Appendix A holds every formula needed to recompute the headline numbers by hand and the full
+assumption table; Appendix B holds what was tested, the learning curve, the data sources with licences, what we need
+from Ericsson and the generative-AI note. The v1.4.3 report and calculations workbook (with PDF copies) stay in
+[`submission/final/`](submission/final/) as backing material for the in-person round; the deck's numbers match them
+(`scripts/submission/check_submission.py`, 0 mismatches).
 
 ## How it works
 
@@ -109,7 +115,8 @@ It was tested with all non-localhost traffic blocked.
 | `web/` | React and TypeScript interface |
 | `deploy/` | Dockerfiles, docker-compose, Helm chart, Prometheus, Jenkins, GitHub Actions, k6 load tests |
 | `docs/` | Case answers (01–06), architecture and specs (07–09), delivery plan (10), performance review (11), ADRs, decisions log |
-| `submission/final/` | The submitted deck, report and workbook |
+| `submission/deck_v1.5/` | The submission: one self-contained deck |
+| `submission/final/` | Backing report and workbook (v1.4.3), with PDF copies |
 | `scripts/` | Demo launcher and the scripts that build and cross-check the submission files |
 
 All ticket data in this repository is simulated from the case's summary table; no real employee data is used.

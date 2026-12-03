@@ -36,7 +36,7 @@ STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility"
          "if wave 2 follows (plan C)", "no longer the commitment", "November 2026", "under 2 weeks of",
          "under two weeks of", "not better on a new company", "if the silent trial shows ≥ 50%", "silent trial routes at least half", "riskier (A6)", "So I commit to under 10 hours by month nine",
          "10/10", "fell to 75.1%", "75.1% on another company", "88.3% when trained there"]
-NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
+NOTES_WINDOW_S = (600, 1550 / WPM * 60)  # slides 1-7: 10-12 min talk, at most 1,550 words (v1.5 brief)
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
           "Dirichlet", "min-max", "Min-max"]
 US_SPELLING = re.compile(r"\b(?:[a-z]+iz(?:e|ed|es|ing|ation|ations)|color|behavior|center|analyze|analyzed|program)\b")
@@ -435,7 +435,7 @@ def main() -> int:
     m, s = divmod(round(total / WPM * 60), 60)
     secs = round(total / WPM * 60)
     in_window = NOTES_WINDOW_S[0] <= secs <= NOTES_WINDOW_S[1]
-    print(f"  main slides 1–7: {total} words = {m}:{s:02d} (target 10:30–11:00: {'ok' if in_window else 'OUT OF RANGE'})")
+    print(f"  main slides 1–7: {total} words = {m}:{s:02d} (limit 1,550 words: {'ok' if in_window else 'OUT OF RANGE'})")
     bad += not in_window
     print(f"\nmismatches: {bad}")
     return 1 if bad else 0

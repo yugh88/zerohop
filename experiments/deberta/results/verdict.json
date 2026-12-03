@@ -1,0 +1,59 @@
+{
+  "rule_commit": "83f1da19d9ddb053d7b42499cb8e61b2810c1814 2026-12-03T00:27:34+05:30",
+  "per_candidate": {
+    "fine-tuned": {
+      "1_better_across_companies": {
+        "K→Z accuracy": false,
+        "Z→K accuracy": false,
+        "K→Z routed-alone precision": false
+      },
+      "1_pass": false,
+      "2_no_in_domain_loss": true,
+      "3_cpu_median_ms": 44.7,
+      "3_pass": true,
+      "helps": false
+    },
+    "frozen + LR": {
+      "1_better_across_companies": {
+        "K→Z accuracy": false,
+        "Z→K accuracy": false,
+        "K→Z routed-alone precision": false
+      },
+      "1_pass": false,
+      "2_no_in_domain_loss": true,
+      "3_cpu_median_ms": 44.7,
+      "3_pass": true,
+      "helps": false
+    },
+    "cascade": {
+      "1_better_across_companies": {
+        "K→Z accuracy": false,
+        "Z→K accuracy": false,
+        "K→Z routed-alone precision": false
+      },
+      "1_pass": false,
+      "2_no_in_domain_loss": false,
+      "3_cpu_median_ms": 44.7,
+      "3_pass": true,
+      "helps": false
+    }
+  },
+  "deberta_helps": false,
+  "latency": {
+    "parameters": 141901064,
+    "size_mb_fp32": 567.6,
+    "cpu_batch1_ms": {
+      "median": 44.7,
+      "p95": 63.8
+    },
+    "mps_batch1_ms": {
+      "median": 19.8,
+      "p95": 42.0
+    },
+    "current_model_cpu_batch1_ms": {
+      "median": 1.07,
+      "p95": 1.97
+    },
+    "threads": 4
+  }
+}

@@ -5,9 +5,8 @@ import json
 import sys
 from collections import Counter
 
-import numpy as np
-
 import common as C
+import numpy as np
 
 R = C.R
 DEB = C.HERE.parent / "deberta" / "results" / "preds"
@@ -413,6 +412,31 @@ def stage_latency() -> None:
     C.save("latency.json", {"setfit_minilm_cpu_ms": {"median": round(float(np.median(ms)), 2), "p95": round(float(np.percentile(ms, 95)), 2)},
                             "setfit_size_mb": round(sum(p.stat().st_size for p in enc_files()) / 1e6, 1), "deberta": old,
                             "ensemble_cpu_ms_median": round(old["cpu_batch1_ms"]["median"] + old["current_model_cpu_batch1_ms"]["median"], 1)})
+
+
+# ============================================================================ step 5a: DeBERTa on Zenodo, small-data settings
+def stage_zsmall() -> None:
+    D = C.data()
+    zt, zl = D["z_train"]
+    classes = sorted(set(zl))
+    vy = np.array([classes.index(v) for v in C.take(zl, D["z_val"])])
+    ty = np.array([classes.index(v) for v in D["z_test_y"]])
+    search = {}
+    for lr in ("1e-05", "2e-05", "3e-05"):
+        search[lr] = json.loads((C.PREDS / f"zsmall_search_lr{lr}_s0.json").read_text())
+    runs, info = [], []
+    for sd in range(5):
+        a = np.load(C.PREDS / f"zsmall_final_lr2e-05_s{sd}.npz")
+        cal = C.calibrate(a["val_logits"], vy, classes)
+        runs.append(C.apply(cal, a["test_logits"], D["z_test_t"], classes))
+        info.append(json.loads((C.PREDS / f"zsmall_final_lr2e-05_s{sd}.json").read_text()))
+    m = R.baseline(C.take(zt, D["z_fit"]), C.take(zl, D["z_fit"]), C.take(zt, D["z_val"]), C.take(zl, D["z_val"]))
+    old = json.loads((C.HERE.parent / "deberta" / "results" / "final.json").read_text())
+    C.save("zsmall.json", {
+        "search_val_loss": {k: round(v["best_val_loss"], 4) for k, v in search.items()}, "chosen_lr": "2e-05",
+        "epochs_run": [i["epochs_run"] for i in info], "train_minutes": [i["train_minutes"] for i in info],
+        "deberta_small_data": R.evaluate(runs, ty), "current": R.evaluate([R.baseline_score(m, D["z_test_t"])], ty),
+        "deberta_first_test": old["deberta_v3_small_finetuned"]["zenodo_in_domain"]})
 
 
 if __name__ == "__main__":

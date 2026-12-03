@@ -1,0 +1,92 @@
+jobs.py shared kaggle 0
+jobs.py shared zenodo 0
+jobs.py shared zenodo 1
+jobs.py shared zenodo 2
+jobs.py shared zenodo 3
+jobs.py shared zenodo 4
+jobs.py shared kaggle 1
+jobs.py shared kaggle 2
+jobs.py zsmall 1e-05 0 search
+jobs.py zsmall 2e-05 0 search
+jobs.py zsmall 3e-05 0 search
+jobs.py zsmall 2e-05 0 final
+jobs.py zsmall 2e-05 1 final
+jobs.py zsmall 2e-05 2 final
+jobs.py zsmall 2e-05 3 final
+jobs.py zsmall 2e-05 4 final
+jobs.py lc zenodo 50 0
+jobs.py lc zenodo 50 1
+jobs.py lc zenodo 50 2
+jobs.py lc zenodo 100 0
+jobs.py lc zenodo 100 1
+jobs.py lc zenodo 100 2
+jobs.py lc zenodo 200 0
+jobs.py lc zenodo 200 1
+jobs.py lc zenodo 200 2
+jobs.py lc zenodo 500 0
+jobs.py lc zenodo 500 1
+jobs.py lc zenodo 500 2
+jobs.py lc zenodo 1000 0
+jobs.py lc zenodo 1000 1
+jobs.py lc zenodo 1000 2
+jobs.py lc kaggle 50 0
+jobs.py lc kaggle 50 1
+jobs.py lc kaggle 50 2
+jobs.py lc kaggle 100 0
+jobs.py lc kaggle 100 1
+jobs.py lc kaggle 100 2
+jobs.py lc kaggle 200 0
+jobs.py lc kaggle 200 1
+jobs.py lc kaggle 200 2
+jobs.py lc kaggle 500 0
+jobs.py lc kaggle 500 1
+jobs.py lc kaggle 500 2
+jobs.py lc kaggle 1000 0
+jobs.py lc kaggle 1000 1
+jobs.py lc kaggle 1000 2
+jobs.py setfit zenodo 0 0
+jobs.py setfit zenodo 0 1
+jobs.py setfit zenodo 0 2
+jobs.py setfit zenodo 50 0
+jobs.py setfit zenodo 50 1
+jobs.py setfit zenodo 50 2
+jobs.py setfit zenodo 100 0
+jobs.py setfit zenodo 100 1
+jobs.py setfit zenodo 100 2
+jobs.py setfit zenodo 200 0
+jobs.py setfit zenodo 200 1
+jobs.py setfit zenodo 200 2
+jobs.py setfit zenodo 500 0
+jobs.py setfit zenodo 500 1
+jobs.py setfit zenodo 500 2
+jobs.py setfit zenodo 1000 0
+jobs.py setfit zenodo 1000 1
+jobs.py setfit zenodo 1000 2
+jobs.py setfit kaggle 0 0
+jobs.py setfit kaggle 0 1
+jobs.py setfit kaggle 0 2
+jobs.py setfit kaggle 50 0
+jobs.py setfit kaggle 50 1
+jobs.py setfit kaggle 50 2
+jobs.py setfit kaggle 100 0
+jobs.py setfit kaggle 100 1
+jobs.py setfit kaggle 100 2
+jobs.py setfit kaggle 200 0
+jobs.py setfit kaggle 200 1
+jobs.py setfit kaggle 200 2
+jobs.py setfit kaggle 500 0
+jobs.py setfit kaggle 500 1
+jobs.py setfit kaggle 500 2
+jobs.py setfit kaggle 1000 0
+jobs.py setfit kaggle 1000 1
+jobs.py setfit kaggle 1000 2
+jobs.py llm kaggle_val
+jobs.py llm zenodo_val
+jobs.py llm zenodo_test
+jobs.py llm kaggle_test
+jobs.py llmcpu
+jobs.py cv 0
+jobs.py cv 1
+jobs.py cv 2
+jobs.py cv 3
+jobs.py cv 4

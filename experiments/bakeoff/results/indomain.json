@@ -1,0 +1,185 @@
+{
+  "weights_on_current_model": [
+    0.4,
+    0.4,
+    0.4
+  ],
+  "current": {
+    "accuracy": {
+      "mean": 0.8674,
+      "spread": [
+        0.8674,
+        0.8674
+      ],
+      "ci95": [
+        0.8611,
+        0.8741
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.8673,
+      "spread": [
+        0.8673,
+        0.8673
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.6919,
+      "spread": [
+        0.6919,
+        0.6919
+      ],
+      "ci95": [
+        0.6827,
+        0.7009
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 0.9637,
+      "spread": [
+        0.9637,
+        0.9637
+      ],
+      "ci95": [
+        0.9591,
+        0.9683
+      ]
+    },
+    "ece": {
+      "mean": 0.0159,
+      "spread": [
+        0.0159,
+        0.0159
+      ]
+    },
+    "tickets": 9568,
+    "wrong_team_with_people_at_11.5pct": 0.0605,
+    "vs_keyword_rules_same_coverage_pts": {
+      "mean": 13.41,
+      "ci95": [
+        12.74,
+        14.09
+      ]
+    }
+  },
+  "deberta": {
+    "accuracy": {
+      "mean": 0.8732,
+      "spread": [
+        0.8724,
+        0.8745
+      ],
+      "ci95": [
+        0.8676,
+        0.8789
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.8703,
+      "spread": [
+        0.867,
+        0.8748
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.7006,
+      "spread": [
+        0.6796,
+        0.7188
+      ],
+      "ci95": [
+        0.6926,
+        0.7086
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 0.964,
+      "spread": [
+        0.9612,
+        0.9671
+      ],
+      "ci95": [
+        0.96,
+        0.9675
+      ]
+    },
+    "ece": {
+      "mean": 0.0171,
+      "spread": [
+        0.0155,
+        0.018
+      ]
+    },
+    "tickets": 9568,
+    "wrong_team_with_people_at_11.5pct": 0.0597,
+    "vs_keyword_rules_same_coverage_pts": {
+      "mean": 13.49,
+      "ci95": [
+        12.83,
+        14.14
+      ]
+    }
+  },
+  "ensemble": {
+    "accuracy": {
+      "mean": 0.8834,
+      "spread": [
+        0.8822,
+        0.8842
+      ],
+      "ci95": [
+        0.8777,
+        0.889
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.8806,
+      "spread": [
+        0.8786,
+        0.8826
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.7434,
+      "spread": [
+        0.7389,
+        0.7468
+      ],
+      "ci95": [
+        0.7351,
+        0.7511
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 0.9624,
+      "spread": [
+        0.9611,
+        0.9641
+      ],
+      "ci95": [
+        0.9584,
+        0.9663
+      ]
+    },
+    "ece": {
+      "mean": 0.0177,
+      "spread": [
+        0.0172,
+        0.0183
+      ]
+    },
+    "tickets": 9568,
+    "wrong_team_with_people_at_11.5pct": 0.0575,
+    "vs_keyword_rules_same_coverage_pts": {
+      "mean": 13.71,
+      "ci95": [
+        13.04,
+        14.4
+      ]
+    }
+  },
+  "keyword_rules": {
+    "fires_share": 0.5726,
+    "right_when_fires": 0.7459
+  }
+}

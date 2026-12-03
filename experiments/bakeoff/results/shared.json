@@ -1,0 +1,801 @@
+{
+  "weights_on_current_model": {
+    "kaggle": [
+      0.4,
+      0.6,
+      0.5
+    ],
+    "zenodo": [
+      1.0,
+      1.0,
+      0.9,
+      1.0,
+      1.0
+    ]
+  },
+  "kaggle_in_domain": {
+    "tickets": 4704,
+    "majority_share": 0.5791,
+    "current": {
+      "accuracy": {
+        "mean": 0.9556,
+        "spread": [
+          0.9556,
+          0.9556
+        ],
+        "ci95": [
+          0.9496,
+          0.9615
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.9494,
+        "spread": [
+          0.9494,
+          0.9494
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.98,
+        "spread": [
+          0.98,
+          0.98
+        ],
+        "ci95": [
+          0.976,
+          0.9838
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9614,
+        "spread": [
+          0.9614,
+          0.9614
+        ],
+        "ci95": [
+          0.9556,
+          0.9671
+        ]
+      },
+      "ece": {
+        "mean": 0.0091,
+        "spread": [
+          0.0091,
+          0.0091
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.0401
+    },
+    "deberta": {
+      "accuracy": {
+        "mean": 0.9532,
+        "spread": [
+          0.9492,
+          0.9583
+        ],
+        "ci95": [
+          0.9478,
+          0.9586
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.945,
+        "spread": [
+          0.9424,
+          0.95
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9726,
+        "spread": [
+          0.952,
+          0.9862
+        ],
+        "ci95": [
+          0.9692,
+          0.9761
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9656,
+        "spread": [
+          0.9599,
+          0.9736
+        ],
+        "ci95": [
+          0.961,
+          0.9702
+        ]
+      },
+      "ece": {
+        "mean": 0.0113,
+        "spread": [
+          0.0084,
+          0.017
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.0367
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.9586,
+        "spread": [
+          0.9583,
+          0.959
+        ],
+        "ci95": [
+          0.9536,
+          0.9639
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.9514,
+        "spread": [
+          0.9505,
+          0.9521
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9841,
+        "spread": [
+          0.9777,
+          0.9879
+        ],
+        "ci95": [
+          0.9814,
+          0.9871
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9651,
+        "spread": [
+          0.9634,
+          0.9676
+        ],
+        "ci95": [
+          0.9605,
+          0.9702
+        ]
+      },
+      "ece": {
+        "mean": 0.0117,
+        "spread": [
+          0.0101,
+          0.013
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.0362
+    }
+  },
+  "kaggle_to_zenodo": {
+    "tickets": 228,
+    "majority_share": 0.6053,
+    "current": {
+      "accuracy": {
+        "mean": 0.7982,
+        "spread": [
+          0.7982,
+          0.7982
+        ],
+        "ci95": [
+          0.7456,
+          0.8509
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.716,
+        "spread": [
+          0.716,
+          0.716
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9518,
+        "spread": [
+          0.9518,
+          0.9518
+        ],
+        "ci95": [
+          0.9211,
+          0.9781
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8111,
+        "spread": [
+          0.8111,
+          0.8111
+        ],
+        "ci95": [
+          0.7591,
+          0.8619
+        ]
+      },
+      "ece": {
+        "mean": 0.1092,
+        "spread": [
+          0.1092,
+          0.1092
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.1854
+    },
+    "deberta": {
+      "accuracy": {
+        "mean": 0.8202,
+        "spread": [
+          0.8114,
+          0.8333
+        ],
+        "ci95": [
+          0.7705,
+          0.867
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7683,
+        "spread": [
+          0.751,
+          0.7886
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.8728,
+        "spread": [
+          0.8289,
+          0.9254
+        ],
+        "ci95": [
+          0.8348,
+          0.9079
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8269,
+        "spread": [
+          0.7989,
+          0.8477
+        ],
+        "ci95": [
+          0.7756,
+          0.8742
+        ]
+      },
+      "ece": {
+        "mean": 0.1063,
+        "spread": [
+          0.0658,
+          0.1554
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.1652
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.8187,
+        "spread": [
+          0.8114,
+          0.8289
+        ],
+        "ci95": [
+          0.7719,
+          0.8655
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7623,
+        "spread": [
+          0.7524,
+          0.7791
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9415,
+        "spread": [
+          0.9167,
+          0.9561
+        ],
+        "ci95": [
+          0.9152,
+          0.9649
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8371,
+        "spread": [
+          0.8165,
+          0.8479
+        ],
+        "ci95": [
+          0.7909,
+          0.8816
+        ]
+      },
+      "ece": {
+        "mean": 0.0827,
+        "spread": [
+          0.0625,
+          0.1086
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.1602
+    }
+  },
+  "kaggle_to_zenodo_all923": {
+    "tickets": 923,
+    "majority_share": 0.7411,
+    "current": {
+      "accuracy": {
+        "mean": 0.8429,
+        "spread": [
+          0.8429,
+          0.8429
+        ],
+        "ci95": [
+          0.818,
+          0.8646
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7337,
+        "spread": [
+          0.7337,
+          0.7337
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9393,
+        "spread": [
+          0.9393,
+          0.9393
+        ],
+        "ci95": [
+          0.9231,
+          0.9534
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8639,
+        "spread": [
+          0.8639,
+          0.8639
+        ],
+        "ci95": [
+          0.8411,
+          0.8856
+        ]
+      },
+      "ece": {
+        "mean": 0.093,
+        "spread": [
+          0.093,
+          0.093
+        ]
+      },
+      "tickets": 923,
+      "wrong_team_with_people_at_11.5pct": 0.1348
+    },
+    "deberta": {
+      "accuracy": {
+        "mean": 0.849,
+        "spread": [
+          0.8462,
+          0.8516
+        ],
+        "ci95": [
+          0.8267,
+          0.8714
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7563,
+        "spread": [
+          0.7532,
+          0.7608
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.8931,
+        "spread": [
+          0.8657,
+          0.9274
+        ],
+        "ci95": [
+          0.8765,
+          0.9083
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8695,
+        "spread": [
+          0.8586,
+          0.8875
+        ],
+        "ci95": [
+          0.8488,
+          0.8908
+        ]
+      },
+      "ece": {
+        "mean": 0.0813,
+        "spread": [
+          0.0583,
+          0.1103
+        ]
+      },
+      "tickets": 923,
+      "wrong_team_with_people_at_11.5pct": 0.1289
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.8469,
+        "spread": [
+          0.8397,
+          0.8527
+        ],
+        "ci95": [
+          0.8238,
+          0.8686
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7484,
+        "spread": [
+          0.7349,
+          0.7618
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.9372,
+        "spread": [
+          0.9209,
+          0.9458
+        ],
+        "ci95": [
+          0.922,
+          0.9505
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.8683,
+        "spread": [
+          0.8555,
+          0.88
+        ],
+        "ci95": [
+          0.8476,
+          0.8891
+        ]
+      },
+      "ece": {
+        "mean": 0.0723,
+        "spread": [
+          0.0561,
+          0.099
+        ]
+      },
+      "tickets": 923,
+      "wrong_team_with_people_at_11.5pct": 0.1307
+    }
+  },
+  "zenodo_in_domain": {
+    "tickets": 228,
+    "majority_share": 0.6053,
+    "current": {
+      "accuracy": {
+        "mean": 0.9254,
+        "spread": [
+          0.9254,
+          0.9254
+        ],
+        "ci95": [
+          0.886,
+          0.9561
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.9037,
+        "spread": [
+          0.9037,
+          0.9037
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.5789,
+        "spread": [
+          0.5789,
+          0.5789
+        ],
+        "ci95": [
+          0.5088,
+          0.6447
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9924,
+        "spread": [
+          0.9924,
+          0.9924
+        ],
+        "ci95": [
+          0.9726,
+          1.0
+        ]
+      },
+      "ece": {
+        "mean": 0.074,
+        "spread": [
+          0.074,
+          0.074
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.0528
+    },
+    "deberta": {
+      "accuracy": {
+        "mean": 0.8123,
+        "spread": [
+          0.75,
+          0.9079
+        ],
+        "ci95": [
+          0.7693,
+          0.8509
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.6594,
+        "spread": [
+          0.5121,
+          0.8737
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.5491,
+        "spread": [
+          0.5044,
+          0.5746
+        ],
+        "ci95": [
+          0.4825,
+          0.6106
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9814,
+        "spread": [
+          0.9618,
+          1.0
+        ],
+        "ci95": [
+          0.9624,
+          0.9953
+        ]
+      },
+      "ece": {
+        "mean": 0.0533,
+        "spread": [
+          0.0265,
+          0.0776
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.0624
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.9254,
+        "spread": [
+          0.9254,
+          0.9254
+        ],
+        "ci95": [
+          0.886,
+          0.9561
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.9037,
+        "spread": [
+          0.9037,
+          0.9037
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.5772,
+        "spread": [
+          0.5702,
+          0.5789
+        ],
+        "ci95": [
+          0.5087,
+          0.6404
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.9909,
+        "spread": [
+          0.9846,
+          0.9924
+        ],
+        "ci95": [
+          0.9716,
+          1.0
+        ]
+      },
+      "ece": {
+        "mean": 0.0731,
+        "spread": [
+          0.0694,
+          0.074
+        ]
+      },
+      "tickets": 228,
+      "wrong_team_with_people_at_11.5pct": 0.0539
+    }
+  },
+  "zenodo_to_kaggle": {
+    "tickets": 4704,
+    "majority_share": 0.5791,
+    "current": {
+      "accuracy": {
+        "mean": 0.4347,
+        "spread": [
+          0.4347,
+          0.4347
+        ],
+        "ci95": [
+          0.4216,
+          0.4503
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.4009,
+        "spread": [
+          0.4009,
+          0.4009
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.0463,
+        "spread": [
+          0.0463,
+          0.0463
+        ],
+        "ci95": [
+          0.0402,
+          0.0521
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.6009,
+        "spread": [
+          0.6009,
+          0.6009
+        ],
+        "ci95": [
+          0.5374,
+          0.6681
+        ]
+      },
+      "ece": {
+        "mean": 0.2095,
+        "spread": [
+          0.2095,
+          0.2095
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.1282
+    },
+    "deberta": {
+      "accuracy": {
+        "mean": 0.3481,
+        "spread": [
+          0.2966,
+          0.4082
+        ],
+        "ci95": [
+          0.336,
+          0.3608
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.2985,
+        "spread": [
+          0.2329,
+          0.3677
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.0414,
+        "spread": [
+          0.0081,
+          0.1414
+        ],
+        "ci95": [
+          0.0378,
+          0.0453
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.6186,
+        "spread": [
+          0.3158,
+          0.8684
+        ],
+        "ci95": [
+          0.374,
+          0.4727
+        ]
+      },
+      "ece": {
+        "mean": 0.3308,
+        "spread": [
+          0.1191,
+          0.4157
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.134
+    },
+    "ensemble": {
+      "accuracy": {
+        "mean": 0.4327,
+        "spread": [
+          0.4243,
+          0.4347
+        ],
+        "ci95": [
+          0.4194,
+          0.4479
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.3996,
+        "spread": [
+          0.3948,
+          0.4009
+        ]
+      },
+      "routed_alone": {
+        "mean": 0.0537,
+        "spread": [
+          0.0463,
+          0.0829
+        ],
+        "ci95": [
+          0.0477,
+          0.0595
+        ]
+      },
+      "routed_alone_precision": {
+        "mean": 0.5746,
+        "spread": [
+          0.4692,
+          0.6009
+        ],
+        "ci95": [
+          0.5052,
+          0.6187
+        ]
+      },
+      "ece": {
+        "mean": 0.2093,
+        "spread": [
+          0.2084,
+          0.2095
+        ]
+      },
+      "tickets": 4704,
+      "wrong_team_with_people_at_11.5pct": 0.1324
+    }
+  }
+}

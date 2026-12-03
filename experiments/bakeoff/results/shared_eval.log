@@ -1,0 +1,5 @@
+13:14:58 kaggle_in_domain: current 0.956 deberta 0.953 ensemble 0.959
+13:14:58 kaggle_to_zenodo: current 0.798 deberta 0.820 ensemble 0.819
+13:14:58 kaggle_to_zenodo_all923: current 0.843 deberta 0.849 ensemble 0.847
+13:14:58 zenodo_in_domain: current 0.925 deberta 0.812 ensemble 0.925
+13:14:59 zenodo_to_kaggle: current 0.435 deberta 0.348 ensemble 0.433

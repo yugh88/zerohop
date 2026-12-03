@@ -1,0 +1,37 @@
+12:07:47 start jobs.py shared kaggle 0
+12:26:14 done jobs.py shared kaggle 0
+12:26:14 start jobs.py shared zenodo 0
+12:29:15 done jobs.py shared zenodo 0
+12:29:15 start jobs.py shared zenodo 1
+12:31:56 done jobs.py shared zenodo 1
+12:31:56 start jobs.py shared zenodo 2
+12:34:17 done jobs.py shared zenodo 2
+12:34:17 start jobs.py shared zenodo 3
+12:36:37 done jobs.py shared zenodo 3
+12:36:37 start jobs.py shared zenodo 4
+12:38:38 done jobs.py shared zenodo 4
+12:38:38 start jobs.py shared kaggle 1
+12:56:24 done jobs.py shared kaggle 1
+12:56:24 start jobs.py shared kaggle 2
+13:14:11 done jobs.py shared kaggle 2
+13:14:11 start jobs.py zsmall 1e-05 0 search
+13:23:34 done jobs.py zsmall 1e-05 0 search
+13:23:34 start jobs.py zsmall 2e-05 0 search
+13:30:17 done jobs.py zsmall 2e-05 0 search
+13:30:17 start jobs.py zsmall 3e-05 0 search
+13:35:59 done jobs.py zsmall 3e-05 0 search
+13:35:59 start jobs.py lc zenodo 50 0
+13:36:39 done jobs.py lc zenodo 50 0
+13:36:39 start jobs.py zsmall 2e-05 0 final
+13:43:21 done jobs.py zsmall 2e-05 0 final
+13:43:21 start jobs.py zsmall 2e-05 1 final
+13:50:04 done jobs.py zsmall 2e-05 1 final
+13:50:04 start jobs.py zsmall 2e-05 2 final
+13:57:47 done jobs.py zsmall 2e-05 2 final
+13:57:47 start jobs.py zsmall 2e-05 3 final
+14:04:49 done jobs.py zsmall 2e-05 3 final
+14:04:49 start jobs.py zsmall 2e-05 4 final
+14:13:52 done jobs.py zsmall 2e-05 4 final
+14:13:52 start jobs.py lc zenodo 50 1
+14:14:12 done jobs.py lc zenodo 50 1
+14:14:12 start jobs.py lc zenodo 50 2

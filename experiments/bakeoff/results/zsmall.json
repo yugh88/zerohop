@@ -1,0 +1,182 @@
+{
+  "search_val_loss": {
+    "1e-05": 0.5948,
+    "2e-05": 0.4769,
+    "3e-05": 0.5163
+  },
+  "chosen_lr": "2e-05",
+  "epochs_run": [
+    14,
+    14,
+    16,
+    15,
+    19
+  ],
+  "train_minutes": [
+    6.4,
+    6.4,
+    7.3,
+    6.8,
+    8.6
+  ],
+  "deberta_small_data": {
+    "accuracy": {
+      "mean": 0.8055,
+      "spread": [
+        0.7839,
+        0.8402
+      ],
+      "ci95": [
+        0.7793,
+        0.8292
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.7578,
+      "spread": [
+        0.7267,
+        0.8012
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.1915,
+      "spread": [
+        0.172,
+        0.2055
+      ],
+      "ci95": [
+        0.161,
+        0.2201
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 0.9773,
+      "spread": [
+        0.9556,
+        1.0
+      ],
+      "ci95": [
+        0.9581,
+        0.9898
+      ]
+    },
+    "ece": {
+      "mean": 0.0668,
+      "spread": [
+        0.0484,
+        0.0881
+      ]
+    },
+    "tickets": 657,
+    "wrong_team_with_people_at_11.5pct": 0.0975
+  },
+  "current": {
+    "accuracy": {
+      "mean": 0.8174,
+      "spread": [
+        0.8174,
+        0.8174
+      ],
+      "ci95": [
+        0.7884,
+        0.8463
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.7967,
+      "spread": [
+        0.7967,
+        0.7967
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.3973,
+      "spread": [
+        0.3973,
+        0.3973
+      ],
+      "ci95": [
+        0.3562,
+        0.4338
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 0.9923,
+      "spread": [
+        0.9923,
+        0.9923
+      ],
+      "ci95": [
+        0.9796,
+        1.0
+      ]
+    },
+    "ece": {
+      "mean": 0.0467,
+      "spread": [
+        0.0467,
+        0.0467
+      ]
+    },
+    "tickets": 657,
+    "wrong_team_with_people_at_11.5pct": 0.0724
+  },
+  "deberta_first_test": {
+    "accuracy": {
+      "mean": 0.5804,
+      "spread": [
+        0.5677,
+        0.5921
+      ],
+      "ci95": [
+        0.5444,
+        0.6144
+      ]
+    },
+    "macro_f1": {
+      "mean": 0.3429,
+      "spread": [
+        0.3322,
+        0.3504
+      ]
+    },
+    "routed_alone": {
+      "mean": 0.175,
+      "spread": [
+        0.1705,
+        0.1781
+      ],
+      "ci95": [
+        0.1456,
+        0.2035
+      ]
+    },
+    "routed_alone_precision": {
+      "mean": 1.0,
+      "spread": [
+        1.0,
+        1.0
+      ],
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "ece": {
+      "mean": 0.0864,
+      "spread": [
+        0.054,
+        0.1099
+      ]
+    },
+    "tickets": 657,
+    "wrong_team_with_people_at_11.5pct": 0.0949,
+    "vs_keyword_rules_same_coverage_pts": {
+      "mean": 0.76,
+      "ci95": [
+        -0.02,
+        1.64
+      ]
+    }
+  }
+}

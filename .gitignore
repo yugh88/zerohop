@@ -31,3 +31,6 @@ experiments/deberta/results/preds/
 experiments/bakeoff/results/preds/
 experiments/bakeoff/results/ckpt/
 experiments/bakeoff/results/mem.now
+experiments/bakeoff/checkpoints/
+experiments/bakeoff/runs/
+experiments/deberta/results/mem.now

@@ -1,0 +1,28 @@
+19:58:20 zenodo n 0 (0): current acc 0.798 prec 0.811, current_plus_deberta acc 0.822 prec 0.837, setfit acc 0.681 prec nan
+19:59:05 zenodo n 50 (50): current acc 0.790 prec 0.980, current_plus_deberta acc 0.830 prec 0.942, setfit acc 0.826 prec nan
+19:59:54 zenodo n 100 (100): current acc 0.820 prec 0.982, current_plus_deberta acc 0.858 prec 0.964, setfit acc 0.854 prec nan
+20:00:45 zenodo n 200 (200): current acc 0.847 prec 0.994, current_plus_deberta acc 0.867 prec 0.987, setfit acc 0.883 prec nan
+20:01:35 zenodo n 500 (500): current acc 0.880 prec 0.993, current_plus_deberta acc 0.898 prec 0.991, setfit acc 0.920 prec 0.980
+20:02:26 zenodo n 1000 (695): current acc 0.901 prec 0.983, current_plus_deberta acc 0.901 prec 0.983, setfit acc 0.921 prec 0.974
+20:02:47 kaggle n 0 (0): current acc 0.435 prec 0.601, current_plus_deberta acc 0.431 prec 0.560, setfit acc 0.540 prec 0.662
+20:02:58 kaggle n 50 (50): current acc 0.714 prec 0.974, current_plus_deberta acc 0.723 prec 0.985, setfit acc 0.758 prec 0.937
+20:03:09 kaggle n 100 (100): current acc 0.765 prec 0.986, current_plus_deberta acc 0.786 prec 0.990, setfit acc 0.817 prec 0.928
+20:03:20 kaggle n 200 (200): current acc 0.820 prec 0.995, current_plus_deberta acc 0.828 prec 0.993, setfit acc 0.850 prec 0.956
+20:03:33 kaggle n 500 (500): current acc 0.878 prec 0.996, current_plus_deberta acc 0.879 prec 0.997, setfit acc 0.908 prec 0.990
+20:03:47 kaggle n 1000 (1000): current acc 0.909 prec 0.986, current_plus_deberta acc 0.908 prec 0.982, setfit acc 0.919 prec 0.972
+20:06:36 zenodo n 0 (0): current acc 0.798 prec 0.811, current_plus_deberta acc 0.822 prec 0.837, setfit acc 0.681 prec nan
+20:07:23 zenodo n 50 (50): current acc 0.790 prec 0.980, current_plus_deberta acc 0.830 prec 0.942, setfit acc 0.826 prec nan
+20:08:13 zenodo n 100 (100): current acc 0.820 prec 0.982, current_plus_deberta acc 0.858 prec 0.964, setfit acc 0.854 prec nan
+20:09:06 zenodo n 200 (200): current acc 0.847 prec 0.994, current_plus_deberta acc 0.867 prec 0.987, setfit acc 0.883 prec nan
+20:09:55 zenodo n 500 (500): current acc 0.880 prec 0.993, current_plus_deberta acc 0.898 prec 0.991, setfit acc 0.920 prec 0.980
+20:10:46 zenodo n 1000 (695): current acc 0.901 prec 0.983, current_plus_deberta acc 0.901 prec 0.983, setfit acc 0.921 prec 0.974
+20:11:07 kaggle n 0 (0): current acc 0.435 prec 0.601, current_plus_deberta acc 0.431 prec 0.560, setfit acc 0.540 prec 0.662
+20:11:17 kaggle n 50 (50): current acc 0.714 prec 0.974, current_plus_deberta acc 0.723 prec 0.985, setfit acc 0.758 prec 0.937
+20:11:28 kaggle n 100 (100): current acc 0.765 prec 0.986, current_plus_deberta acc 0.786 prec 0.990, setfit acc 0.817 prec 0.928
+20:11:40 kaggle n 200 (200): current acc 0.820 prec 0.995, current_plus_deberta acc 0.828 prec 0.993, setfit acc 0.850 prec 0.956
+20:11:53 kaggle n 500 (500): current acc 0.878 prec 0.996, current_plus_deberta acc 0.879 prec 0.997, setfit acc 0.908 prec 0.990
+20:12:07 kaggle n 1000 (1000): current acc 0.909 prec 0.986, current_plus_deberta acc 0.908 prec 0.982, setfit acc 0.919 prec 0.972
+20:12:21 kaggle extension n 2000: current acc 0.925 prec 0.983
+20:12:39 kaggle extension n 3000: current acc 0.932 prec 0.978
+20:13:01 kaggle extension n 5000: current acc 0.939 prec 0.973
+20:13:39 kaggle extension n 10000: current acc 0.946 prec 0.970

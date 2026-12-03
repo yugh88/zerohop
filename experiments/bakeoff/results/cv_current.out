@@ -1,0 +1,26 @@
+12:11:05 fold 0 seed 0: accuracy 0.8655
+12:11:49 fold 0 seed 1: accuracy 0.8679
+12:12:32 fold 0 seed 2: accuracy 0.8650
+12:13:14 fold 0 seed 3: accuracy 0.8668
+12:13:51 fold 0 seed 4: accuracy 0.8660
+12:14:38 fold 1 seed 0: accuracy 0.8653
+12:15:24 fold 1 seed 1: accuracy 0.8689
+12:16:11 fold 1 seed 2: accuracy 0.8645
+12:16:53 fold 1 seed 3: accuracy 0.8657
+12:17:34 fold 1 seed 4: accuracy 0.8651
+12:18:21 fold 2 seed 0: accuracy 0.8671
+12:19:04 fold 2 seed 1: accuracy 0.8655
+12:19:48 fold 2 seed 2: accuracy 0.8617
+12:20:29 fold 2 seed 3: accuracy 0.8651
+12:21:11 fold 2 seed 4: accuracy 0.8656
+12:21:54 fold 3 seed 0: accuracy 0.8624
+12:22:39 fold 3 seed 1: accuracy 0.8590
+12:23:20 fold 3 seed 2: accuracy 0.8614
+12:24:03 fold 3 seed 3: accuracy 0.8617
+12:24:45 fold 3 seed 4: accuracy 0.8617
+12:25:30 fold 4 seed 0: accuracy 0.8633
+12:26:13 fold 4 seed 1: accuracy 0.8613
+12:26:51 fold 4 seed 2: accuracy 0.8638
+12:27:35 fold 4 seed 3: accuracy 0.8614
+12:28:19 fold 4 seed 4: accuracy 0.8606
+12:28:21 cv_current done

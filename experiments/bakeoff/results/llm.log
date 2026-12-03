@@ -1,0 +1,30 @@
+19:49:41 llm kaggle_val 0/300 median 3321 ms
+19:49:57 llm kaggle_val 50/300 median 250 ms
+19:50:14 llm kaggle_val 100/300 median 250 ms
+19:50:29 llm kaggle_val 150/300 median 248 ms
+19:50:46 llm kaggle_val 200/300 median 248 ms
+19:51:01 llm kaggle_val 250/300 median 248 ms
+19:51:15 llm kaggle_val done, median 247 ms per ticket
+19:51:19 llm zenodo_val 0/105 median 1279 ms
+19:51:26 llm zenodo_val 50/105 median 132 ms
+19:51:33 llm zenodo_val 100/105 median 132 ms
+19:51:33 llm zenodo_val done, median 132 ms per ticket
+19:51:39 llm zenodo_test 0/228 median 1285 ms
+19:51:50 llm zenodo_test 50/228 median 245 ms
+19:51:59 llm zenodo_test 100/228 median 134 ms
+19:52:09 llm zenodo_test 150/228 median 134 ms
+19:52:20 llm zenodo_test 200/228 median 134 ms
+19:52:25 llm zenodo_test done, median 134 ms per ticket
+19:52:40 llm kaggle_test 0/600 median 1618 ms
+19:52:53 llm kaggle_test 50/600 median 245 ms
+19:53:08 llm kaggle_test 100/600 median 246 ms
+19:53:23 llm kaggle_test 150/600 median 246 ms
+19:53:37 llm kaggle_test 200/600 median 246 ms
+19:53:54 llm kaggle_test 250/600 median 246 ms
+19:54:10 llm kaggle_test 300/600 median 246 ms
+19:54:26 llm kaggle_test 350/600 median 247 ms
+19:54:43 llm kaggle_test 400/600 median 247 ms
+19:54:58 llm kaggle_test 450/600 median 247 ms
+19:55:11 llm kaggle_test 500/600 median 246 ms
+19:55:25 llm kaggle_test 550/600 median 246 ms
+19:55:38 llm kaggle_test done, median 246 ms per ticket

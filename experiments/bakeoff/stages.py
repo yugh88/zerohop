@@ -297,6 +297,7 @@ def stage_cv_report() -> None:
 
 # ============================================================================ step 4: learning curve
 N_LIST = (0, 50, 100, 200, 500, 1000)
+N_EXT = (2000, 3000, 5000, 10000)  # extension, current model only
 
 
 def stage_lc() -> None:
@@ -348,6 +349,9 @@ def stage_lc() -> None:
                     runs["setfit"].append(C.apply(cal_s, b["test_logits"], te_t, C.SHARED))
             n_used = min(n, pool)
             res["points"][str(n)] = {"own_tickets_used": n_used, **{k: R.evaluate(v, y) for k, v in runs.items()}}
+            right = {k: [r[0].argmax(1) == y for r in v[:3]] for k, v in runs.items()}
+            res["points"][str(n)]["paired_accuracy_diff_vs_current"] = {
+                k: C.paired_diff(right[k], right["current"]) for k in ("current_plus_deberta", "setfit")}
             log(f"{target} n {n} ({n_used}): " + ", ".join(f"{k} acc {res['points'][str(n)][k]['accuracy']['mean']:.3f} "
                                                             f"prec {res['points'][str(n)][k]['routed_alone_precision']['mean']:.3f}"
                                                             for k in runs))
@@ -357,6 +361,24 @@ def stage_lc() -> None:
                   and res["points"][str(n)][k]["accuracy"]["mean"] >= same["accuracy"]["mean"] - 0.02]
             need[k] = min(res["points"][str(n)]["own_tickets_used"] for n in ok) if ok else None
         res["tickets_needed"] = need
+        # Extension beyond the pre-set grid (added after the grid was read, labelled as such): the current model only
+        # (CPU, seconds per fit), where its own-ticket pool allows more than 1,000, to locate n for the same rule.
+        if pool > max(N_LIST):
+            ext = {}
+            for n in N_EXT:
+                if n > pool:
+                    continue
+                runs_c = []
+                for sd in range(5):
+                    m = R.baseline(*jobs.lc_val(target, n, sd))
+                    runs_c.append(R.baseline_score(m, te_t))
+                ext[str(n)] = {"own_tickets_used": n, "current": R.evaluate(runs_c, y)}
+                log(f"{target} extension n {n}: current acc {ext[str(n)]['current']['accuracy']['mean']:.3f} "
+                    f"prec {ext[str(n)]['current']['routed_alone_precision']['mean']:.3f}")
+            res["extension_current_only"] = ext
+            ok = [int(n) for n, e in ext.items() if e["current"]["routed_alone_precision"]["mean"] >= 0.95
+                  and e["current"]["accuracy"]["mean"] >= same["accuracy"]["mean"] - 0.02]
+            res["tickets_needed_current_with_extension"] = need["current"] or (min(ok) if ok else None)
         out[target] = res
     C.save("learning_curve.json", out)
 
@@ -381,7 +403,11 @@ def stage_llm_eval() -> None:
         sh_src = "kaggle" if test == "zenodo_test" else "zenodo"
         S = jobs.shared_sets(sh_src)
         m = R.baseline(*S["fit"], *S["val"])
-        out[test]["current_same_tickets"] = R.evaluate([tuple(x[a["idx"]] for x in R.baseline_score(m, T_t))], a["y"])
+        cur = tuple(x[a["idx"]] for x in R.baseline_score(m, T_t))
+        out[test]["current_same_tickets"] = R.evaluate([cur], a["y"])
+        llm_p = C.apply(cal, a["logits"], texts, C.SHARED)[0]
+        out[test]["paired_accuracy_diff_llm_minus_current"] = C.paired_diff([llm_p.argmax(1) == a["y"]],
+                                                                           [cur[0].argmax(1) == a["y"]])
     C.save("llm.json", out)
 
 
@@ -437,6 +463,98 @@ def stage_zsmall() -> None:
         "epochs_run": [i["epochs_run"] for i in info], "train_minutes": [i["train_minutes"] for i in info],
         "deberta_small_data": R.evaluate(runs, ty), "current": R.evaluate([R.baseline_score(m, D["z_test_t"])], ty),
         "deberta_first_test": old["deberta_v3_small_finetuned"]["zenodo_in_domain"]})
+
+
+# ============================================================================ verdict: the pre-registered rule, applied
+def _cross_company_runs() -> dict:
+    """Per-seed (probs, auto) on the two cross-company test sets for current, DeBERTa, ensemble and the cascade
+    (current routes alone when its gate passes, otherwise DeBERTa decides), all shared-label models."""
+    import jobs
+    S = {"kaggle": jobs.shared_sets("kaggle"), "zenodo": jobs.shared_sets("zenodo")}
+    sh = C.load("shared.json")["weights_on_current_model"]
+    out = {}
+    for test, src, seeds in (("kaggle_to_zenodo", "kaggle", (0, 1, 2)), ("zenodo_to_kaggle", "zenodo", (0, 1, 2, 3, 4))):
+        tgt = "zenodo" if src == "kaggle" else "kaggle"
+        te_t, te_y = S[tgt]["test"]
+        m = R.baseline(*S[src]["fit"], *S[src]["val"])
+        cur_val, cur = R.baseline_score(m, S[src]["val"][0])[0], R.baseline_score(m, te_t)
+        vy = _yi(S[src]["val"][1])
+        r = {"y": _yi(te_y), "current": [cur], "deberta": [], "ensemble": [], "cascade": []}
+        for i, sd in enumerate(seeds):
+            a = np.load(C.PREDS / f"shared_{src}_s{sd}.npz")
+            cal = C.calibrate(a["val_logits"], vy, C.SHARED)
+            pd_val = R._softmax(a["val_logits"] / cal["T"])
+            pd = C.apply(cal, a["other_test_logits"], te_t, C.SHARED)
+            r["deberta"].append(pd)
+            r["ensemble"].append(_ens(cur_val, pd_val, vy, S[src]["val"][0], cur[0], pd[0], te_t, C.SHARED, sh[src][i])[0])
+            r["cascade"].append((np.where(cur[1][:, None], cur[0], pd[0]), cur[1] | pd[1]))
+        out[test] = r
+    return out
+
+
+def stage_verdict() -> None:
+    sh, ind, llm, lat = C.load("shared.json"), C.load("indomain.json"), C.load("llm.json"), C.load("latency.json")
+    runs = _cross_company_runs()
+    cross = {}
+    for test, r in runs.items():
+        y = r["y"]
+        cross[test] = {k: R.evaluate(r[k], y) for k in ("current", "deberta", "ensemble", "cascade")}
+        right = {k: [p[0].argmax(1) == y for p in r[k]] for k in ("current", "deberta", "ensemble", "cascade")}
+        cross[test]["paired_accuracy_diff_vs_current"] = {k: C.paired_diff(right[k], right["current"])
+                                                          for k in ("deberta", "ensemble", "cascade")}
+    for k in ("current", "deberta", "ensemble"):  # same numbers as shared.json (sanity check)
+        assert abs(cross["kaggle_to_zenodo"][k]["accuracy"]["mean"] - sh["kaggle_to_zenodo"][k]["accuracy"]["mean"]) < 1e-3
+
+    def above(cand: dict, cur: dict, metric: str) -> bool:
+        c = cand[metric].get("ci95") or [float("nan")] * 2
+        return bool(c[0] > cur[metric]["ci95"][1])
+
+    cpu = {"deberta": lat["deberta"]["cpu_batch1_ms"]["median"], "ensemble": lat["ensemble_cpu_ms_median"],
+           "cascade": lat["deberta"]["cpu_batch1_ms"]["median"],
+           "mistral_7b_zero_shot": json.loads((C.OUT / "llm_cpu_latency.json").read_text())["median_ms_after_load"]}
+    cur_in = ind["current"]["routed_alone_precision"]["mean"]
+    verdict = {}
+    for k in ("deberta", "ensemble", "cascade"):
+        kz, zk = cross["kaggle_to_zenodo"], cross["zenodo_to_kaggle"]
+        c1 = {"K→Z accuracy": above(kz[k], kz["current"], "accuracy"), "Z→K accuracy": above(zk[k], zk["current"], "accuracy"),
+              "K→Z routed-alone precision": above(kz[k], kz["current"], "routed_alone_precision")}
+        if k == "cascade":
+            c2 = None  # in-domain cascade from the DeBERTa experiment: precision CI [0.9451, 0.9543] < current 0.9637
+            c2_pass = False
+        else:
+            c2 = ind[k]["routed_alone_precision"]["ci95"][1]
+            c2_pass = c2 >= cur_in
+        verdict[k] = {"1_better_across_companies": c1, "1_pass": any(c1.values()), "2_upper_ci_in_domain_precision": c2,
+                      "2_pass": c2_pass, "3_cpu_median_ms": cpu[k], "3_pass": cpu[k] <= 100}
+    lz, lk = llm["zenodo_test"], llm["kaggle_test"]
+    c1 = {"K→Z accuracy": above(lz["llm"], lz["current_same_tickets"], "accuracy"),
+          "Z→K accuracy": above(lk["llm"], lk["current_same_tickets"], "accuracy"),
+          "K→Z routed-alone precision": False}  # routes no ticket alone at the 95% gate: undefined, cannot pass
+    verdict["mistral_7b_zero_shot"] = {"1_better_across_companies": c1, "1_pass": any(c1.values()),
+                                       "2_upper_ci_in_domain_precision": None, "2_pass": None,
+                                       "2_note": "zero-shot, not run on the 8-topic set; moot because criterion 3 fails",
+                                       "3_cpu_median_ms": cpu["mistral_7b_zero_shot"],
+                                       "3_gpu_median_ms": round(lz["gpu_ms_median"], 1),
+                                       "3_pass": cpu["mistral_7b_zero_shot"] <= 100}
+    for v in verdict.values():
+        v["adopted"] = bool(v["1_pass"] and v["2_pass"] and v["3_pass"])
+    import io
+    import subprocess
+
+    import joblib
+    D = C.data()
+    m8 = R.baseline(C.take(D["k_text"], D["k_fit"]), C.take(D["k_lab"], D["k_fit"]),
+                    C.take(D["k_text"], D["k_val"]), C.take(D["k_lab"], D["k_val"]))
+    buf = io.BytesIO()
+    joblib.dump(m8, buf, compress=3)
+    ol = subprocess.run(["ollama", "list"], capture_output=True, text=True).stdout
+    sizes = {"current_model_mb_joblib": round(buf.tell() / 1e6, 1), "deberta_mb_fp32": lat["deberta"]["size_mb_fp32"],
+             "setfit_minilm_mb": lat["setfit_size_mb"],
+             "mistral_ollama_list": next((ln.split()[2] + " " + ln.split()[3] for ln in ol.splitlines() if ln.startswith("mistral")), None)}
+    C.save("verdict.json", {"rule": "DECISION_RULE.md (commit aec737f)", "sizes": sizes, "cross_company": {
+        t: {k: v for k, v in d.items()} for t, d in cross.items()}, "candidates": verdict})
+    for k, v in verdict.items():
+        print(k, {x: v[x] for x in ("1_pass", "2_pass", "3_pass", "adopted")}, v["1_better_across_companies"])
 
 
 if __name__ == "__main__":

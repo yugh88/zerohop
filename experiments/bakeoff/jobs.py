@@ -10,9 +10,8 @@ from __future__ import annotations
 import json
 import sys
 
-import numpy as np
-
 import common as C
+import numpy as np
 
 LR = 6e-5  # chosen on validation in the DeBERTa experiment (results/search.json)
 

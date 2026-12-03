@@ -1,0 +1,25 @@
+{
+  "setfit_minilm_cpu_ms": {
+    "median": 8.35,
+    "p95": 14.92
+  },
+  "setfit_size_mb": 90.9,
+  "deberta": {
+    "parameters": 141901064,
+    "size_mb_fp32": 567.6,
+    "cpu_batch1_ms": {
+      "median": 44.7,
+      "p95": 63.8
+    },
+    "mps_batch1_ms": {
+      "median": 19.8,
+      "p95": 42.0
+    },
+    "current_model_cpu_batch1_ms": {
+      "median": 1.07,
+      "p95": 1.97
+    },
+    "threads": 4
+  },
+  "ensemble_cpu_ms_median": 45.8
+}

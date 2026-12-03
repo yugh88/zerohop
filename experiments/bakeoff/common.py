@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -16,8 +17,10 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+os.environ.setdefault("USE_TF", "0")  # a TensorFlow install in the venv must not be picked up by transformers
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 sys.path.insert(0, str(HERE.parent / "deberta"))
-import run as R  # noqa: E402  (sets the thread / MPS caps before torch is imported)
+import run as R
 
 OUT = HERE / "results"
 PREDS = OUT / "preds"

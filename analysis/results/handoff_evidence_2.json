@@ -1,0 +1,69 @@
+{
+  "dataset": {
+    "name": "Help Desk Tickets (M. Abdellatif, Mendeley Data v3)",
+    "url": "https://doi.org/10.17632/btm76zndnt.3",
+    "licence": "CC BY 4.0",
+    "helpdesk_tickets_used": 33043,
+    "helpdesk_tickets_dropped": {
+      "no_status_history": 0,
+      "created_before_history": 15831,
+      "never_reached_end_status": 2
+    },
+    "history_starts": "2015-08-16T08:06:58+00:00",
+    "sha256": {
+      "issues.csv": "eab3b8857bc19bd917e0767fb9c30b7714d5468b25c5a1c1cd71a760e9602f02",
+      "issues_change_history.csv": "93f6d99893bac6eb755c075dc4a3c3f655cab7c6b4e2d54a3dca0b26e4b6a3c6"
+    }
+  },
+  "resolution_h": {
+    "mean": 1021.2,
+    "median": 166.9,
+    "p99_cap": 23427.6
+  },
+  "handed_off_at_least_once": 0.4255,
+  "resolution_by_handoffs": {
+    "0": {
+      "tickets": 18982,
+      "mean_h": 1364.5,
+      "median_h": 188.2
+    },
+    "1": {
+      "tickets": 9452,
+      "mean_h": 450.3,
+      "median_h": 116.3
+    },
+    "2+": {
+      "tickets": 4609,
+      "mean_h": 777.9,
+      "median_h": 177.6
+    }
+  },
+  "one_vs_no_handoff_within_strata": {
+    "strata_used": 112,
+    "tickets_used": 10060,
+    "mean_extra_h": -206.5,
+    "median_extra_h": 138.8,
+    "relative_to_no_handoff_mean": 0.217
+  },
+  "extra_h_per_handoff_fixed_effects": 148.2,
+  "open_hours_share": {
+    "queue_not_picked_up": 0.6252,
+    "waiting_on_customer": 0.2167,
+    "by_status": {
+      "open": 0.6233,
+      "waiting": 0.2167,
+      "in_progress": 0.103,
+      "validation": 0.0404,
+      "pending_deployment": 0.0103,
+      "testing_monitoring": 0.0023,
+      "to_do": 0.002,
+      "monitoring": 0.0012,
+      "under_review": 0.0004,
+      "in_review": 0.0003,
+      "approved": 0.0002,
+      "reopened": 0.0,
+      "pending_customer_approval": 0.0
+    }
+  },
+  "caveat": "Associations in one company's customer helpdesk, not causal effects; checks shape, not Ericsson's values."
+}

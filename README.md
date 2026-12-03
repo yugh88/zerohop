@@ -30,10 +30,11 @@ hand-offs, slow resolution and repeat contacts. The case asks for a three-month 
 
 **Expected result (simulated, every assumption stated as a range):** pilot resolution time VPN 20 h → 8.8 h and
 Laptop 22 h → 13.0 h; tickets sent to the wrong team 32% · 24% → about 6%. Two categories cannot reach the
-company-wide target alone, so if the second wave of categories follows, the company average is projected under
-10 h by month nine (likely 9.1 h, 92.3% of simulations). Month six is likely 9.7 h, under 10 h in only
-67.5%: v1.3 anchored the self-fix and queue assumptions in a published benchmark and real data, and both moved the
-projection the wrong way.
+company-wide target alone: with VPN and laptop at zero hours the average would still be 12.8 h. The commitment is a
+rule set by one measure. Week 2: measured offline on past Other tickets; weeks 3–4: confirmed in the silent trial;
+week 6: if ≥ 50% routed right, plan D (under 10 h by month 6, 92.3% of simulations), else plan C (month 9, 92.3%).
+Plan C's month 6 is likely 9.7 h, under 10 h in only 67.5%, after v1.3 anchored the self-fix and queue assumptions in
+a published benchmark and real data.
 
 ## Evidence: real data first
 
@@ -41,7 +42,9 @@ projection the wrong way.
 |---|---|---|---|
 | Routing on pilot-type tickets | Kaggle "IT Service Ticket Classification" (CC0), 742 VPN / laptop-type of 47,837 | 88.9% right; 73.0% routed alone, 97.4% of those right | `ml-service/zerohop_ml/ml/real_evidence.py` |
 | Model vs keyword rules (same coverage) | Kaggle (CC0) · Zenodo 7648117 (CC BY 4.0), 2,229 tickets | 19.7 points fewer wrong-team tickets · only 0.8 on the second company | same |
-| A second company, out of domain | train Kaggle, test Zenodo (3 shared labels) | 75.1% vs 88.3% in-domain; 84.1% right when routed alone | same |
+| A second company, out of domain | train Kaggle, test Zenodo, the 3 topics both share | 79.8% vs 92.5% trained there; 81.1% right when routed alone (v1.3's 75.1% let the model predict labels Zenodo never uses) | `experiments/bakeoff/` |
+| Bigger models (rule set before testing) | same data | none adopted: DeBERTa +2.2 and an average +2.1 points on a new company, within the noise; Mistral 7B (local) +11 points but 0.8 s a ticket and routes none alone | `experiments/bakeoff/BAKEOFF.md` |
+| How many own tickets | learning curve, same data | 5,000 to come within 2 points of training on that company; Ericsson's existing history holds them, so the model trains on them in week 2 | same |
 | Hand-offs and waiting | UCI ServiceNow incident log (CC BY 4.0), 24,918 incidents | +59 h per reassignment (association); 26% of open hours not yet picked up | `analysis/handoff_evidence.py` |
 | Self-fix share | MetricNet via HDI (2018), cited | 8.9% average self-service completion, best 48% | ranges in `analysis/pilot_selection.py` |
 | Sensitivity | the assumption ranges | top 3 for month 6: complete fields, "Other" caught, queue share | `analysis/tornado_month6.py` |
@@ -50,7 +53,7 @@ Synthetic tickets (`ml-service/zerohop_ml/ml/synth.py`) are used only for volume
 settings and the cross-dataset label mapping are in `ml-service/zerohop_ml/ml/evidence_config.json`; 20 random matched
 tickets are in `ml-service/results/pilot_filter_sample.md`. The BPI Challenge 2013/2014 logs were not used (non-commercial terms).
 
-The submitted deck, report and calculations workbook are in [`submission/final/`](submission/final/).
+The deck, report and calculations workbook (v1.4.3, with PDF copies) are in [`submission/final/`](submission/final/).
 
 ## How it works
 

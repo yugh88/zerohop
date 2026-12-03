@@ -33,7 +33,7 @@ STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility"
          "Committed path", "We commit to 8.8", "plan B", "automated tests", "852 formulas", "Docker",
          "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it",
          "zero-touch", "Zero-touch", "84.6%", "87.8%", "94.6%", "1.6–2.8%", "under 10 h by month 6", "below 10 h by month 6",
-         "10/10"]
+         "10/10", "fell to 75.1%", "75.1% on another company", "88.3% when trained there"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
           "Dirichlet", "min-max", "Min-max"]
@@ -255,6 +255,13 @@ def main() -> int:
     kp, ks = rev["kaggle"]["pilot_type_tickets"], rev["kaggle"]["pilot_type_tickets_strict_filter"]
     zo, zp, od = rev["zenodo"]["out_of_fold_5"], rev["zenodo"]["publisher_split"], rev["out_of_domain"]
     gap = lambda s: s["wrong_team"]["human_0.115"]["model_better_than_coverage_matched_rules_pp"]
+    bo = ROOT / "experiments/bakeoff/results"
+    sh = json.loads((bo / "shared.json").read_text())
+    lc = json.loads((bo / "learning_curve.json").read_text())
+    vd = json.loads((bo / "verdict.json").read_text())
+    llm = json.loads((bo / "llm.json").read_text())
+    need = lc["kaggle"]["tickets_needed_current_with_extension"]
+    at_need = lc["kaggle"]["extension_current_only"][str(need)]["current"]
     checks += [
         ("Real: pilot-type tickets matched", "real_evidence.json", f"{rev['pilot_filter']['matched']}", "DR"),
         ("Real: pilot-type accuracy", "real_evidence.json", floor1(kp["model"]["accuracy"]), "DR"),
@@ -266,9 +273,12 @@ def main() -> int:
         ("Real: model vs rules, second company (pts)", "real_evidence.json", f"{gap(zo):.1f}", "DR"),
         ("Real: second company accuracy", "real_evidence.json", floor1(zp["accuracy"]), "R"),
         ("Real: second company tickets", "real_evidence.json", f"{rev['datasets']['zenodo']['tickets']:,}", "DR"),
-        ("Real: out-of-domain accuracy", "real_evidence.json", floor1(od["kaggle_to_zenodo"]["accuracy_all_labels"]), "DR"),
-        ("Real: in-domain reference", "real_evidence.json", floor1(od["in_domain_zenodo_shared_labels"]["accuracy_all_labels"]), "DR"),
-        ("Real: out-of-domain right when alone", "real_evidence.json", floor1(od["kaggle_to_zenodo"]["auto_route_precision"]), "R"),
+        # v1.4: the cross-company test on the 3 shared topics replaces v1.3's all-label figures (kept only as "before")
+        ("Real: cross-company accuracy, shared topics", "bakeoff shared.json", f"{sh['kaggle_to_zenodo']['current']['accuracy']['mean']:.1%}", "DR"),
+        ("Real: same-company reference, shared topics", "bakeoff shared.json", f"{sh['zenodo_in_domain']['current']['accuracy']['mean']:.1%}", "DR"),
+        ("Real: cross-company right when alone", "bakeoff shared.json",
+         f"{sh['kaggle_to_zenodo']['current']['routed_alone_precision']['mean']:.1%}", "R"),
+        ("Real: v1.3 figure named as before", "real_evidence.json", f"v1.3: {floor1(od['kaggle_to_zenodo']['accuracy_all_labels'])}", "R"),
         ("Real: hours per reassignment (UCI)", "handoff_evidence.json", f"{hand['extra_h_per_reassignment_fixed_effects']:.0f} h", "DR"),
         ("Real: awaiting-user share (UCI)", "handoff_evidence.json", pct(hand["open_hours_share_by_state"]["Awaiting User Info"]), "R"),
         ("Real: New share (UCI)", "handoff_evidence.json", pct(hand["open_hours_share_by_state"]["New"]), "DR"),
@@ -284,6 +294,27 @@ def main() -> int:
         ("What we need from Ericsson", "brief", "What we need from Ericsson", "DR"),
         ("Synthetic in one line", "brief", "used only for volume and stress testing", "DR"),
     ]
+    # v1.4: bake-off, learning curve; the "What we tested" table must agree cell by cell in all three files
+    checks += [
+        ("Bake-off: own tickets needed", "learning_curve.json", f"{need:,}", "DR"),
+        ("Bake-off: accuracy at that n", "learning_curve.json", f"{at_need['accuracy']['mean']:.1%}", "DR"),
+        ("Bake-off: right when alone at that n", "learning_curve.json", f"{at_need['routed_alone_precision']['mean']:.1%}", "DR"),
+        ("Bake-off: second company, all own tickets", "learning_curve.json",
+         f"{lc['zenodo']['points']['1000']['current']['accuracy']['mean']:.1%} with all {lc['zenodo']['own_ticket_pool']}", "DR"),
+        ("Bake-off: Mistral across companies", "llm.json", f"{llm['zenodo_test']['llm']['accuracy']['mean']:.1%}", "DR"),
+        ("Bake-off: nothing adopted", "verdict.json", "none adopted" if not any(c["adopted"] for c in vd["candidates"].values())
+         else "ADOPTED", "D"),
+    ]
+    mb = wv["Model_Bakeoff"] if "Model_Bakeoff" in wv.sheetnames else None
+    tested = []
+    if mb is not None:
+        r = next(r for r in range(1, 40) if mb[f"A{r}"].value == "What we tested") + 2
+        while mb[f"A{r}"].value and not str(mb[f"A{r}"].value).startswith("¹"):
+            tested += [str(mb.cell(r, c).value) for c in range(1, 8) if mb.cell(r, c).value not in (None, "—")]
+            r += 1
+    slide9 = slides.get("ppt/slides/slide9.xml", "")
+    miss = [t for t in tested if t not in slide9 or t not in report]
+    checks.append(("Workbook = deck = report: What we tested", "Model_Bakeoff", "ok" if tested and not miss else f"MISSING {miss[:3]}", "X"))
     a_ws = wv["Assumptions"]
     basis_ok = (a_ws["F4"].value == "Basis (why this range)"
                 and all(a_ws[f"F{r}"].value for r in [*range(5, 27), 28, 29])

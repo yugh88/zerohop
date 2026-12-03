@@ -72,10 +72,10 @@ def stage_mapping() -> None:
         L += ["", f"## {name}", ""]
         for m in ("current", "deberta"):
             r = res[key][m]
-            L += [f"**{m}** ({r['tickets']} tickets): accuracy over all labels {r['accuracy_all_labels']:.1%}; "
+            L += [(f"**{m}** ({r['tickets']} tickets): accuracy over all labels {r['accuracy_all_labels']:.1%}; "
                   f"argmax over the shared labels only {r['accuracy_shared_labels_only']:.1%}; "
                   f"predicted a label the test company cannot have {r['predicted_outside_shared_labels']:.1%}; "
-                  f"chance {r['chance_uniform_shared']:.1%} uniform / {r['chance_majority']:.1%} majority.", "",
+                  f"chance {r['chance_uniform_shared']:.1%} uniform / {r['chance_majority']:.1%} majority."), "",
                   "| true label | predicted (counts, seeds averaged) |", "|---|---|"]
             L += [f"| {t} | " + ", ".join(f"{c} {v:g}" for c, v in row.items()) + " |" for t, row in r["matrix"].items()]
             L.append("")
@@ -273,7 +273,7 @@ def stage_cv_report() -> None:
     st = np.array([R.pilot_group(t, strict=True) is not None for t in D["k_text"]])
     out = {"ensemble_weights": ws}
     for name, mask in (("all_47837", np.ones(n, bool)), ("pilot_type_742", pil), ("strict_256", st)):
-        sub = lambda runs: [(p[mask], a[mask]) for p, a in runs]
+        sub = lambda runs, mask=mask: [(p[mask], a[mask]) for p, a in runs]
         rs = {k: v[mask] for k, v in rules.items()}
         r = {"tickets": int(mask.sum()),
              "current": R.evaluate(sub(cur), y[mask], rs),
@@ -547,7 +547,7 @@ def stage_verdict() -> None:
                     C.take(D["k_text"], D["k_val"]), C.take(D["k_lab"], D["k_val"]))
     buf = io.BytesIO()
     joblib.dump(m8, buf, compress=3)
-    ol = subprocess.run(["ollama", "list"], capture_output=True, text=True).stdout
+    ol = subprocess.run(["ollama", "list"], capture_output=True, text=True, check=False).stdout
     sizes = {"current_model_mb_joblib": round(buf.tell() / 1e6, 1), "deberta_mb_fp32": lat["deberta"]["size_mb_fp32"],
              "setfit_minilm_mb": lat["setfit_size_mb"],
              "mistral_ollama_list": next((ln.split()[2] + " " + ln.split()[3] for ln in ol.splitlines() if ln.startswith("mistral")), None)}

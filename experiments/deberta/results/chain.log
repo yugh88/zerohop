@@ -1,0 +1,18 @@
+--- restart 00:50:22
+00:50:22 start search
+00:50:42 FAILED search
+--- restart 00:50:55
+00:50:56 start search
+00:53:16 FAILED search
+--- restart 00:54:05 (one process per training run)
+00:54:05 start search
+00:55:06 FAILED search
+--- restart 00:55:44 (micro-batch 16 x 2)
+00:55:44 start search
+02:09:56 done search
+02:09:56 start frozen
+02:12:57 done frozen
+02:12:57 start final
+05:39:41 done final
+05:39:41 start latency
+05:40:42 done latency

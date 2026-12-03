@@ -28,3 +28,6 @@ CLAUDE.md
 BUILD_PROMPT.md
 .venv-dl/
 experiments/deberta/results/preds/
+experiments/bakeoff/results/preds/
+experiments/bakeoff/results/ckpt/
+experiments/bakeoff/results/mem.now

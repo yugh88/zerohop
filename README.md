@@ -54,7 +54,7 @@ settings and the cross-dataset label mapping are in `ml-service/zerohop_ml/ml/ev
 tickets are in `ml-service/results/pilot_filter_sample.md`. The BPI Challenge 2013/2014 logs were not used (non-commercial terms).
 
 **The submission is one self-contained deck** (the brief allows a PowerPoint or a Word document):
-[`submission/deck_v1.5/ZeroHop_CaseStudy1_Deck_v1.5.pptx`](submission/deck_v1.5/) — cover, six main slides and two
+[`submission/deck_v1.5/ZeroHop_CaseStudy1_Deck_v1.5.1.pptx`](submission/deck_v1.5/) — cover, six main slides and two
 appendix slides. Appendix A holds every formula needed to recompute the headline numbers by hand and the full
 assumption table; Appendix B holds what was tested, the learning curve, the data sources with licences, what we need
 from Ericsson and the generative-AI note. The v1.4.3 report and calculations workbook (with PDF copies) stay in

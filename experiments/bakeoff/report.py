@@ -154,6 +154,9 @@ def main() -> None:
               f"{need['current_plus_deberta'] or 'not reached'}, SetFit {need['setfit'] or 'not reached'}."
               + (f" With the extension (current model only, added after the grid was read): "
                  f"{r['tickets_needed_current_with_extension']:,}." if r.get("tickets_needed_current_with_extension") else ""), ""]
+    L += [("Seeds: the current model's columns average seeds 0–4; Average and SetFit average seeds 0–2 (DeBERTa and SetFit "
+           "fits are slow). The two difference columns pair the same tickets on seeds 0–2 for both models, so compare models "
+           "with those, not across the accuracy columns."), ""]
     L += [("SetFit routes no ticket alone at small n on Zenodo (its 95% gate cannot be certified on a tiny validation set), "
           "so its precision is undefined there and the rule fails by definition."), ""]
     # ---------------------------------------------------------------- step 5

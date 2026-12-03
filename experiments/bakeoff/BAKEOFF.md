@@ -21,7 +21,28 @@ The three label pairs are right (confusion matrices and 20 examples per label in
 
 ## 2. Five-fold cross-validation on the 742 VPN / laptop-type tickets
 
-Pending: the five DeBERTa folds are still training.
+Same 5 folds for every model (`results/folds.json`). Current model 5 seeds; DeBERTa 1 run per fold.
+
+| Subset | Model | Accuracy | Routed alone | Right when routed alone |
+|---|---|---|---|---|
+| 742 pilot-type | current | 90.1% [88.1%–92.0%] | 73.5% | 97.5% [96.2%–98.6%] |
+| 742 pilot-type | deberta | 90.4% [88.5%–92.6%] | 74.1% | 96.7% [95.2%–98.1%] |
+| 742 pilot-type | ensemble | 91.5% [89.6%–93.5%] | 76.8% | 97.0% [95.5%–98.3%] |
+| 256 strict | current | 92.0% [88.1%–94.9%] | 80.9% | 98.7% [97.1%–99.9%] |
+| 256 strict | deberta | 93.8% [90.6%–96.5%] | 85.2% | 98.2% [96.0%–99.6%] |
+| 256 strict | ensemble | 94.1% [91.0%–96.9%] | 84.8% | 98.2% [95.9%–99.6%] |
+| all 47,837 | current | 86.4% [86.1%–86.7%] | 65.4% | 96.7% [96.5%–96.9%] |
+| all 47,837 | deberta | 87.6% [87.4%–87.9%] | 71.7% | 96.8% [96.6%–97.0%] |
+| all 47,837 | ensemble | 88.3% [88.0%–88.5%] | 74.7% | 96.6% [96.4%–96.8%] |
+
+Paired differences against the current model (95% bootstrap CI):
+
+- pilot_type_742, deberta: accuracy +0.4 pts [-1.6, +2.3] (within the noise); routed alone +0.6 pts [-2.5, +3.8] (within the noise); routed alone and wrong +0.6 pts [-0.5, +1.7] (within the noise)
+- pilot_type_742, ensemble: accuracy +1.4 pts [-0.2, +3.1] (within the noise); routed alone +3.3 pts [+0.7, +5.9]; routed alone and wrong +0.5 pts [-0.5, +1.4] (within the noise)
+- strict_256, deberta: accuracy +1.7 pts [-1.0, +4.8] (within the noise); routed alone +4.2 pts [-0.1, +8.8] (within the noise); routed alone and wrong +0.5 pts [-0.9, +2.1] (within the noise)
+- strict_256, ensemble: accuracy +2.1 pts [-0.4, +5.1] (within the noise); routed alone +3.8 pts [+0.7, +7.7]; routed alone and wrong +0.5 pts [-0.9, +2.2] (within the noise)
+- all_47837, deberta: accuracy +1.2 pts [+1.0, +1.5]; routed alone +6.3 pts [+6.0, +6.6]; routed alone and wrong +0.2 pts [+0.1, +0.3]
+- all_47837, ensemble: accuracy +1.9 pts [+1.6, +2.1]; routed alone +9.3 pts [+9.0, +9.6]; routed alone and wrong +0.4 pts [+0.3, +0.5]
 
 ## 3. Label-noise ceiling (Kaggle)
 
@@ -60,6 +81,8 @@ Tickets needed (pre-set grid to 1,000): current not reached, average not reached
 | 695 | 90.1% · 71.3% · 98.3% | 90.1% · 69.2% · 98.3% | 92.1% · 61.6% · 97.4% | +0.0 pts [-2.6, +2.8] (within the noise) | +2.1 pts [-1.0, +5.6] (within the noise) |
 
 Tickets needed (pre-set grid to 1,000): current not reached, average not reached, SetFit 500.
+
+Seeds: the current model's columns average seeds 0–4; Average and SetFit average seeds 0–2 (DeBERTa and SetFit fits are slow). The two difference columns pair the same tickets on seeds 0–2 for both models, so compare models with those, not across the accuracy columns.
 
 SetFit routes no ticket alone at small n on Zenodo (its 95% gate cannot be certified on a tiny validation set), so its precision is undefined there and the rule fails by definition.
 

@@ -85,3 +85,8 @@ jobs.py llm zenodo_val
 jobs.py llm zenodo_test
 jobs.py llm kaggle_test
 jobs.py llmcpu
+jobs.py cv 0
+jobs.py cv 1
+jobs.py cv 2
+jobs.py cv 3
+jobs.py cv 4

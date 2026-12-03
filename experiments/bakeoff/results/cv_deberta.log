@@ -1,2 +1,25 @@
 19:56:40 fold 0: fit 32528 val 5741 test 9568
 20:08:49   seed 0 lr 6e-05 epoch 1: val loss 0.4671 acc 0.8509 (12.0 min)
+20:20:13   seed 0 lr 6e-05 epoch 2: val loss 0.3997 acc 0.8709 (23.4 min)
+20:31:32   seed 0 lr 6e-05 epoch 3: val loss 0.3878 acc 0.8843 (34.7 min)
+20:32:20 fold 0 done (34.7 min)
+20:32:36 fold 1: fit 32528 val 5741 test 9568
+20:44:04   seed 0 lr 6e-05 epoch 1: val loss 0.4861 acc 0.8493 (11.3 min)
+20:55:21   seed 0 lr 6e-05 epoch 2: val loss 0.4025 acc 0.8674 (22.6 min)
+21:06:39   seed 0 lr 6e-05 epoch 3: val loss 0.3937 acc 0.8777 (33.9 min)
+21:07:25 fold 1 done (33.9 min)
+21:07:28 fold 2: fit 32529 val 5741 test 9567
+21:18:58   seed 0 lr 6e-05 epoch 1: val loss 0.4583 acc 0.8512 (11.3 min)
+21:30:15   seed 0 lr 6e-05 epoch 2: val loss 0.3931 acc 0.8709 (22.6 min)
+21:41:32   seed 0 lr 6e-05 epoch 3: val loss 0.3786 acc 0.8823 (33.9 min)
+21:42:19 fold 2 done (33.9 min)
+21:42:41 fold 3: fit 32529 val 5741 test 9567
+21:54:09   seed 0 lr 6e-05 epoch 1: val loss 0.4830 acc 0.8526 (11.3 min)
+22:05:26   seed 0 lr 6e-05 epoch 2: val loss 0.3658 acc 0.8789 (22.6 min)
+22:16:43   seed 0 lr 6e-05 epoch 3: val loss 0.3717 acc 0.8835 (33.9 min)
+22:17:30 fold 3 done (33.9 min)
+22:17:34 fold 4: fit 32529 val 5741 test 9567
+22:29:12   seed 0 lr 6e-05 epoch 1: val loss 0.4576 acc 0.8544 (11.3 min)
+22:40:29   seed 0 lr 6e-05 epoch 2: val loss 0.3800 acc 0.8732 (22.6 min)
+22:51:47   seed 0 lr 6e-05 epoch 3: val loss 0.3831 acc 0.8877 (33.9 min)
+22:52:34 fold 4 done (33.9 min)

@@ -32,7 +32,8 @@ STALE = ["≤ 10% each", "628 formulas", "633 formulas", "impact × feasibility"
          "Original plan, core levers only", "Recommended plan", "645 formulas", "Two analysts", "agent-confirmed",
          "Committed path", "We commit to 8.8", "plan B", "automated tests", "852 formulas", "Docker",
          "Plan D, best realistic case", "measured week 1)", "an support", "prove the method", "can beat it",
-         "zero-touch", "Zero-touch", "84.6%", "87.8%", "94.6%", "1.6–2.8%", "under 10 h by month 6", "below 10 h by month 6",
+         "zero-touch", "Zero-touch", "84.6%", "87.8%", "94.6%", "1.6–2.8%", "Committed, if wave 2 follows",
+         "if wave 2 follows (plan C)", "no longer the commitment", "riskier (A6)", "So I commit to under 10 hours by month nine",
          "10/10", "fell to 75.1%", "75.1% on another company", "88.3% when trained there"]
 NOTES_WINDOW_S = (630, 660)  # 10:30-11:00 for slides 1-7
 JARGON = ["Monte Carlo", "P10", "P50", "P90", "Wilson", "ECE", "temperature scaling", "conformal", "Conformal", "TF-IDF",
@@ -150,8 +151,17 @@ def main() -> int:
         ("Real data: 5-fold routed alone", "real_eval.json", floor1(cv["auto_route_share"]["mean"]), "R"),
         ("Prototype, one line", "brief", "working prototype of the flow exists", "DR"),
         # three tiers for the company mean, plan D, floor
-        ("Commitment: under 10 h by month 9", "9-in-10 rule", "under 10 h by month 9", "D"),
-        ("Commitment in the report", "9-in-10 rule", "below 10 h by month 9", "R"),
+        ("Rule: plan D by month 6 (exact wording)", "KPI_Tiers!C81",
+         f"10 h by month 6 if the silent trial shows ≥ 50% of past Other tickets routed right (plan D, {pct(g('KPI_Tiers', 'C81'), 1)}", "DR"),
+        ("Rule: otherwise plan C by month 9", "KPI_Tiers!C79", f"otherwise by month 9 (plan C, {pct(g('KPI_Tiers', 'C79'), 1)}", "DR"),
+        ("Rule: week-6 row on slide 7", "brief", "Plan D: Other joins wave 2; under 10 h by month 6", "D"),
+        ("Rule: plan D staffing stated", "Rollout!B63:B107", f"same {g('Rollout', 'B63')} people, {g('Rollout', 'B107'):.0f} of 13 weeks", "DR"),
+        ("Pilot alone cannot reach 10 h", "Baseline!B28", f"the company average would be {g('Baseline', 'B28'):.1f} h", "R"),
+        ("Rule in the workbook (Rollout note)", "Rollout!A105",
+         "ok" if f"(plan D, {pct(g('KPI_Tiers', 'C81'), 1)}); otherwise by month 9 (plan C, {pct(g('KPI_Tiers', 'C79'), 1)})" in g("Rollout", "A105")
+         else "MISSING", "X"),
+        ("Plan D month 6 P(< 10 h) = plan_18h.json", "KPI_Tiers!C81",
+         "ok" if abs(g("KPI_Tiers", "C81") - plans["D"]["v1_1"][1]["prob_below_target"]) < 1e-4 else "OUT OF SYNC", "X"),
         ("P(< 10 h) month 9, plan C", "KPI_Tiers!C79", pct(g("KPI_Tiers", "C79"), 1), "DR"),
         ("Plan C month 6, likely", "KPI_Tiers!B78", f"likely {g('KPI_Tiers', 'B78'):.1f} h", "DR"),
         ("Expected: month 9, P50", "KPI_Tiers!B79", f"{g('KPI_Tiers', 'B79'):.1f} h", "DR"),

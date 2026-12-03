@@ -18,6 +18,11 @@ Where each part of the brief is answered (deck slide / report section)
 Every measure has three levels: Committed (what we promise), Likely (the middle estimate) and Best realistic
 (the optimistic case, never a promise). Technical terms are explained in plain words in report Appendix A5.
 
+Commitment (v1.4.2): under 10 h by month 6 if the silent trial shows ≥ 50% of past Other tickets routed right (plan D,
+92.3%); otherwise by month 9 (plan C, 92.3%). Plan D uses the same 3 people, 12 of 13 weeks. Even if VPN and laptop fell
+to zero hours, the company average would be 12.8 h (workbook Baseline!B28), so the pilot proves the method and the
+rollout reaches the target.
+
 Evidence (v1.4): real public data first. Ticket routing was tested on two openly licensed real ticket sets and across
 them (on the topics both share). Every model tried (keyword rules, the current model, DeBERTa, an average, a cascade, a
 local LLM) is in one table, judged by one rule set before testing; none beat the current model on a new company within

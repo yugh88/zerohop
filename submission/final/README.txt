@@ -18,10 +18,13 @@ Where each part of the brief is answered (deck slide / report section)
 Every measure has three levels: Committed (what we promise), Likely (the middle estimate) and Best realistic
 (the optimistic case, never a promise). Technical terms are explained in plain words in report Appendix A5.
 
-Evidence (v1.3): real public data first. Ticket routing was tested on two openly licensed real ticket sets and across them;
-hand-off delay and waiting were measured in a public ServiceNow incident log; self-fix ranges start at a published benchmark.
-Every claim is labelled Real, Real (published), Case data, Synthetic or Judgement in report Appendix C and the workbook's
-Evidence_Table sheet. Synthetic tickets are used only for volume and stress testing.
+Evidence (v1.4): real public data first. Ticket routing was tested on two openly licensed real ticket sets and across
+them (on the topics both share). Every model tried (keyword rules, the current model, DeBERTa, an average, a cascade, a
+local LLM) is in one table, judged by one rule set before testing; none beat the current model on a new company within
+100 ms. With 5,000 of its own tickets the model came within 2 points of one trained on that company. Hand-off delay and
+waiting were measured in two public logs; self-fix ranges start at a published benchmark. Every claim is labelled Real,
+Real (published), Case data, Synthetic or Judgement in report Appendix C and the workbook's Evidence_Table and
+Model_Bakeoff sheets. Synthetic tickets are used only for volume and stress testing.
 
 Baseline used: the stated 18 h. The case table averages 17.05 h; the 0.95 h gap is carried unchanged in every projection.
 Workbook: blue = inputs (case table and named assumptions), black = formulas, lilac = simulation output, yellow = key results. See its README sheet.

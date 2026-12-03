@@ -400,19 +400,20 @@ def bakeoff_paragraphs() -> str:
         f"(within 2 points; {p(AT_NEED['routed_alone_precision']['mean'])} right when routed alone). Zenodo: "
         f"{p(ZEN_MAX['current']['accuracy']['mean'])} with all {ZEN_POOL} it has (bar {p(ZEN_BAR)}). From 50 own tickets, "
         f"routed-alone precision was ≥ 95% on both. {NEED:,} is under 2 weeks of VPN + laptop volume; points above "
-        "1,000 were added after the planned grid was read."), False)
+        "1,000 were added after the grid was read."), False)
     body += para_xml(runs=list(lc))
     cv = ""
     if CVR:
         pt = CVR["pilot_type_742"]
         dd, de = pt["deberta_minus_current"]["accuracy"], pt["ensemble_minus_current"]["accuracy"]
         within = lambda d: "within the noise" if d["ci95"][0] <= 0 <= d["ci95"][1] else "outside the noise"
-        cv = (f" Five-fold, same folds for every model: current {p(pt['current']['accuracy']['mean'])} "
-              f"[{ci(pt['current']['accuracy'])}]; DeBERTa {dd['diff'] * 100:+.1f} points ({within(dd)}), average "
-              f"{de['diff'] * 100:+.1f} ({within(de)}).")
+        both = within(dd) if within(dd) == within(de) else None
+        cv = (f" Five-fold, same folds: current {p(pt['current']['accuracy']['mean'])} [{ci(pt['current']['accuracy'])}]; "
+              f"DeBERTa {dd['diff'] * 100:+.1f}, average {de['diff'] * 100:+.1f} points"
+              + (f", both {both}." if both else f" ({within(dd)}; {within(de)})."))
     body += para_xml(spacing=AFTER, runs=[("Pilot-type tickets. ", True), (
-        "The pilot filter matched 742 tickets (about 9 in 20 clearly VPN or laptop in a sample); a stricter filter (256 "
-        "tickets, about 18 in 20) gives 91.8% right and 99.0% when routed alone." + cv, False)])
+        "742 tickets matched the pilot filter (about 9 in 20 clearly VPN or laptop); a stricter filter (256, about 18 in "
+        "20) gives 91.8% right and 99.0% when routed alone." + cv, False)])
     return body
 
 
@@ -601,14 +602,20 @@ def workbook() -> None:
 
 
 def readme_txt() -> None:
+    import textwrap
     t = README.read_text()
-    old = "Evidence (v1.3): real public data first."
-    new = ("Evidence (v1.4): real public data first. Every model we tried (keyword rules, the current model, DeBERTa, an "
-           f"average, a cascade, a local LLM) is in one table under one rule set before testing; none beat the current model "
-           f"on a new company within 100 ms. With {NEED:,} of its own tickets the model came within 2 points of one trained "
-           "on that company. See the Model_Bakeoff sheet and experiments/bakeoff/BAKEOFF.md.\n")
-    t = once(t, old, new + old.replace("(v1.3)", "(v1.3 base)"), "README.txt")
-    README.write_text(t)
+    i = t.index("Evidence (v1.3): real public data first.")
+    j = t.index("Synthetic tickets are used only for volume and stress testing.", i) + len(
+        "Synthetic tickets are used only for volume and stress testing.")
+    new = ("Evidence (v1.4): real public data first. Ticket routing was tested on two openly licensed real ticket sets and "
+           "across them (on the topics both share). Every model tried (keyword rules, the current model, DeBERTa, an average, "
+           "a cascade, a local LLM) is in one table, judged by one rule set before testing; none beat the current model on a "
+           f"new company within 100 ms. With {NEED:,} of its own tickets the model came within 2 points of one trained on "
+           "that company. Hand-off delay and waiting were measured in two public logs; self-fix ranges start at a published "
+           "benchmark. Every claim is labelled Real, Real (published), Case data, Synthetic or Judgement in report Appendix C "
+           "and the workbook's Evidence_Table and Model_Bakeoff sheets. Synthetic tickets are used only for volume and stress "
+           "testing.")
+    README.write_text(t[:i] + "\n".join(textwrap.wrap(new, 120)) + t[j:])
 
 
 def main() -> None:

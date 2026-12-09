@@ -11,6 +11,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import rawTaxonomy from '../../../contracts/taxonomy.json';
 import type { Taxonomy } from '../api/types';
 import { Icon, type IconName } from '../components/Icon';
+import { RepoLink } from '../components/RepoLink';
 import { cx } from '../components/ui';
 import { usePersona } from '../persona/PersonaContext';
 import { homeFor } from '../session';
@@ -99,6 +100,7 @@ function TopNav() {
         ZeroHop
       </Link>
       <span className={s.navNote}>How it works · simulated data</span>
+      <RepoLink variant="pill" className={s.navRepo} />
       <a href="#try" className={s.navCta}>
         Try the demo
         <Icon name="arrow" size={16} />
@@ -791,6 +793,9 @@ function TryIt() {
           Open the app <Icon name="arrow" size={16} />
         </Link>
       </p>
+      <div className={s.narrow} data-reveal>
+        <RepoLink variant="banner" className={s.repoBanner} />
+      </div>
     </section>
   );
 }

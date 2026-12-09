@@ -123,6 +123,15 @@ describe('Tour', () => {
     expect(screen.getByRole('link', { name: /Open the app/ })).toHaveAttribute('href', '/');
   });
 
+  it('points to the source on GitHub from the nav and from the closing section', async () => {
+    mockApi([{ method: 'GET', path: '/demo/personas', reply: () => new Promise(() => {}) }]);
+    renderApp('/tour');
+    const links = await screen.findAllByRole('link', { name: /Source code on GitHub/ });
+    expect(links).toHaveLength(2);
+    links.forEach((l) => expect(l).toHaveAttribute('href', 'https://github.com/yugh88/zerohop'));
+    expect(screen.getByRole('heading', { name: /open on GitHub/ })).toBeInTheDocument();
+  });
+
   it('says so when the live demo is unreachable', async () => {
     mockApi([{ method: 'GET', path: '/demo/personas', reply: () => ({ status: 503, json: { title: 'Down' } }) }]);
     renderApp('/tour');

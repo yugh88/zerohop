@@ -122,6 +122,25 @@ describe('App shell', () => {
     }
   });
 
+  it('links to the source on GitHub on every layout, in a new tab', () => {
+    for (const width of [1440, 1199, 767]) {
+      viewport(width);
+      api();
+      const { unmount } = renderInSession(<Shell>page</Shell>, ananya, '/');
+      const links = screen.getAllByRole('link', { name: /Source code on GitHub/ });
+      // sidebar card + top-bar pill; rail tile + pill; phone header mark + card at the foot of the page
+      expect(links).toHaveLength(2);
+      for (const l of links) {
+        expect(l).toHaveAttribute('href', 'https://github.com/yugh88/zerohop');
+        expect(l).toHaveAttribute('target', '_blank');
+        expect(l).toHaveAttribute('rel', 'noopener noreferrer');
+      }
+      if (width < 768) expect(within(screen.getByRole('main')).getByRole('link', { name: /GitHub/ })).toBeVisible();
+      unmount();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('hides the tour entry outside the demo', async () => {
     viewport(1440);
     mockApi([

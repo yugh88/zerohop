@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { ApiError, api } from '../api/client';
 import type { Approval } from '../api/types';
 import { Icon } from '../components/Icon';
+import { RepoLink } from '../components/RepoLink';
 import { BottomSheet, Button, Card, Field, TextArea, ToggleChip, cx } from '../components/ui';
 import { checkResults } from '../lib/checks';
 import { dayMonth, relativeTime } from '../lib/format';
@@ -164,6 +165,8 @@ export function ApproveFromLink() {
           </Button>
         </BottomSheet>
       )}
+
+      <RepoLink variant="card" className={s.repo} />
     </div>
   );
 }

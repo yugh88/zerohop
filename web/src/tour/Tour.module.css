@@ -1454,6 +1454,19 @@
   text-decoration: none;
   box-shadow: var(--primary-glow);
 }
+.repoBanner {
+  margin-top: var(--s7);
+  text-align: left;
+}
+/* Narrow phones: brand, GitHub and "Try the demo" share one row, so GitHub shows as its mark only. */
+@media (max-width: 430px) {
+  .navRepo {
+    padding: 0 11px;
+  }
+  .navRepo > span {
+    display: none;
+  }
+}
 .openApp:hover {
   color: var(--primary-text);
 }

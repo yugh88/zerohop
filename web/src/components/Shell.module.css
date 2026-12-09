@@ -470,6 +470,23 @@
   color: var(--cream);
 }
 
+/* The GitHub link on the rail sits with the tour tile; in the phone header it gives way on narrow phones, where
+   the card at the foot of every page carries it instead. */
+.repoRail {
+  align-self: center;
+  border-radius: var(--r-md);
+  width: 48px;
+  height: 48px;
+}
+@media (max-width: 430px) {
+  .repoHeader {
+    display: none;
+  }
+}
+.repoFoot {
+  margin-top: var(--s6);
+}
+
 /* ---------------------------------------------------------------- top bar */
 .top {
   height: 64px;

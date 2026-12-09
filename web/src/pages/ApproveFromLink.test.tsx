@@ -85,5 +85,9 @@ describe('Approve from a notification link', () => {
     renderApp('/approvals/act?token=tok-a');
     expect(await screen.findByRole('alert')).toHaveTextContent('This link was already used');
     expect(screen.getByRole('link', { name: 'Open approvals in ZeroHop' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Source code on GitHub/ })).toHaveAttribute(
+      'href',
+      'https://github.com/yugh88/zerohop',
+    );
   });
 });

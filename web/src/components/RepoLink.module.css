@@ -1,0 +1,269 @@
+/* The link to the source on GitHub. Cocoa and cream like the tour card, so it reads as part of the app. */
+
+/* ---------------------------------------------------------------- pill: top bars */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--cocoa);
+  color: var(--cream);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  overflow: hidden;
+  box-shadow:
+    0 8px 20px rgba(30, 21, 17, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition:
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+.pill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transform: skewX(-18deg);
+  pointer-events: none;
+}
+.pill:hover,
+.pill:focus-visible {
+  color: var(--cream);
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 26px rgba(30, 21, 17, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.pill svg:last-child {
+  opacity: 0.7;
+  transition: transform 200ms var(--ease);
+}
+.pill:hover svg:last-child {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pill::after {
+    animation: shine 6s var(--ease) 1.5s infinite;
+  }
+  .pill:hover::after {
+    animation: none;
+    left: 130%;
+    transition: left 800ms var(--ease);
+  }
+}
+@keyframes shine {
+  0%,
+  80% {
+    left: -70%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+@media (max-width: 560px) {
+  .pillLong {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- icon: rail and phone header */
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--glass-edge);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px rgba(120, 72, 48, 0.14);
+  transition:
+    transform 200ms var(--ease),
+    background 200ms var(--ease);
+}
+.icon:hover,
+.icon:focus-visible {
+  color: var(--ink);
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* ---------------------------------------------------------------- card: sidebar */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 9px 10px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--glass-edge);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px rgba(120, 72, 48, 0.08);
+  transition:
+    transform 220ms var(--ease),
+    background 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+}
+.card:hover,
+.card:focus-visible {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 12px 24px rgba(120, 72, 48, 0.14);
+}
+.cardTile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--cocoa);
+  color: var(--cream);
+  box-shadow: 0 6px 14px rgba(30, 21, 17, 0.22);
+}
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.cardTitle {
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cardSub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cardArrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  background: rgba(42, 30, 24, 0.06);
+  transition: transform 220ms var(--ease);
+}
+.card:hover .cardArrow {
+  transform: translate(2px, -2px);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- banner: closing call to action */
+.banner {
+  position: relative;
+  container-type: inline-size;
+  border-radius: var(--r-xl);
+  background: var(--cocoa);
+  color: var(--cream);
+  overflow: hidden;
+  box-shadow:
+    0 24px 50px rgba(30, 21, 17, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 120% at 0% 0%, rgba(240, 140, 100, 0.35), transparent 60%),
+    radial-gradient(50% 90% at 100% 100%, rgba(217, 205, 238, 0.18), transparent 60%);
+  pointer-events: none;
+}
+.bannerInner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+  padding: var(--s5) var(--s6);
+}
+.bannerTile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: rgba(251, 227, 210, 0.12);
+  border: 1px solid rgba(251, 227, 210, 0.18);
+}
+.bannerText {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.bannerTitle {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  color: var(--cream);
+}
+.bannerSub {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cream-2);
+}
+.bannerCta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: var(--primary-glow);
+  transition: transform 200ms var(--ease);
+}
+.bannerCta:hover,
+.bannerCta:focus-visible {
+  color: var(--primary-text);
+  transform: translateY(-2px);
+}
+@container (max-width: 640px) {
+  .bannerInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s4);
+    padding: var(--s5);
+  }
+  .bannerCta {
+    align-self: stretch;
+    justify-content: center;
+  }
+}

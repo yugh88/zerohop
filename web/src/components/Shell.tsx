@@ -5,6 +5,7 @@ import { useLayout, type Layout } from '../lib/useMediaQuery';
 import { usePersona } from '../persona/PersonaContext';
 import { useSession } from '../session';
 import { Icon, type IconName } from './Icon';
+import { RepoLink } from './RepoLink';
 import { Avatar, Badge, cx } from './ui';
 import s from './Shell.module.css';
 
@@ -219,6 +220,7 @@ function Sidebar({ compact }: { compact: boolean }) {
       </nav>
       <div className={s.bottom}>
         <TourCard variant={compact ? 'rail' : 'card'} />
+        <RepoLink variant={compact ? 'icon' : 'card'} className={compact ? s.repoRail : undefined} />
         {!compact && (has('admin') || has('analyst')) && <PilotCard />}
         <PersonaRow compact={compact} />
       </div>
@@ -348,6 +350,7 @@ function TopBar() {
       <div className={s.topRight}>
         {pathname === '/queue' && <QueueSearch />}
         <DemoChip />
+        <RepoLink variant="pill" />
       </div>
     </header>
   );
@@ -359,6 +362,7 @@ function MobileHeader() {
       <Logo />
       <div className={s.topRight}>
         <DemoChip />
+        <RepoLink variant="icon" className={s.repoHeader} />
         <TourCard variant="header" />
         <PersonaRow compact />
       </div>
@@ -379,6 +383,7 @@ export function Shell({ children, layout: forced }: { children: ReactNode; layou
         {layout === 'tabs' ? <MobileHeader /> : <TopBar />}
         <main id="main" className={s.main} tabIndex={-1}>
           {children}
+          {layout === 'tabs' && <RepoLink variant="card" className={s.repoFoot} />}
         </main>
       </div>
       {layout === 'tabs' && <BottomTabs />}

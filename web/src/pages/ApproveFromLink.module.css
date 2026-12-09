@@ -153,3 +153,8 @@
   font-size: 18px;
   font-weight: 600;
 }
+
+/* The source link sits at the foot of the page, below whatever the link shows. */
+.repo {
+  margin-top: auto;
+}
